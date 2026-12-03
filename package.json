@@ -1,0 +1,17 @@
+{
+  "name": "exitra",
+  "private": true,
+  "description": "Exit liquidity for PREDICT pm-AMM markets: creators plan it, traders watch it, the chain enforces it.",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "secret-scan": "node scripts/secret-scan.mjs",
+    "reference": "python3 -I reference/exitra_reference.py reference/predict_test_vectors.json"
+  }
+}

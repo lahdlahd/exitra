@@ -1,0 +1,30 @@
+# secrets: keypairs live outside the repo, never inside it
+.env
+.env.*
+!.env.example
+*keypair*.json
+id.json
+*-dev.json
+*.key
+*.pem
+
+# deps and builds
+node_modules/
+dist/
+.next/
+out/
+coverage/
+target/
+.anchor/
+test-ledger/
+*.tsbuildinfo
+
+# python
+__pycache__/
+*.pyc
+
+# os / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
