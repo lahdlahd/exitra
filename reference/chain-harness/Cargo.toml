@@ -1,0 +1,12 @@
+[package]
+name = "chain-harness"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Compiles PREDICT's on-chain maths (pm_math.rs, lut.rs, copied by setup.sh) with the real
+# I80F48 `fixed` crate and prints fixtures for packages/engine/test/chain-harness.test.ts.
+[dependencies]
+fixed = "1"
+
+[workspace]

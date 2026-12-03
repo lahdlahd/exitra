@@ -28,3 +28,9 @@ __pycache__/
 Thumbs.db
 .vscode/
 .idea/
+
+# chain harness: build output and PREDICT sources copied by setup.sh
+reference/chain-harness/target/
+reference/chain-harness/src/pm_math.rs
+reference/chain-harness/src/lut.rs
+reference/chain-harness/Cargo.lock
