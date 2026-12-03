@@ -1,3 +1,53 @@
-# VERIFY
+# VERIFY — how EXITRA's numbers are checked
 
-Empty until real evidence exists. Every entry links a transaction or a named, permissioned source.
+Every number EXITRA shows is either **exact** (computed from on-chain state with the program's own maths) or a **scenario** (stated assumption). This file lists the checks behind "exact".
+
+## 1. Engine vs live devnet (M1 gate) — PASSED, 3 Dec 2026
+
+`scripts/verify-quotes.ts` simulates real sells from a devnet wallet and compares EXITRA's quote with what the program pays.
+
+- The simulation returns the post-state of the wallet's USDC account, the market, and the **Clock sysvar**, so the quote is computed at the validator's own unix time.
+- A case is discarded if the market or the USDC account changed while it was being checked.
+- Pass criterion: |quote − paid| ≤ 1 raw unit (1e-6 USDC) in every case, on ≥ 3 markets.
+
+**Result: 30/30 cases exact (difference 0 raw units in every case), 5 markets.** Post-trade reserves matched to ≤ 2.8e-5 raw units.
+
+| Market | Price at test | Closes | Cases |
+|---|---|---|---|
+| `Zrr5ib2r…` SOL > $70 on Dec 4 20:00 UTC | 0.505 | ~22 h | 6/6 exact |
+| `HZrsbLLa…` Solana Up or Down on December 4? | 0.693 | ~19 h | 6/6 exact |
+| `AuT6zELZ…` Ethereum Up or Down on December 4? | 0.658 | ~19 h | 6/6 exact |
+| `8F2HkUvx…` BTC > $56,000 on Dec 14 20:00 UTC | 0.382 | ~262 h | 6/6 exact |
+| `Earj3ksE…` Gold > $3,650 on Dec 14 20:00 UTC | 0.635 | ~262 h | 6/6 exact |
+
+Each market: YES→USDC and NO→USDC at 1%, 25% and 100% of the wallet's position. Slots 529172579–529172847.
+Raw evidence (every quote, simulated payout, slot, clock time, and the 10 buy transaction signatures): `docs/verify-runs/verify-quotes-2026-12-03T22-24-01-011Z.json`.
+
+Reproduce (devnet wallet with a little SOL and mUSDC):
+
+```
+npm install
+npx tsx scripts/verify-quotes.ts --buy 5
+```
+
+## 2. Engine vs PREDICT's Rust code (offline)
+
+`reference/chain-harness` compiles PREDICT's own `pm_math.rs` and `lut.rs` with the real I80F48 `fixed` crate and emits 2,880 swap cases (3 seed sizes × 5 prices × 4 times-left × 3 accrual gaps × 4 sizes × 4 directions). `packages/engine/src/chain.ts` reproduces **2,376/2,376 executable cases exactly** (0 raw units); the other 504 are refused by both (output 0).
+
+## 3. Exact maths vs the reference engine (offline)
+
+`packages/engine/src/exact.ts` (planner, exit clock, scenarios) reproduces `reference/exitra_reference.py`:
+- PREDICT's `oracle/test_vectors.json`: 36/36 checks.
+- Appendix A of the build brief to 1e-6 (e.g. $2,056 seed, 25.37 h clock, 10.000000% forward check).
+- A 300-point grid of sells, haircuts, k* and planner cases to 1e-9.
+
+Run: `npm test` (52 tests).
+
+## Why two maths modes
+
+On-chain accrual re-derives reserves through an approximate `erf` (Abramowitz–Stegun 7.1.26, error ≈ 1.5e-7). With reserves around 1e9–1e13 raw units, exact-Φ maths would be off by many raw units, so **live quotes use `chain.ts`**, a line-by-line port of the program's maths. The planner and clock use exact maths; the difference there is ~1e-7 relative and they are labelled scenarios anyway.
+
+## What these checks do not prove
+
+- A quote is exact for the chain state and time it was computed at. A later trade or LP withdrawal changes it.
+- Exit-clock and planner outputs are scenarios: they assume no LP withdrawals, the stated price band, and that the position is the only exit at that moment.
