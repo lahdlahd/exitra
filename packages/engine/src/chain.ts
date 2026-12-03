@@ -9,7 +9,7 @@
  *
  * All amounts are RAW token units (6 decimals). Times are unix seconds.
  */
-import { CDF_LUT, LUT_INV_STEP, LUT_N, LUT_STEP, LUT_Z_MIN, PHI_LUT } from "./lut-tables.js";
+import { CDF_LUT, LUT_INV_STEP, LUT_N, LUT_STEP, LUT_Z_MIN, PHI_LUT } from "./lut-tables.ts";
 
 const INV_SQRT_2PI = 0.398942280401432677;
 const SQRT_2 = 1.414213562373095048;

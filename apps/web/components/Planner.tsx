@@ -1,0 +1,198 @@
+"use client";
+import { useMemo, useState } from "react";
+import { product } from "@exitra/engine";
+import { dur, usd } from "@/lib/format";
+
+type Mode = "new" | "existing";
+
+interface ExistingMarket {
+  name: string;
+  price: number;
+  lZeroUsd: number;
+  secsLeft: number;
+}
+
+const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
+
+export function Planner({ network, readOnly }: { network: string; readOnly: boolean }) {
+  const [mode, setMode] = useState<Mode>("new");
+  const [position, setPosition] = useState("100");
+  const [limitPct, setLimitPct] = useState("10");
+  const [windowH, setWindowH] = useState("6");
+  const [lengthH, setLengthH] = useState("168");
+  const [price, setPrice] = useState("0.5");
+  const [band, setBand] = useState(false);
+  const [bandLo, setBandLo] = useState("0.3");
+  const [bandHi, setBandHi] = useState("0.7");
+  const [addr, setAddr] = useState("");
+  const [existing, setExisting] = useState<ExistingMarket | null>(null);
+  const [loadErr, setLoadErr] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  async function load() {
+    setLoadErr(null);
+    setExisting(null);
+    setLoading(true);
+    try {
+      const r = await fetch(`/api/report/${encodeURIComponent(addr.trim())}?network=${network}`);
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.message ?? "Could not read that market.");
+      setExisting({ name: j.name, price: j.report.price, lZeroUsd: j.report.lZeroUsd, secsLeft: j.report.secsLeft });
+    } catch (e) {
+      setLoadErr((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const out = useMemo(() => {
+    try {
+      const positionUsd = num(position);
+      const limit = num(limitPct) / 100;
+      const windowSecs = num(windowH) * 3600;
+      if (!(positionUsd > 0)) throw new Error("Enter a position size above $0.");
+      if (!(limit > 0.02)) throw new Error("The maximum exit loss must be above 2%: the swap fee alone is 2%.");
+      if (limit >= 0.95) throw new Error("Choose a maximum exit loss below 95%.");
+      if (!(windowSecs >= 0)) throw new Error("Enter a window of 0 hours or more.");
+      if (mode === "existing") {
+        if (!existing) return { error: null as string | null, res: null, note: "Load a market to see its top-up." };
+        const res = product.plan({ positionUsd, limit, windowSecs, marketSecs: existing.secsLeft, seedPrice: existing.price, existingLZeroUsd: existing.lZeroUsd });
+        return { error: null, res, note: null };
+      }
+      const P = num(price);
+      const marketSecs = num(lengthH) * 3600;
+      if (!(P >= 0.02 && P <= 0.98)) throw new Error("Seed price must be between 0.02 and 0.98.");
+      if (!(marketSecs > 0)) throw new Error("Enter a market length above 0 hours.");
+      let priceBand: [number, number] | undefined;
+      if (band) {
+        const lo = num(bandLo);
+        const hi = num(bandHi);
+        if (!(lo >= 0.02 && hi <= 0.98 && lo <= hi)) throw new Error("Price range must satisfy 0.02 ≤ low ≤ high ≤ 0.98.");
+        priceBand = [lo, hi];
+      }
+      const res = product.plan({ positionUsd, limit, windowSecs, marketSecs, seedPrice: P, priceBand });
+      return { error: null, res, note: null };
+    } catch (e) {
+      return { error: (e as Error).message, res: null, note: null };
+    }
+  }, [mode, position, limitPct, windowH, lengthH, price, band, bandLo, bandHi, existing]);
+
+  const cmd = useMemo(() => {
+    if (mode !== "new" || !out.res) return null;
+    const parts = [`npx tsx scripts/seed-market.ts --name "My market" --hours ${num(lengthH)} --position ${num(position)} --limit ${num(limitPct) / 100} --window-hours ${num(windowH)} --price ${num(price)}`];
+    if (band) parts.push(`--band ${num(bandLo)}-${num(bandHi)}`);
+    return parts.join(" ");
+  }, [mode, out.res, lengthH, position, limitPct, windowH, price, band, bandLo, bandHi]);
+
+  return (
+    <>
+      <div className="card">
+        <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+          <button className={mode === "new" ? "" : "ghost"} onClick={() => setMode("new")} type="button">New market</button>
+          <button className={mode === "existing" ? "" : "ghost"} onClick={() => setMode("existing")} type="button">Existing market</button>
+        </div>
+        <form className="row" onSubmit={(e) => e.preventDefault()}>
+          <label>Target position (USD)<input inputMode="decimal" value={position} onChange={(e) => setPosition(e.target.value)} /></label>
+          <label>Max exit loss (%)<input inputMode="decimal" value={limitPct} onChange={(e) => setLimitPct(e.target.value)} /></label>
+          <label>Stay exitable until (h before close)<input inputMode="decimal" value={windowH} onChange={(e) => setWindowH(e.target.value)} /></label>
+          {mode === "new" ? (
+            <>
+              <label>Market length (h)<input inputMode="decimal" value={lengthH} onChange={(e) => setLengthH(e.target.value)} /></label>
+              <label>Seed price (YES)<input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
+              <label>Expected price range
+                <select value={band ? "band" : "none"} onChange={(e) => setBand(e.target.value === "band")}>
+                  <option value="none">Stays at seed price</option>
+                  <option value="band">A range…</option>
+                </select>
+              </label>
+              {band && (
+                <>
+                  <label>Range low<input inputMode="decimal" value={bandLo} onChange={(e) => setBandLo(e.target.value)} /></label>
+                  <label>Range high<input inputMode="decimal" value={bandHi} onChange={(e) => setBandHi(e.target.value)} /></label>
+                </>
+              )}
+            </>
+          ) : (
+            <label style={{ gridColumn: "1 / -1" }}>Market address ({network})
+              <span style={{ display: "flex", gap: 8 }}>
+                <input style={{ flex: 1 }} value={addr} onChange={(e) => setAddr(e.target.value)} spellCheck={false} placeholder="Paste a market address" />
+                <button type="button" onClick={load} disabled={loading || !addr.trim()}>{loading ? "Reading…" : "Load"}</button>
+              </span>
+            </label>
+          )}
+        </form>
+        {mode === "existing" && loadErr && <p className="unmet" style={{ marginTop: 12 }}>{loadErr}</p>}
+        {mode === "existing" && existing && (
+          <p className="muted" style={{ marginTop: 12 }}>
+            {existing.name} · price {existing.price.toFixed(3)} · L₀ {usd(existing.lZeroUsd)} · {dur(existing.secsLeft)} left <span className="badge exact">exact</span>
+          </p>
+        )}
+      </div>
+
+      {out.error && <div className="card err" style={{ marginTop: 14 }}>{out.error}</div>}
+      {out.note && !out.error && <div className="card muted" style={{ marginTop: 14 }}>{out.note}</div>}
+
+      {out.res && (
+        <>
+          <div className="card" style={{ marginTop: 14 }}>
+            <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+              <span className="badge scenario">scenario</span>
+              <span className="muted">{mode === "existing" ? (out.res.alreadyMet ? "Already enough liquidity" : "Top-up needed") : "Minimum seed"}</span>
+            </div>
+            <div className="big" style={{ margin: "10px 0" }}>{out.res.alreadyMet ? "$0" : product.usdUp(out.res.depositUsd)}</div>
+            <p>{out.res.sentence}</p>
+            <p className="muted">
+              {out.res.bindingSide === "both" ? (
+                <>Binding case: <b style={{ color: "var(--text)" }}>both sides equally</b> at price {out.res.bindingPrice.toFixed(3)}.</>
+              ) : (
+                <>Binding case: <b style={{ color: "var(--text)" }}>{out.res.bindingSide.toUpperCase()}</b> at price {out.res.bindingPrice.toFixed(3)}. The cheap side of a lopsided market is the one that traps.</>
+              )}
+            </p>
+          </div>
+
+          {mode === "new" && (
+            <>
+              <h2>Seed by market length and window <span className="badge scenario" style={{ marginLeft: 8 }}>scenario</span></h2>
+              <div className="card scroll">
+                <table>
+                  <thead><tr><th>Market length</th><th>Window 1 h</th><th>Window 6 h</th><th>Window 24 h</th></tr></thead>
+                  <tbody>
+                    {[24, 72, 168].map((mh) => (
+                      <tr key={mh}>
+                        <td>{mh} h</td>
+                        {[1, 6, 24].map((wh) => {
+                          const c = out.res!.table.find((t) => t.marketHours === mh && t.windowHours === wh)!;
+                          return <td key={wh} className="num scn">{c.depositUsd === null ? "n/a" : usd(c.depositUsd)}</td>;
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="muted" style={{ marginTop: 10 }}>
+                Same position, loss limit and price range as above. Longer markets need much more capital for the same late-exit guarantee.
+              </p>
+            </>
+          )}
+
+          <h2>Assumptions</h2>
+          <ul className="plain">{out.res.assumptions.map((a) => <li key={a}>{a}</li>)}</ul>
+
+          {cmd && (
+            <>
+              <h2>Create it on devnet</h2>
+              {readOnly ? (
+                <p className="muted">Mainnet is read-only in this app: it plans and reports, and never builds a transaction.</p>
+              ) : (
+                <>
+                  <p className="muted">The wallet button arrives with the trader flow. For now, this command creates the market with the planner&apos;s seed and records the plan in the same transaction:</p>
+                  <pre className="code">{cmd}</pre>
+                </>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </>
+  );
+}

@@ -1,9 +1,9 @@
 // Offline checks of the on-chain port. The real proof is the M1 devnet comparison (scripts/verify-quotes.ts).
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import * as ch from "../src/chain.js";
-import * as ex from "../src/exact.js";
-import { cdf, pdf } from "../src/normal.js";
+import * as ch from "../src/chain.ts";
+import * as ex from "../src/exact.ts";
+import { cdf, pdf } from "../src/normal.ts";
 import {
   LP_POSITION_DISCRIMINATOR,
   MARKET_DISCRIMINATOR,
@@ -11,8 +11,8 @@ import {
   base58,
   curveState,
   decodeMarket,
-} from "../src/decode.js";
-import { CDF_LUT, PHI_LUT } from "../src/lut-tables.js";
+} from "../src/decode.ts";
+import { CDF_LUT, PHI_LUT } from "../src/lut-tables.ts";
 
 describe("lookup tables", () => {
   it("2049 points each, cubic interpolation within 1e-10 of exact", () => {

@@ -3,9 +3,10 @@
  * Every output carries a `basis`: "exact" (from current on-chain state) or "scenario" (assumption stated).
  * Money is in USD (1 mUSDC/USDC = $1); chain L0 is converted from raw 6-decimal units.
  */
-import * as ch from "./chain.js";
-import * as ex from "./exact.js";
-import type { Side } from "./exact.js";
+import * as ch from "./chain.ts";
+import * as ex from "./exact.ts";
+import type { Side } from "./exact.ts";
+import { pdf, ppf } from "./normal.ts";
 
 export const RAW_PER_USD = 1_000_000;
 
@@ -40,7 +41,7 @@ export interface PlanResult {
   assumptions: readonly string[];
   depositUsd: number; // minimum seed, or top-up if existingLZeroUsd given
   lZeroRequiredUsd: number;
-  bindingSide: Side;
+  bindingSide: Side | "both";
   bindingPrice: number;
   alreadyMet: boolean;
   sentence: string;
@@ -57,24 +58,28 @@ function bandPrices(seed: number, band?: [number, number]): number[] {
   return [seed, ...[...pts].filter((p) => p !== seed)];
 }
 
-export function requiredLZeroUsd(i: Omit<PlanInput, "existingLZeroUsd" | "marketSecs">): { need: number; side: Side; price: number } {
+export function requiredLZeroUsd(i: Omit<PlanInput, "existingLZeroUsd" | "marketSecs">): { need: number; side: Side | "both"; price: number } {
   let need = -Infinity;
-  let side: Side = "yes";
+  let side: Side | "both" = "yes";
   let price = i.seedPrice;
   for (const P of bandPrices(i.seedPrice, i.priceBand)) {
     for (const s of ["yes", "no"] as Side[]) {
       const r = ex.requiredLZero(i.positionUsd, P, i.limit, i.windowSecs, s);
-      if (r > need) {
+      if (r > need * (1 + 1e-9)) {
         need = r;
         side = s;
         price = P;
+      } else if (Math.abs(r - need) <= need * 1e-9 && P === price && s !== side) {
+        side = "both"; // symmetric case (e.g. P = 0.5): neither side binds alone
       }
     }
   }
   return { need, side, price };
 }
 
-const fmtUsd = (x: number) => `$${Math.ceil(x).toLocaleString("en-US")}`;
+/** Money someone must deposit: rounded UP to the cent, so depositing the shown figure always meets the target. */
+export const usdUp = (x: number) => `$${(Math.ceil(x * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const fmtUsd = (x: number) => (Number.isInteger(x) ? `$${x.toLocaleString("en-US")}` : usdUp(x));
 const fmtDur = (secs: number) => (secs >= 86400 && secs % 86400 === 0 ? `${secs / 86400} d` : secs >= 3600 ? `${+(secs / 3600).toFixed(1)} h` : `${Math.round(secs / 60)} min`);
 
 export function plan(i: PlanInput): PlanResult {
@@ -89,8 +94,8 @@ export function plan(i: PlanInput): PlanResult {
   const sentence = alreadyMet
     ? `This market already lets a ${fmtUsd(i.positionUsd)} position exit at ≤${lim} loss until ${fmtDur(i.windowSecs)} before close.`
     : i.existingLZeroUsd !== undefined
-      ? `Add ${fmtUsd(depositUsd)} so a ${fmtUsd(i.positionUsd)} position can exit at ≤${lim} loss until ${fmtDur(i.windowSecs)} before close.`
-      : `With ${fmtUsd(depositUsd)} seeded, a ${fmtUsd(i.positionUsd)} position can exit at ≤${lim} loss until ${fmtDur(i.windowSecs)} before close.`;
+      ? `Add ${usdUp(depositUsd)} so a ${fmtUsd(i.positionUsd)} position can exit at ≤${lim} loss until ${fmtDur(i.windowSecs)} before close.`
+      : `With ${usdUp(depositUsd)} seeded, a ${fmtUsd(i.positionUsd)} position can exit at ≤${lim} loss until ${fmtDur(i.windowSecs)} before close.`;
 
   const table: PlanResult["table"] = [];
   for (const mh of [24, 72, 168]) {
@@ -149,6 +154,8 @@ export interface Report {
   lZeroUsd: number;
   secsLeft: number;
   lEffUsdNow: number;
+  /** pool value V = L_eff·φ(Φ⁻¹(P)) in USD (paper §7) */
+  poolValueUsdNow: number;
   cells: ReportCell[];
   targets: {
     positionUsd: number;
@@ -156,7 +163,9 @@ export interface Report {
     windowSecs: number;
     basis: "scenario";
     met: boolean;
-    topUpUsd: number;
+    /** null when the window reaches past the market's close (target not applicable) */
+    topUpUsd: number | null;
+    windowPastClose: boolean;
     exitableUntilTs: number | null; // unix time the haircut first exceeds the limit (binding side); null = until close
   }[];
   largestLp: { owner: string; share: number; clockShiftSecs: number | null } | null;
@@ -197,13 +206,14 @@ export function report(r: ReportInput): Report {
   }
   const targets = (r.targets ?? DEFAULT_TARGETS).map((t) => {
     const valid = t.windowSecs < secsLeft;
-    const topUpUsd = valid ? plan({ ...t, marketSecs: secsLeft, seedPrice: P, existingLZeroUsd: lZeroUsd }).depositUsd : NaN;
+    const topUpUsd = valid ? plan({ ...t, marketSecs: secsLeft, seedPrice: P, existingLZeroUsd: lZeroUsd }).depositUsd : null;
     const clock = exitClockUsd(t.positionUsd, P, lZeroUsd, secsLeft, t.limit);
     return {
       ...t,
       basis: "scenario" as const,
       met: valid && topUpUsd === 0,
       topUpUsd,
+      windowPastClose: !valid,
       exitableUntilTs: clock === null ? null : state.endTs - clock,
     };
   });
@@ -224,6 +234,7 @@ export function report(r: ReportInput): Report {
     lZeroUsd,
     secsLeft,
     lEffUsdNow: ex.lEffAt(lZeroUsd, secsLeft),
+    poolValueUsdNow: ex.lEffAt(lZeroUsd, secsLeft) * pdf(ppf(P)),
     cells,
     targets,
     largestLp,

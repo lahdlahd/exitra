@@ -1,0 +1,29 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { ReadError, buildReport, targetFromParams } from "@/lib/chain-read";
+import { networkConfig, parseNetwork } from "@/lib/network";
+
+export const dynamic = "force-dynamic";
+
+const STATUS: Record<ReadError["code"], number> = {
+  "not-configured": 503,
+  "bad-address": 400,
+  "not-found": 404,
+  "not-a-market": 422,
+  resolved: 409,
+  expired: 409,
+  rpc: 502,
+};
+
+/** GET /api/report/<market>?network=devnet|mainnet — read-only. */
+export async function GET(req: NextRequest, ctx: { params: Promise<{ market: string }> }) {
+  const { market } = await ctx.params;
+  const cfg = networkConfig(parseNetwork(req.nextUrl.searchParams.get("network")));
+  try {
+    const sp = req.nextUrl.searchParams;
+    const target = targetFromParams({ position: sp.get("position") ?? undefined, limit: sp.get("limit") ?? undefined, window: sp.get("window") ?? undefined });
+    return NextResponse.json(await buildReport(cfg, market, target), { headers: { "cache-control": "no-store" } });
+  } catch (e) {
+    if (e instanceof ReadError) return NextResponse.json({ error: e.code, message: e.message }, { status: STATUS[e.code] });
+    return NextResponse.json({ error: "internal", message: "Unexpected error." }, { status: 500 });
+  }
+}

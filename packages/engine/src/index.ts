@@ -1,8 +1,8 @@
-export * as exact from "./exact.js";
-export * as chain from "./chain.js";
-export * from "./decode.js";
-export { cdf, pdf, ppf } from "./normal.js";
-export { brentq } from "./brent.js";
-export type { CurveState, Direction, SwapQuote } from "./chain.js";
-export type { Side } from "./exact.js";
-export * as product from "./report.js";
+export * as exact from "./exact.ts";
+export * as chain from "./chain.ts";
+export * from "./decode.ts";
+export { cdf, pdf, ppf } from "./normal.ts";
+export { brentq } from "./brent.ts";
+export type { CurveState, Direction, SwapQuote } from "./chain.ts";
+export type { Side } from "./exact.ts";
+export * as product from "./report.ts";

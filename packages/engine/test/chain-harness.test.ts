@@ -2,8 +2,8 @@
 // (reference/chain-harness). 2,880 cases: 3 seeds × 5 prices × 4 times-left × 3 accrual gaps × 4 sizes × 4 directions.
 import { describe, expect, it } from "vitest";
 import cases from "./fixtures/chain.json" with { type: "json" };
-import * as ch from "../src/chain.js";
-import { i80f48 } from "../src/decode.js";
+import * as ch from "../src/chain.ts";
+import { i80f48 } from "../src/decode.ts";
 
 type Case = {
   dir: ch.Direction;

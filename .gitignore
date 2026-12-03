@@ -34,3 +34,6 @@ reference/chain-harness/target/
 reference/chain-harness/src/pm_math.rs
 reference/chain-harness/src/lut.rs
 reference/chain-harness/Cargo.lock
+
+# next
+next-env.d.ts

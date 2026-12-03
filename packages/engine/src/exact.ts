@@ -3,8 +3,8 @@
  * Used for the planner, exit-clock scenarios and Appendix A. Live sell quotes use ./chain.ts.
  * Units are homogeneous: pass reserves/L in raw units and amounts in raw units, or both in USD.
  */
-import { brentq } from "./brent.js";
-import { cdf, pdf, ppf } from "./normal.js";
+import { brentq } from "./brent.ts";
+import { cdf, pdf, ppf } from "./normal.ts";
 
 export const FEE_BPS = 200;
 export const Z_CLAMP = 5.9;

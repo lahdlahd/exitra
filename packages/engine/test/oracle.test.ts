@@ -1,8 +1,8 @@
 // Mirrors validate() in reference/exitra_reference.py: PREDICT's own oracle vectors (36 checks).
 import { describe, expect, it } from "vitest";
 import v from "../../../reference/predict_test_vectors.json" with { type: "json" };
-import * as ex from "../src/exact.js";
-import { ppf } from "../src/normal.js";
+import * as ex from "../src/exact.ts";
+import { ppf } from "../src/normal.ts";
 
 const close = (got: number, exp: number, tol: number) => Math.abs(got - exp) <= tol * Math.max(1, Math.abs(exp));
 const V = v as any;

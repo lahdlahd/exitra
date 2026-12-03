@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import * as rp from "../src/report.js";
-import * as ex from "../src/exact.js";
+import * as rp from "../src/report.ts";
+import * as ex from "../src/exact.ts";
 
 const T = 7 * 86400;
 
@@ -8,7 +8,8 @@ describe("planner", () => {
   it("reproduces the brief's demo numbers", () => {
     const a = rp.plan({ positionUsd: 100, limit: 0.1, windowSecs: 6 * 3600, marketSecs: T, seedPrice: 0.5 });
     expect(Math.round(a.depositUsd)).toBe(2056);
-    expect(a.sentence).toBe("With $2,057 seeded, a $100 position can exit at ≤10% loss until 6 h before close.");
+    expect(a.sentence).toBe("With $2,056.10 seeded, a $100 position can exit at ≤10% loss until 6 h before close.");
+    expect(a.bindingSide).toBe("both"); // P = 0.5 is symmetric
     const b = rp.plan({ positionUsd: 100, limit: 0.1, windowSecs: 6 * 3600, marketSecs: T, seedPrice: 0.5, priceBand: [0.3, 0.7] });
     expect(Math.round(b.depositUsd)).toBe(4863);
     expect([b.bindingPrice, b.bindingSide]).toEqual([0.3, "yes"]);

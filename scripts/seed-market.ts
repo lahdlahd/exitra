@@ -70,9 +70,9 @@ async function main() {
   const r = product.report({ state: curveState(m), now, targets: [{ positionUsd, limit, windowSecs: windowHours * 3600 }] });
   const t = r.targets[0];
   console.log(`\nRisk report from chain state (price ${r.price.toFixed(4)}, L0 $${r.lZeroUsd.toFixed(6)}):`);
-  console.log(`  target $${positionUsd} at ≤${limit * 100}% until ${windowHours} h before close: ${t.met ? "MET" : `NOT MET — needs $${t.topUpUsd.toFixed(2)} more`}`);
+  console.log(`  target $${positionUsd} at ≤${limit * 100}% until ${windowHours} h before close: ${t.met ? "MET" : `NOT MET — needs $${(t.topUpUsd ?? NaN).toFixed(2)} more`}`);
   if (t.exitableUntilTs) console.log(`  exitable until ${new Date(t.exitableUntilTs * 1000).toISOString()} (${((m.endTs - t.exitableUntilTs) / 3600).toFixed(2)} h before close)`);
-  console.log(`  report page: /m/${market.toBase58()}?network=devnet`);
+  console.log(`  report page: /m/${market.toBase58()}?network=devnet&position=${positionUsd}&limit=${limit}&window=${windowHours}`);
 }
 
 main().catch((e) => {

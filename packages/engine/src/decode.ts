@@ -3,7 +3,7 @@
  * Source: anchor/programs/pm_amm/src/state.rs (commit d5b407b6). Market LEN = 443 (429 bytes of fields + 14 padding).
  * u128 fields marked I80F48 hold fixed-point bits: value = bits / 2^48.
  */
-import type { CurveState } from "./chain.js";
+import type { CurveState } from "./chain.ts";
 
 export const MARKET_SIZE = 443;
 export const LP_POSITION_SIZE = 145;

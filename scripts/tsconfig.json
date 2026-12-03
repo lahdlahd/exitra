@@ -7,8 +7,13 @@
     "noEmit": true,
     "skipLibCheck": true,
     "resolveJsonModule": true,
-    "allowImportingTsExtensions": false,
-    "types": ["node"]
+    "allowImportingTsExtensions": true,
+    "types": [
+      "node"
+    ]
   },
-  "include": ["*.ts", "lib/*.ts"]
+  "include": [
+    "*.ts",
+    "lib/*.ts"
+  ]
 }
