@@ -36,7 +36,7 @@ async function main() {
   const p = product.plan({ positionUsd, limit, windowSecs: windowHours * 3600, marketSecs: hours * 3600, seedPrice, priceBand: band });
   const depositUsd = Math.ceil(p.depositUsd * 100) / 100; // round up to the cent
   console.log(`Plan (scenario): ${p.sentence}`);
-  console.log(`  binding: ${p.bindingSide.toUpperCase()} side at P=${p.bindingPrice}; assumptions: ${p.assumptions.join(" ")}`);
+  console.log(`  binding: ${p.bindingSide === "both" ? "both sides equally" : `${p.bindingSide.toUpperCase()} side`} at P=${p.bindingPrice}; assumptions: ${p.assumptions.join(" ")}`);
   console.log(`  seed: $${depositUsd.toFixed(2)} mUSDC into a ${hours} h market at P0=${seedPrice}`);
   if (dry) return;
 
