@@ -1,0 +1,9 @@
+{
+  "rpc": "https://api.devnet.solana.com",
+  "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+  "program": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+  "buys": [],
+  "cases": [],
+  "passedMarkets": [],
+  "gate": false
+}
