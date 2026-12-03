@@ -15,7 +15,9 @@ const rules = [
   // Solana CLI keypair: JSON array of exactly 64 bytes
   { name: "Solana keypair byte array", body: /\[\s*(\d{1,3}\s*,\s*){63}\d{1,3}\s*\]/ },
   // base58 secret key (64 bytes -> 87/88 chars)
-  { name: "base58 secret key", body: /(?<![1-9A-HJ-NP-Za-km-z])[1-9A-HJ-NP-Za-km-z]{87,88}(?![1-9A-HJ-NP-Za-km-z])/ },
+  // A 64-byte secret key and a transaction signature are both 87/88 base58 chars. Signatures are public,
+  // so a match directly after a `signature` key (as in docs/verify-runs/*.json) is ignored.
+  { name: "base58 secret key", body: /(?<!signatures?["']?\s*[:=]\s*["']?)(?<![1-9A-HJ-NP-Za-km-z])[1-9A-HJ-NP-Za-km-z]{87,88}(?![1-9A-HJ-NP-Za-km-z])/i },
   { name: "seed phrase hint", body: /\b(seed phrase|mnemonic)\s*[:=]\s*["']?\w+(\s+\w+){11,}/i },
   { name: "GitHub token", body: /\bgh[pousr]_[A-Za-z0-9]{30,}\b/ },
 ];
