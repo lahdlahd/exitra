@@ -5,7 +5,8 @@
   "license": "MIT",
   "workspaces": [
     "packages/*",
-    "apps/*"
+    "apps/*",
+    "scripts"
   ],
   "engines": {
     "node": ">=20"
@@ -14,6 +15,7 @@
     "test": "npm -w @exitra/engine test",
     "typecheck": "npm -w @exitra/engine run typecheck",
     "secret-scan": "node scripts/secret-scan.mjs",
-    "reference": "python3 -I reference/exitra_reference.py reference/predict_test_vectors.json"
+    "reference": "python3 -I reference/exitra_reference.py reference/predict_test_vectors.json",
+    "verify-quotes": "npm -w @exitra/scripts run verify-quotes --"
   }
 }

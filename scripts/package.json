@@ -1,0 +1,17 @@
+{
+  "name": "@exitra/scripts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "verify-quotes": "tsx verify-quotes.ts"
+  },
+  "dependencies": {
+    "@anchor-lang/core": "^1.2.2",
+    "@exitra/engine": "0.1.0",
+    "@pm-amm/sdk": "^0.2.0",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "^1.99.0",
+    "tsx": "^4.23.15"
+  }
+}
