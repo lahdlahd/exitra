@@ -15,7 +15,11 @@ Lahd's WSL (fill from real output):
 
 | Tool | Version |
 |---|---|
-| solana | |
-| anchor | |
-| node | |
-| cargo | 1.95.0 |
+| rustc | 1.95.0 (59807616e 2026-04-14) |
+| solana | solana-cli 3.1.10 (src:7bc9c805; feat:1620780344, client:Agave) |
+| anchor | anchor-cli 1.1.2 (kept: guard program does not link the pm-amm crate) |
+| surfpool | 1.9.0 |
+| node | v24.13.0 |
+| yarn | 1.22.22 |
+
+Source: output of the official quick installer, 3 Dec 2026 22:28 Lagos.
