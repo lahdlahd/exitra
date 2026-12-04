@@ -22,7 +22,8 @@ export function TradePanel({ network, market, side, limit }: { network: string; 
   const [mode, setMode] = useState<"buy" | "sell">("buy");
   const [amount, setAmount] = useState("10");
   const [nextH, setNextH] = useState("1");
-  const [built, setBuilt] = useState<{ tx: string; quote: Quote; check: Check } | null>(null);
+  const [guarded, setGuarded] = useState(false);
+  const [built, setBuilt] = useState<{ tx: string; quote: Quote; check: Check; guard: { limitBps: number; windowSecs: number; program: string } | null } | null>(null);
   const [status, setStatus] = useState<{ kind: "ok" | "err" | "info"; text: string; sig?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const S = side.toUpperCase();
@@ -45,7 +46,7 @@ export function TradePanel({ network, market, side, limit }: { network: string; 
     refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [w.address]);
-  useEffect(() => setBuilt(null), [mode, amount, side, nextH]);
+  useEffect(() => setBuilt(null), [mode, amount, side, nextH, guarded]);
 
   if (network !== "devnet") return null;
   if (!w.address) {
@@ -68,7 +69,7 @@ export function TradePanel({ network, market, side, limit }: { network: string; 
       if (!(n > 0)) throw new Error("Enter an amount above 0.");
       const h = Number(nextH);
       if (!(h >= 0 && h <= 168)) throw new Error("Hours must be within 0–168 (the guard allows up to 7 days).");
-      setBuilt(await api({ action: "swap", wallet: w.address, market, direction, amountRaw: raw(n), limit, windowSecs: Math.round(h * 3600) }));
+      setBuilt(await api({ action: "swap", wallet: w.address, market, direction, amountRaw: raw(n), limit, windowSecs: Math.round(h * 3600), guard: guarded }));
     } catch (e) {
       setStatus({ kind: "err", text: (e as Error).message });
     } finally {
@@ -95,7 +96,16 @@ export function TradePanel({ network, market, side, limit }: { network: string; 
       }
       router.refresh();
     } catch (e) {
-      setStatus({ kind: "err", text: (e as Error).message });
+      const m = (e as Error).message;
+      const refused = /ExitUnsafe\{haircut_bps: (\d+), limit_bps: (\d+)\}/.exec(m);
+      const past = /WindowPastExpiry/.test(m);
+      setStatus(
+        refused
+          ? { kind: "err", text: `Refused by the guard: after this trade your position would lose ${(Number(refused[1]) / 100).toFixed(2)}% to exit within the window (limit ${(Number(refused[2]) / 100).toFixed(2)}%). The transaction was rejected before it landed; nothing moved.` }
+          : past
+            ? { kind: "err", text: "Refused by the guard: the window reaches past the market's close. Nothing moved." }
+            : { kind: "err", text: m },
+      );
     } finally {
       setBusy(false);
     }
@@ -120,6 +130,13 @@ export function TradePanel({ network, market, side, limit }: { network: string; 
         <label>Exitable for at least the next (h)<input value={nextH} onChange={(e) => setNextH(e.target.value)} inputMode="decimal" /></label>
         <label>&nbsp;<button type="submit" disabled={busy}>Preview</button></label>
       </form>
+      <label style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 8, fontSize: 14 }}>
+        <input type="checkbox" checked={guarded} onChange={(e) => setGuarded(e.target.checked)} style={{ width: "auto", marginTop: 3 }} />
+        <span>
+          Guard this trade on chain: add <code>exitra_guard</code> to the same transaction, so it reverts if your position after the trade would lose more than {(limit * 100).toFixed(0)}% to exit within the next {nextH || "?"} h.{" "}
+          <span className="muted">Opt-in, unaudited, devnet. It sets your guard policy to these numbers in the same transaction.</span>
+        </span>
+      </label>
       {built && (
         <div style={{ marginTop: 14 }}>
           <p style={{ margin: 0 }}>
@@ -142,6 +159,12 @@ export function TradePanel({ network, market, side, limit }: { network: string; 
                 return `${rule}: fails. Your ${ui(c.tokensAfter).toFixed(2)} ${S} after this trade would lose ${((c.haircutBps ?? 0) / 100).toFixed(2)}% to exit ${N} from now.`;
               })()}{" "}
               <span className="badge scenario">scenario</span>
+            </p>
+          )}
+          {built.guard && (
+            <p className="muted" style={{ margin: "8px 0 0", fontSize: 14 }}>
+              Guarded: the program checks ≤{(built.guard.limitBps / 100).toFixed(2)}% within the next {+(built.guard.windowSecs / 3600).toFixed(2)} h on the position you hold after the trade.
+              {built.check && !built.check.ok && " The check above fails, so the guard will refuse this transaction and nothing will move."}
             </p>
           )}
           <button style={{ marginTop: 10 }} disabled={busy} onClick={confirm}>{built.check && !built.check.ok ? "Sign anyway" : "Sign and send"} ({w.kind})</button>

@@ -5,7 +5,7 @@ import "server-only";
  * RPC's genesis hash (amendment A1: mainnet is read-only).
  */
 import { createRequire } from "node:module";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import {
   ComputeBudgetProgram,
   Connection,
@@ -32,6 +32,40 @@ export const COLLATERAL_MINT = new PublicKey(process.env.COLLATERAL_MINT || "3WQ
 const PROGRAM_ID = new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y");
 const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
 const CLOCK = new PublicKey("SysvarC1ock11111111111111111111111111111111");
+
+// ---------------- exitra_guard (devnet; docs/LIVE_RUNS.md #7, docs/GUARD_REVIEW.md) ----------------
+export const GUARD_PROGRAM_ID = new PublicKey("5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ");
+const anchorDisc = (name: string) => createHash("sha256").update(`global:${name}`).digest().subarray(0, 8);
+const policyPda = (user: PublicKey) => PublicKey.findProgramAddressSync([Buffer.from("policy"), user.toBuffer()], GUARD_PROGRAM_ID)[0];
+
+/** [set_policy(limit, window), …swap…, assert_exit_safe]: the policy enforced is exactly the one the panel shows. */
+function guardInstructions(user: PublicKey, market: PublicKey, yesAta: PublicKey, noAta: PublicKey, limitBps: number, windowSecs: number) {
+  const data = Buffer.alloc(14);
+  anchorDisc("set_policy").copy(data, 0);
+  data.writeUInt16LE(limitBps, 8);
+  data.writeUInt32LE(windowSecs, 10);
+  const setPolicy = new TransactionInstruction({
+    programId: GUARD_PROGRAM_ID,
+    data,
+    keys: [
+      { pubkey: user, isSigner: true, isWritable: true },
+      { pubkey: policyPda(user), isSigner: false, isWritable: true },
+      { pubkey: SystemProgram.programId, isSigner: false, isWritable: false },
+    ],
+  });
+  const assertExitSafe = new TransactionInstruction({
+    programId: GUARD_PROGRAM_ID,
+    data: Buffer.from(anchorDisc("assert_exit_safe")),
+    keys: [
+      { pubkey: user, isSigner: true, isWritable: false },
+      { pubkey: policyPda(user), isSigner: false, isWritable: false },
+      { pubkey: market, isSigner: false, isWritable: false },
+      { pubkey: yesAta, isSigner: false, isWritable: false },
+      { pubkey: noAta, isSigner: false, isWritable: false },
+    ],
+  });
+  return { setPolicy, assertExitSafe };
+}
 
 export class TxError extends Error {
   constructor(public status: number, message: string) {
@@ -93,7 +127,7 @@ async function marketAndClock(connection: Connection, market: PublicKey) {
 /** min_output = quote × (1 − 0.5%): if the price drifts more than this before the swap lands, the program refuses it (SlippageExceeded) instead of filling it. */
 export const SLIPPAGE = 0.005;
 
-export async function buildSwap(p: { network: string; wallet: string; market: string; direction: chain.Direction; amountRaw: string; limit?: number; windowSecs?: number }) {
+export async function buildSwap(p: { network: string; wallet: string; market: string; direction: chain.Direction; amountRaw: string; limit?: number; windowSecs?: number; guard?: boolean }) {
   const connection = await devnetOnly(p.network);
   const user = parseKey(p.wallet, "wallet");
   const market = parseKey(p.market, "market");
@@ -124,9 +158,20 @@ export async function buildSwap(p: { network: string; wallet: string; market: st
   ];
   if (!authority.equals(user)) ixs.push(createAssociatedTokenAccountIdempotentInstruction(user, ata(COLLATERAL_MINT, authority), authority, COLLATERAL_MINT));
   const client = clientFor(connection, user);
+  let guard: { limitBps: number; windowSecs: number; program: string } | null = null;
+  let guardIx: ReturnType<typeof guardInstructions> | null = null;
+  if (p.guard) {
+    const limitBps = Math.round((p.limit ?? 0) * 10_000);
+    if (!(limitBps >= 201 && limitBps <= 5000)) throw new TxError(400, "The guard needs a loss limit from 2.01% to 50%.");
+    if (!(Number.isInteger(p.windowSecs) && p.windowSecs! >= 0 && p.windowSecs! <= 7 * 86_400)) throw new TxError(400, "The guard needs a window from 0 to 7 days.");
+    guardIx = guardInstructions(user, market, ata(yesMint, user), ata(noMint, user), limitBps, p.windowSecs!);
+    guard = { limitBps, windowSecs: p.windowSecs!, program: GUARD_PROGRAM_ID.toBase58() };
+    ixs.push(guardIx.setPolicy);
+  }
   ixs.push(
     await client.ix.swap({ signer: user, market, direction: p.direction, amountIn: Number(amountIn), minOutput: Number(minOutput), creatorAuthority: authority, collateralMint: COLLATERAL_MINT }),
   );
+  if (guardIx) ixs.push(guardIx.assertExitSafe);
 
   // The guard's check (exitra_guard::assert_exit_safe, same arithmetic: clock.guardCheck) on the position held AFTER this
   // trade: exitable at ≤ limit for at least the next `windowSecs`. Scenario (no withdrawals, no other trades, same price).
@@ -148,6 +193,7 @@ export async function buildSwap(p: { network: string; wallet: string; market: st
     ...built,
     quote: { amountIn: amountIn.toString(), userReceives: quote.userReceives.toString(), minOutput: minOutput.toString(), slippage: SLIPPAGE, priceNew: quote.priceNew, basis: "exact" as const },
     check,
+    guard,
   };
 }
 
