@@ -68,7 +68,7 @@ the instruction fails and the whole transaction reverts, swap included. Nothing 
 | Program hash | `7b9de3475121d5206999aef90947d1316fc5621017f454c23673e5452aa61315` (sha256 of the program bytes with trailing zeros removed, same as `solana-verify get-program-hash`) |
 | Upgrade authority | `5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY` (the project's devnet key, a single key) |
 | Built with | solana-cli 4.4.2, cargo-build-sbf 4.5.0, platform-tools v1.57, Anchor 1.2.2; sBPF v3 (`docs/TOOLCHAIN.md`) |
-| Evidence | guarded swaps accepted and refused, on chain and from the app: `docs/LIVE_RUNS.md` #9 (first deploy: #7, #8) |
+| Evidence | a new trader at a 10% limit, next 1 h: a $300 buy refused (1,455 bps, on chain and in the app), a $50 buy accepted (584 bps): `docs/LIVE_RUNS.md` #10. Mechanism test at 2.01% / 50%: #9 (first deploy: #7, #8) |
 | Review | internal (not an audit): `docs/GUARD_REVIEW.md` |
 
 Check the deployed bytes yourself:

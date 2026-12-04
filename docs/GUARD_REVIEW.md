@@ -25,7 +25,7 @@
 | User signs | `Signer<'info>` | `refuses_without_user_signature` → Anchor 3010 | |
 | Policy belongs to the signer (PDA seeds `["policy", user]`) | account constraint | `refuses_another_users_policy` → Anchor 2006 | |
 | Window must end before the close | `math::at_window`, `lib.rs:137` | `refuses_window_past_expiry`, `window_past_expiry_even_with_no_position` | |
-| Over the limit → refuse, whole tx reverts | `lib.rs:129-131` | `refuses_exit_unsafe` | refused swap on chain, balances unchanged (#7, #9) |
+| Over the limit → refuse, whole tx reverts | `lib.rs:129-131` | `refuses_exit_unsafe` | refused swap on chain, balances unchanged (#10 at a 10% limit; #7, #9) |
 | Policy bounds 201–5000 bps, ≤ 7 days | `set_policy` | `policy_bounds_are_enforced` | |
 
 **Byte offsets.** The program tests build market accounts with the same offsets the guard reads, so they cannot catch

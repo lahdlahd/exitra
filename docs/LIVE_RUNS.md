@@ -2,6 +2,9 @@
 
 Real devnet runs. Each entry links a transaction. Planner and clock outputs are scenarios; what the chain later showed is recorded next to them.
 
+**Guard, start here: #10**, the realistic pair (a new trader, 10% limit, next 1 h: oversized refused, smaller accepted).
+#9 is the mechanism test on the current binary (2.01% / 50% limits).
+
 ## 1. Planner → seeded market → report (M2 exit test) — 3 Dec 2026
 
 - **Plan (scenario):** a $50 position exitable at ≤10% loss until 6 h before close, 24 h market, seed price 0.5 → **seed $388.57**. Binding: both sides equally at P = 0.5.
@@ -191,3 +194,28 @@ Compute: swap ~596k CU + guard ~540–555k CU ≈ 1.15M of 1.4M.
 
 Haircuts are **scenario** forecasts (no withdrawals, no other trades, same price); refusals and balances are **exact**.
 **Tier:** our own wallet on our own market; integration evidence, not a user.
+
+## 10. Guard, realistic pair: a new trader at a 10% limit, next 1 h — oversized refused, smaller accepted — 4 Dec 2026, ~23:10 Lagos
+
+The demo case. A **new trader** (a throwaway key generated in memory for this run, never saved; funded with 0.03 devnet SOL
+from the dev wallet and 1,000 mUSDC from the PREDICT devnet faucet) buys YES on our market
+[`G6JQJvXZ…`](https://solscan.io/account/G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx?cluster=devnet) (~15.9 h to close)
+through the **public app's** `/api/tx` (`dpl_BMovZn3j…`, commit `ea6cc4a`) with "Guard this trade on chain" on:
+policy **≤10% loss to exit, for at least the next 1 h**. Guard binary `7b9de347…` (#9).
+Run: `npx tsx scripts/guard-demo-pair.ts --base https://exitra-lahds-projects.vercel.app --market G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx --big 300 --small 50`
+
+| Trade | Position after | App preview | Guard program | Result |
+|---|---|---|---|---|
+| **$300 of YES** (oversized) | 394.972882 YES | **1,455 bps → fails** | **1,455 bps > 1,000**: `ExitUnsafe{haircut_bps: 1455, limit_bps: 1000}` | App: refused at preflight, plain-language error, no URL. Same signed tx sent without preflight: [`2iM6REbo…`](https://solscan.io/tx/2iM6REboU3B7KcMnUuBpoqve2C7i4fi7nruisHb8syucVZbWZMF22jrBycAxEzhmU3cBax2g26xQ6X7HT1Vvy3my?cluster=devnet) **failed on chain with 6010**; YES 0 → 0, mUSDC 1,000 → 1,000 |
+| **$50 of YES** | 75.632268 YES | **584 bps → passes** | **584 bps ≤ 1,000**: out at window 47.956604 vs mark 50.917659 mUSDC | **Landed** [`4GhzohvX…`](https://solscan.io/tx/4GhzohvXfyYgY4Q6KbTF7d2FvsbffG1zxz5weQQ3Bp353n97cXooaGCPaQizkd1ysNUBQA4wPGjQwQ8qk7Rw4bG4?cluster=devnet); YES 0 → 75.632268, mUSDC 1,000 → 950 |
+
+- Program and preview agree to the bp on both trades. (The $50 preview's YES count, 75.632393, was quoted before the
+  $300 attempt; the rebuilt quote and the landed trade got 75.632268, still 584 bps.)
+- A fresh holder on this market passes 10% up to a buy of about $130 (engine, at the run's state): $50 is well inside,
+  $300 well outside.
+- Funding [`2TjUL67u…`](https://solscan.io/tx/2TjUL67uU1Sk5h6JuYmYyHio1dUpuUFY1X4F967iccViKkiG7egHeRjyKS7EguDiakavLckSaBLznnhiiE2kYmyy?cluster=devnet);
+  leftover 0.028 SOL returned [`3MEwNE2B…`](https://solscan.io/tx/3MEwNE2BF8DFujob8crXHeN79jpLiW87LcE73HkjU5jfYCT71fNLfHj2dzmfxwRJAD1kSk153uQwCBgWRf5rZQ8d?cluster=devnet).
+  The 75.63 YES and 950 mUSDC stay with the discarded key.
+
+Haircuts are **scenario** forecasts (no withdrawals, no other trades, same price for the next hour); the refusal, the
+landing and the balances are **exact**. **Tier:** a wallet we generated, on our own market: integration evidence, not a user.
