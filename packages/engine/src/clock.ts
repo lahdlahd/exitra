@@ -165,3 +165,38 @@ export function exitSafe(i: ClockInput, windowSecs: number): { ok: boolean; reas
   const ok = hw <= i.limit;
   return { ok, reason: ok ? "ok" : "exit-unsafe", haircutAtWindow: hw, clock };
 }
+
+/** The guard's rounding against the user (programs/exitra_guard/src/math.rs): raw units shaved off the output, bps added. */
+export const GUARD_SAFETY_RAW = 2n;
+export const GUARD_SAFETY_BPS = 2;
+
+/**
+ * The check `exitra_guard::assert_exit_safe` enforces, run off-chain on the same numbers:
+ * "exitable at ≤ limit for at least the next `windowSecs`". The haircut only grows as the close nears (L_eff shrinks),
+ * so the whole window is safe iff a sell at `now + windowSecs` is: swap.rs at that time incl. accrual (chain.ts replica),
+ * against the mark at today's price; output − 2 raw, mark rounded up, bps rounded up + 2 (as the program does).
+ * **Scenario**: assumes no LP withdrawals, no other trades, and an unchanged price until then. Can differ from the
+ * program by ≤ 1 bp at the boundary (chain.ts uses PREDICT's erf, the program its LUT).
+ */
+export function guardCheck(
+  state: ch.CurveState,
+  now: number,
+  side: Side,
+  tokensRaw: bigint,
+  limitBps: number,
+  windowSecs: number,
+): { ok: boolean; reason: "ok" | "window-past-expiry" | "exit-unsafe"; haircutBps: number | null; outRaw: bigint | null; markRaw: bigint | null } {
+  if (now + windowSecs >= state.endTs) return { ok: false, reason: "window-past-expiry", haircutBps: null, outRaw: null, markRaw: null };
+  if (tokensRaw <= 0n) return { ok: true, reason: "ok", haircutBps: 0, outRaw: 0n, markRaw: 0n };
+  let out = 0n;
+  try {
+    out = ch.quoteSwap(state, sellDir(side), tokensRaw, now + windowSecs).userReceives;
+  } catch {
+    out = 0n; // the program would refuse the sell: no exit
+  }
+  const mark = BigInt(Math.max(1, Math.ceil(Number(tokensRaw) * priceOf(ch.spotPrice(state), side))));
+  const safe = out > GUARD_SAFETY_RAW ? out - GUARD_SAFETY_RAW : 0n;
+  const bps = (safe >= mark ? 0 : Number(((mark - safe) * 10_000n + mark - 1n) / mark)) + GUARD_SAFETY_BPS;
+  const ok = bps <= limitBps;
+  return { ok, reason: ok ? "ok" : "exit-unsafe", haircutBps: bps, outRaw: out, markRaw: mark };
+}

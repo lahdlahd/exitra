@@ -8,17 +8,20 @@ import { useRouter } from "next/navigation";
 import { useWallet, BurnerWarning } from "./Wallet";
 
 type Quote = { amountIn: string; userReceives: string; minOutput: string; slippage: number; priceNew: number; basis: "exact" };
-type Check = { ok: boolean; reason: string; haircutAtWindow: number | null; side: string; tokensAfter: string } | null;
+type Check = { ok: boolean; reason: string; haircutBps: number | null; side: string; tokensAfter: string; windowSecs: number } | null;
 
 const raw = (x: number) => BigInt(Math.round(x * 1e6)).toString();
 const ui = (r: string | null | undefined) => (r ? Number(r) / 1e6 : 0);
 
-export function TradePanel({ network, market, side, limit, windowSecs }: { network: string; market: string; side: "yes" | "no"; limit: number; windowSecs: number }) {
+/** `limit` is the page's loss limit. The exit check uses the GUARD's window ("for at least the next N h"), not the page's
+ *  "N h before close": it is the check `exitra_guard::assert_exit_safe` enforces (engine `clock.guardCheck`). */
+export function TradePanel({ network, market, side, limit }: { network: string; market: string; side: "yes" | "no"; limit: number }) {
   const w = useWallet();
   const router = useRouter();
   const [bal, setBal] = useState<{ sol: number; usdcRaw: string; yesRaw: string | null; noRaw: string | null } | null>(null);
   const [mode, setMode] = useState<"buy" | "sell">("buy");
   const [amount, setAmount] = useState("10");
+  const [nextH, setNextH] = useState("1");
   const [built, setBuilt] = useState<{ tx: string; quote: Quote; check: Check } | null>(null);
   const [status, setStatus] = useState<{ kind: "ok" | "err" | "info"; text: string; sig?: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -42,7 +45,7 @@ export function TradePanel({ network, market, side, limit, windowSecs }: { netwo
     refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [w.address]);
-  useEffect(() => setBuilt(null), [mode, amount, side]);
+  useEffect(() => setBuilt(null), [mode, amount, side, nextH]);
 
   if (network !== "devnet") return null;
   if (!w.address) {
@@ -63,7 +66,9 @@ export function TradePanel({ network, market, side, limit, windowSecs }: { netwo
     try {
       const n = Number(amount);
       if (!(n > 0)) throw new Error("Enter an amount above 0.");
-      setBuilt(await api({ action: "swap", wallet: w.address, market, direction, amountRaw: raw(n), limit, windowSecs }));
+      const h = Number(nextH);
+      if (!(h >= 0 && h <= 168)) throw new Error("Hours must be within 0–168 (the guard allows up to 7 days).");
+      setBuilt(await api({ action: "swap", wallet: w.address, market, direction, amountRaw: raw(n), limit, windowSecs: Math.round(h * 3600) }));
     } catch (e) {
       setStatus({ kind: "err", text: (e as Error).message });
     } finally {
@@ -112,6 +117,7 @@ export function TradePanel({ network, market, side, limit, windowSecs }: { netwo
       <form className="row" onSubmit={(e) => { e.preventDefault(); preview(); }}>
         <label>Action<select value={mode} onChange={(e) => setMode(e.target.value as "buy" | "sell")}><option value="buy">Buy {S} with mUSDC</option><option value="sell">Sell {S} for mUSDC</option></select></label>
         <label>{mode === "buy" ? "mUSDC to spend" : `${S} tokens to sell`}<input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" /></label>
+        <label>Exitable for at least the next (h)<input value={nextH} onChange={(e) => setNextH(e.target.value)} inputMode="decimal" /></label>
         <label>&nbsp;<button type="submit" disabled={busy}>Preview</button></label>
       </form>
       {built && (
@@ -126,11 +132,15 @@ export function TradePanel({ network, market, side, limit, windowSecs }: { netwo
           </p>
           {built.check && (
             <p className={built.check.ok ? "met" : "unmet"} style={{ margin: "8px 0 0" }}>
-              {built.check.ok
-                ? `Exit check passes: the ${ui(built.check.tokensAfter).toFixed(2)} ${S} you would hold stays exitable at ≤${(limit * 100).toFixed(0)}% until ${windowSecs / 3600} h before close.`
-                : built.check.reason === "window-past-expiry"
-                  ? `Exit check: the ${windowSecs / 3600} h window reaches past the close.`
-                  : `Warning: after this trade your ${ui(built.check.tokensAfter).toFixed(2)} ${S} would lose ${((built.check.haircutAtWindow ?? 0) * 100).toFixed(1)}% to exit ${windowSecs / 3600} h before close (limit ${(limit * 100).toFixed(0)}%).`}{" "}
+              {(() => {
+                const c = built.check;
+                const X = `${(limit * 100).toFixed(0)}%`;
+                const N = `${+(c.windowSecs / 3600).toFixed(2)} h`;
+                const rule = `Exitable at ≤${X} for at least the next ${N} (the same check the guard enforces)`;
+                if (c.ok) return `${rule}: passes. Your ${ui(c.tokensAfter).toFixed(2)} ${S} after this trade would lose ${((c.haircutBps ?? 0) / 100).toFixed(2)}% to exit ${N} from now.`;
+                if (c.reason === "window-past-expiry") return `${rule}: fails. The next ${N} reach past the close.`;
+                return `${rule}: fails. Your ${ui(c.tokensAfter).toFixed(2)} ${S} after this trade would lose ${((c.haircutBps ?? 0) / 100).toFixed(2)}% to exit ${N} from now.`;
+              })()}{" "}
               <span className="badge scenario">scenario</span>
             </p>
           )}

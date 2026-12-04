@@ -17,6 +17,7 @@ pub struct Case {
     pub chain_out: f64,
     pub chain_bps: f64,
     pub ref_bps: f64,
+    pub preview_bps: u32,
 }
 
 pub fn cases() -> Vec<Case> {

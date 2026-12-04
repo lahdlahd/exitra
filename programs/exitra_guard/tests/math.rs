@@ -52,3 +52,17 @@ fn window_past_expiry_in_math() {
     assert!(math::exit_at(&curve_of(c), math::Side::Yes, 1_000_000, c.now, left - 1).is_ok());
 }
 
+
+#[test]
+fn app_preview_matches_the_program_within_one_bp() {
+    // the trade panel says "the same check the guard enforces": hold it to that on every case
+    let mut worst = 0i64;
+    for c in cases() {
+        let side = if c.side == "yes" { math::Side::Yes } else { math::Side::No };
+        let e = math::exit_at(&curve_of(&c), side, c.delta_raw.parse().unwrap(), c.now, c.window_secs).unwrap();
+        let d = (e.haircut_bps as i64 - c.preview_bps as i64).abs();
+        assert!(d <= 1, "program {} vs preview {} ({} δ={} w={})", e.haircut_bps, c.preview_bps, c.side, c.delta_raw, c.window_secs);
+        worst = worst.max(d);
+    }
+    println!("program vs app preview: max |Δ| = {worst} bp");
+}

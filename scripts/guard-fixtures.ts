@@ -4,10 +4,11 @@
  *   - chainOut: what swap.rs would pay at now+window (chain.ts replica, M1-verified ≤1 raw unit vs devnet), incl. accrual
  *   - chainBps: 10000·(1 − chainOut / (δ·P)) as a float
  *   - refBps:   the continuous reference haircut (exact.ts ≡ exitra_reference.py)
+ *   - previewBps: the trade panel's preview of the guard (clock.guardCheck)
  *   npx tsx scripts/guard-fixtures.ts
  */
 import { writeFileSync } from "node:fs";
-import { chain, exact } from "@exitra/engine";
+import { chain, clock, exact } from "@exitra/engine";
 
 const Q = 2 ** 48;
 const bits = (v: number) => BigInt(Math.round(v * Q)); // v·2^48 is exact in binary; round is a no-op above 2^53
@@ -59,6 +60,8 @@ for (const P of [0.1, 0.3, 0.5, 0.7, 0.9]) {
             chain_out: chainOut,
             chain_bps: 10_000 * (1 - chainOut / mark),
             ref_bps: refBps,
+            // the app's off-chain preview of the guard (clock.guardCheck); the Rust tests require |program − preview| ≤ 1 bp
+            preview_bps: clock.guardCheck(st, NOW, side, deltaRaw, 10_000, window).haircutBps,
           });
         }
       }

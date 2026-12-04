@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
 import * as ck from "../src/clock.ts";
 import * as ch from "../src/chain.ts";
 import * as ex from "../src/exact.ts";
@@ -102,5 +103,29 @@ describe("client-side exit check (guard fallback)", () => {
     expect(bad).toMatchObject({ ok: false, reason: "exit-unsafe" });
     expect(bad.haircutAtWindow!).toBeCloseTo(0.183, 3); // Appendix A: 18.3% at 6 h
     expect(ck.exitSafe(i, T)).toMatchObject({ ok: false, reason: "window-past-expiry" });
+  });
+});
+
+describe("guardCheck (the guard's own check, off-chain)", () => {
+  // the guard's fixtures: chain.ts truth at now+window; guard bps = ceil(...) + 2 must match the Rust program's rounding
+  const cases = JSON.parse(readFileSync(new URL("../../../programs/exitra_guard/tests/fixtures/cases.json", import.meta.url), "utf8")) as any[];
+  const Q = 2 ** 48;
+  it("is never below what the chain charges, and within 4 bps of it, over the guard's 480 cases", () => {
+    let worst = 0;
+    for (const c of cases) {
+      const st = { lZero: Number(BigInt(c.l_zero_bits)) / Q, reserveYes: Number(BigInt(c.reserve_yes_bits)) / Q, reserveNo: Number(BigInt(c.reserve_no_bits)) / Q, lastAccrualTs: c.last_accrual_ts, endTs: c.end_ts, totalLpShares: 1, resolved: false };
+      const r = ck.guardCheck(st, c.now, c.side, BigInt(c.delta_raw), 10_000, c.window_secs);
+      expect(r.haircutBps!).toBeGreaterThanOrEqual(c.chain_bps);
+      worst = Math.max(worst, r.haircutBps! - c.chain_bps);
+    }
+    expect(worst).toBeLessThanOrEqual(4);
+  });
+  it("refuses a window that reaches the close, and grows with the window", () => {
+    const c = cases.find((x) => x.p === 0.5 && x.side === "yes" && x.window_secs === 3600 && x.delta_raw === "200000000") ?? cases[0];
+    const st = { lZero: Number(BigInt(c.l_zero_bits)) / Q, reserveYes: Number(BigInt(c.reserve_yes_bits)) / Q, reserveNo: Number(BigInt(c.reserve_no_bits)) / Q, lastAccrualTs: c.now, endTs: c.end_ts, totalLpShares: 1, resolved: false };
+    expect(ck.guardCheck(st, c.now, "yes", 200_000_000n, 1000, c.end_ts - c.now).reason).toBe("window-past-expiry");
+    const h1 = ck.guardCheck(st, c.now, "yes", 200_000_000n, 1000, 3600).haircutBps!;
+    const h24 = ck.guardCheck(st, c.now, "yes", 200_000_000n, 1000, 24 * 3600).haircutBps!;
+    expect(h24).toBeGreaterThan(h1);
   });
 });

@@ -128,17 +128,19 @@ export async function buildSwap(p: { network: string; wallet: string; market: st
     await client.ix.swap({ signer: user, market, direction: p.direction, amountIn: Number(amountIn), minOutput: Number(minOutput), creatorAuthority: authority, collateralMint: COLLATERAL_MINT }),
   );
 
-  // Client-side exit check on the position held AFTER this trade (the guard's check, before signing). Scenario.
-  let check: { ok: boolean; reason: string; haircutAtWindow: number | null; side: "yes" | "no"; tokensAfter: string } | null = null;
+  // The guard's check (exitra_guard::assert_exit_safe, same arithmetic: clock.guardCheck) on the position held AFTER this
+  // trade: exitable at ≤ limit for at least the next `windowSecs`. Scenario (no withdrawals, no other trades, same price).
+  let check: { ok: boolean; reason: string; haircutBps: number | null; side: "yes" | "no"; tokensAfter: string; windowSecs: number } | null = null;
   if (p.limit && p.windowSecs !== undefined) {
+    if (!(p.windowSecs >= 0 && p.windowSecs <= 7 * 86_400)) throw new TxError(400, "Window must be within 0–7 days.");
     const side = p.direction === "usdcToYes" || p.direction === "yesToUsdc" ? "yes" : "no";
     const [ai] = await connection.getMultipleAccountsInfo([ata(side === "yes" ? yesMint : noMint, user)], "confirmed");
     const held = ai ? decodeTokenAmount(new Uint8Array(ai.data)) : 0n;
     const after = p.direction.startsWith("usdc") ? held + quote.userReceives : held - amountIn;
     if (after > 0n) {
       const post: chain.CurveState = { ...state, reserveYes: quote.xNew, reserveNo: quote.yNew, lastAccrualTs: now };
-      const r = clock.exitSafe({ state: post, now, side, tokensRaw: after, limit: p.limit }, p.windowSecs);
-      check = { ok: r.ok, reason: r.reason, haircutAtWindow: r.haircutAtWindow, side, tokensAfter: after.toString() };
+      const r = clock.guardCheck(post, now, side, after, Math.round(p.limit * 10_000), p.windowSecs);
+      check = { ok: r.ok, reason: r.reason, haircutBps: r.haircutBps, side, tokensAfter: after.toString(), windowSecs: p.windowSecs };
     }
   }
   const built = await toTx(connection, user, ixs);

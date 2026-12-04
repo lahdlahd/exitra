@@ -16,5 +16,15 @@ Supersedes brief §2 "Devnet only" for the items below. Milestone order is uncha
    - Clean devnet live runs: guarded trades accepted and refused as predicted.
    - Security review of the guard: owner, discriminator, mint and signer checks.
    - Lahd approves the deploy cost; exact SOL quoted before deploying.
+   - *(added 4 Dec, Lahd)* Mainnet still executes sBPF v3: re-check feature `5cC3foj77CWun58pC51ebHFUWavHWKarWyR5UUik7dnC`
+     is active on mainnet-beta (it was on 4 Dec, since epoch 993). If not, a v2 build is needed and the hash rule below
+     cannot hold; stop and ask Lahd. See `docs/TOOLCHAIN.md`.
+   - *(added 4 Dec, Lahd)* **Same binary as devnet.** Mainnet gets exactly the `.so` deployed and tested on devnet,
+     same sha256 (recorded in `docs/LIVE_RUNS.md`, devnet guard deploy). Take the bytes from
+     `solana program dump -u devnet <program id>` and check `sha256sum` against the record before deploying; never
+     a fresh rebuild. Because `declare_id!` is compiled in, this also means the same program ID, so the program keypair
+     (`target/deploy/exitra_guard-keypair.json`, gitignored, never read or printed) must be kept until then.
+   - *(added 4 Dec, Lahd)* **Upgrade authority = Lahd's own wallet** on mainnet (not the devnet dev key), stated in
+     the README with the program ID and the hash.
 3. **On mainnet:** only tiny trades ($1–5 USDC) from Lahd's own wallet. Keep the upgrade key and disclose it. README states that EXITRA and the pm-AMM are unaudited.
 4. **Fallback:** if any gate fails by Monday noon, submit with read-only mainnet plus the guard working on devnet.

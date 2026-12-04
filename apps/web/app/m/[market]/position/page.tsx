@@ -157,7 +157,7 @@ export default async function PositionClock({ params, searchParams }: Props) {
       {!cfg.readOnly && (
         <>
           <h2>Trade on devnet</h2>
-          <TradePanel network={cfg.network} market={data.address} side={p.side} limit={L} windowSecs={p.windowSecs} />
+          <TradePanel network={cfg.network} market={data.address} side={p.side} limit={L} />
         </>
       )}
 
