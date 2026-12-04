@@ -6,3 +6,5 @@ export { brentq } from "./brent.ts";
 export type { CurveState, Direction, SwapQuote } from "./chain.ts";
 export type { Side } from "./exact.ts";
 export * as product from "./report.ts";
+export * as clock from "./clock.ts";
+export type { Scenario, ClockResult, ClockInput } from "./clock.ts";

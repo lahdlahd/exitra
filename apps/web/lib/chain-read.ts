@@ -12,6 +12,9 @@ import {
   i80f48,
   type MarketAccount,
   product,
+  clock as clockMod,
+  chain as chainMod,
+  type Scenario,
 } from "@exitra/engine";
 import { PM_AMM_PROGRAM_ID, type NetworkConfig } from "./network";
 
@@ -147,3 +150,105 @@ export async function buildReport(cfg: NetworkConfig, address: string, extraTarg
 }
 
 export { MARKET_SIZE };
+
+// ---------------- Exit Clock (position view) ----------------
+
+export interface PositionParams {
+  side: "yes" | "no";
+  /** position size in tokens (UI units); if absent, `usd` is converted at today's price */
+  tokens: number | null;
+  usd: number | null;
+  limit: number;
+  windowSecs: number;
+  withdrawPct: number; // X% scenario
+  tradeUsd: number; // trade-first scenario size (same-side sell), USD at today's price
+}
+
+const num = (v: string | undefined, lo: number, hi: number, dflt: number) => {
+  const n = Number(v);
+  return v !== undefined && v !== "" && Number.isFinite(n) && n >= lo && n <= hi ? n : dflt;
+};
+
+export function positionFromParams(sp: Record<string, string | undefined>): PositionParams {
+  const tokens = num(sp.tokens, 1e-6, 1e12, NaN);
+  return {
+    side: sp.side === "no" ? "no" : "yes",
+    tokens: Number.isNaN(tokens) ? null : tokens,
+    usd: Number.isNaN(tokens) ? num(sp.usd, 0.01, 1e9, 100) : null,
+    limit: sp.limitPct ? num(sp.limitPct, 2.01, 95, 10) / 100 : num(sp.limit, 0.0201, 0.95, 0.1),
+    windowSecs: Math.round(num(sp.window, 0, 24 * 365, 6) * 3600),
+    withdrawPct: num(sp.withdraw, 1, 100, 25),
+    tradeUsd: num(sp.trade, 0.01, 1e9, 100),
+  };
+}
+
+export interface PositionPayload {
+  network: string;
+  address: string;
+  name: string;
+  slot: number;
+  chainTime: number;
+  fetchedAt: string;
+  endTs: number;
+  params: PositionParams;
+  tokens: number;
+  lpAvailable: boolean;
+  largestLp: { owner: string; share: number } | null;
+  base: clockMod.ClockResult;
+  whatIfs: clockMod.ClockResult[];
+  check: { ok: boolean; reason: string; haircutAtWindow: number | null };
+}
+
+export async function buildPosition(cfg: NetworkConfig, address: string, p: PositionParams): Promise<PositionPayload> {
+  const snap = await fetchMarket(cfg, address);
+  const m = snap.market;
+  if (m.resolved) throw new ReadError("resolved", "This market is resolved; swaps are closed.");
+  if (m.endTs - snap.now <= 0) throw new ReadError("expired", "This market has passed its end time; swaps are refused.");
+  const state = curveState(m);
+  const P = chainMod.spotPrice(state);
+  const sidePrice = p.side === "yes" ? P : 1 - P;
+  const tokens = p.tokens ?? (p.usd ?? 100) / sidePrice;
+  const tokensRaw = BigInt(Math.max(1, Math.round(tokens * 1e6)));
+  const base = { state, now: snap.now, side: p.side, tokensRaw, limit: p.limit } as const;
+
+  const lps = await fetchLpShares(cfg, address, m.totalLpSharesBits);
+  const top = lps && lps.length ? [...lps].sort((a, b) => b.share - a.share)[0] : null;
+  const S = p.side.toUpperCase();
+  const scenarios: Scenario[] = [];
+  if (top) scenarios.push({ kind: "withdraw", fraction: Math.min(1, top.share), label: `the largest LP (${top.owner.slice(0, 4)}…, ${(top.share * 100).toFixed(1)}% of the pool) withdraws now` });
+  scenarios.push({ kind: "withdraw", fraction: p.withdrawPct / 100, label: `${p.withdrawPct}% of liquidity withdraws now` });
+  const tradeTokensRaw = BigInt(Math.max(1, Math.round((p.tradeUsd / sidePrice) * 1e6)));
+  scenarios.push({
+    kind: "trade",
+    direction: p.side === "yes" ? "yesToUsdc" : "noToUsdc",
+    amountRaw: tradeTokensRaw,
+    label: `someone sells $${p.tradeUsd.toLocaleString("en-US")} of ${S} (${(Number(tradeTokensRaw) / 1e6).toFixed(2)} tokens) just before you`,
+  });
+
+  const whatIfs: clockMod.ClockResult[] = [];
+  for (const sc of scenarios) {
+    try {
+      whatIfs.push(clockMod.positionClock({ ...base, scenario: sc }));
+    } catch (e) {
+      // the what-if trade itself would fail on-chain: show that instead of a clock
+      whatIfs.push({ ...clockMod.positionClock(base), scenario: sc, basisNow: "scenario", exitNowUsd: null, exitNowError: `the what-if trade fails on-chain (${(e as Error).message})`, haircutNow: null, crossingSecsBeforeClose: null, crossingTs: null, curve: [] });
+    }
+  }
+  const chk = clockMod.exitSafe(base, p.windowSecs);
+  return {
+    network: cfg.network,
+    address,
+    name: m.name,
+    slot: snap.slot,
+    chainTime: snap.now,
+    fetchedAt: snap.fetchedAt,
+    endTs: m.endTs,
+    params: p,
+    tokens: Number(tokensRaw) / 1e6,
+    lpAvailable: lps !== null,
+    largestLp: top,
+    base: chk.clock,
+    whatIfs,
+    check: { ok: chk.ok, reason: chk.reason, haircutAtWindow: chk.haircutAtWindow },
+  };
+}

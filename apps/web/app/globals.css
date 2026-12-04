@@ -66,3 +66,11 @@ pre.code { padding: 12px; overflow-x: auto; white-space: pre-wrap; overflow-wrap
 .stamp { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .hero p { font-size: 18px; color: var(--muted); max-width: 640px; }
 @media (max-width: 560px) { .big { font-size: 34px; } h1 { font-size: 24px; } }
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 14px 6px; }
+.chart .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; margin-bottom: 6px; }
+.chart .legend span, .chart .tip div { display: inline-flex; align-items: center; gap: 6px; }
+.chart i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; }
+.chart i.dash { background: repeating-linear-gradient(90deg, var(--text) 0 5px, transparent 5px 9px); }
+.chart .tip { position: absolute; top: 8px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; display: grid; gap: 3px; pointer-events: none; white-space: nowrap; }
+.alert { border-left: 3px solid var(--scenario); }
+.alert.bad { border-left-color: var(--bad); }

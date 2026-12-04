@@ -160,6 +160,8 @@ export default async function MarketReport({ params, searchParams }: Props) {
         The PREDICT pm-AMM program is unaudited and has a single-key upgrade authority; markets are resolved manually by their creator. EXITRA is unaudited too. This page is informational, not advice.
       </p>
       <p style={{ marginTop: 16 }}>
+        <Link href={`/m/${data.address}/position?network=${cfg.network}`}>Exit Clock for your position →</Link>
+        {" · "}
         <Link href={`/plan?network=${cfg.network}`}>Plan a top-up →</Link>
       </p>
     </>
