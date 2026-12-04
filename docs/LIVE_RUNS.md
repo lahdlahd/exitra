@@ -39,3 +39,11 @@ Run with `npx tsx scripts/e2e-flow.ts --base http://localhost:3000 --fund-from-d
 - The stale buy simulated again: **refused**, `SlippageExceeded` (6007) at `swap.rs:171`. Nothing would move.
 
 Sponsor rules were proven the same afternoon with `scripts/test-sponsor.ts` (throwaway sponsor key, local production server): mainnet refused (403); first grant exactly 0.05 SOL; a second request from the same burner refused after a server restart by the on-chain history check; 3 grants per IP then refusal; a malformed key returns a fixed message; the key appeared in none of 8 responses or the server log. 6/6 passed.
+
+## 5. Deployed smoke test with production env (mainnet RPC + sponsor key) — 4 Dec 2026, 13:20 Lagos
+
+Deployment `dpl_DqPGgsQXfVSSuYi2mEfnYHhDYexb` (commit `122685f`).
+
+- **Mainnet report (read-only, exact):** market [`1hT4RUt8…`](https://solscan.io/account/1hT4RUt8n2sawvHii5oKb1w2CuiYghenc5saioTFpHo) "SOL +5% by Dec 4 16:00 UTC", slot 477,371,677: price 0.3503, pool value $1.75, LP data available, largest LP 100%. The Exit Clock for a $5 YES position: "Not exitable at ≤10% even now" (a $1.75 pool). A mainnet swap build was refused (HTTP 403); no trade panel is rendered on mainnet.
+- **Burner grant (devnet):** a fresh address received exactly **0.05 SOL** from the sponsor (on-chain balance checked); a repeat request was refused.
+- **No secrets in errors:** four bad requests (bad address, wrong-size key, unknown market, mainnet page) returned errors with no URL, host or key; the deployment's runtime logs held no line containing `http` or `api-key`.
