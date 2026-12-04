@@ -9,7 +9,7 @@ Real devnet runs. Each entry links a transaction. Planner and clock outputs are 
   `exitra:plan:v1 market=FvSjuH7c3FG8Hi7Pa1crnRrpQnF5Gv8GFnT7fsA8e8it pos=50 lim=0.1 win=21600 len=86400 p0=0.5 band=0.5 seed=388.57`
 - **Report from chain state** (web `/m/FvSjuH7c…?network=devnet&position=50&limit=0.1&window=6`, slot 529,179,428, chain time 2026-12-03T22:50:21Z): price 0.5000, pool value $388, 23 h 59 m to close. Target "$50 at ≤10% until 6 h before close": **Met**, exitable until 2026-12-04T16:49:18Z (6 h 0 m before close).
 - **Tier:** this is our own market (a self-test of the planner → deposit → report loop), not a creator user. Tier 1 counts only other creators.
-- **To do (tier 5):** at ~6 h before close (≈ 2026-12-04T16:49Z), simulate a $50 sell and record the actual loss next to the 10% prediction.
+- **To do (tier 5):** at ~6 h before close (≈ 2026-12-04T16:49Z), simulate a $50 sell and record the actual loss next to the 10% prediction. **Missed live; done after the fact and at T−4 h instead: see #6.**
 
 ## 2. Browser flow through the app's API, burner wallet (M3 step 2) — 4 Dec 2026
 
@@ -47,3 +47,48 @@ Deployment `dpl_DqPGgsQXfVSSuYi2mEfnYHhDYexb` (commit `122685f`).
 - **Mainnet report (read-only, exact):** market [`1hT4RUt8…`](https://solscan.io/account/1hT4RUt8n2sawvHii5oKb1w2CuiYghenc5saioTFpHo) "SOL +5% by Dec 4 16:00 UTC", slot 477,371,677: price 0.3503, pool value $1.75, LP data available, largest LP 100%. The Exit Clock for a $5 YES position: "Not exitable at ≤10% even now" (a $1.75 pool). A mainnet swap build was refused (HTTP 403); no trade panel is rendered on mainnet.
 - **Burner grant (devnet):** a fresh address received exactly **0.05 SOL** from the sponsor (on-chain balance checked); a repeat request was refused.
 - **No secrets in errors:** four bad requests (bad address, wrong-size key, unknown market, mainnet page) returned errors with no URL, host or key; the deployment's runtime logs held no line containing `http` or `api-key`.
+
+## 6. Follow-up to #1: the planned $50 exit, checked — 4 Dec 2026, 19:47 Lagos
+
+`npx tsx scripts/live-check.ts --market FvSjuH7c3FG8Hi7Pa1crnRrpQnF5Gv8GFnT7fsA8e8it`. Signs nothing, sends nothing.
+The planned position is 100 YES ($50 at P 0.5). The market close is 2026-12-04T22:49:17Z (23:49 Lagos).
+
+**The live check at 17:49 Lagos (16:49Z, 6 h before close) was missed.** It depended on a session-only reminder,
+scheduled for 17:30 Lagos, that was delivered at 19:41 Lagos, 2 h 11 m late; nothing else was watching the time.
+No simulation was run at the 6 h point. Lahd chose the two checks below instead (no real trade).
+
+**(1) Computed after the fact from unchanged state.** The market has had exactly one transaction ever (the seed,
+[`skyc6u7p…`](https://solscan.io/tx/skyc6u7pGB2Y7GWvnsXQ6iTZCPGnGEDUvSrkDXShVdb2S7ShBXb3xn2Md7K2K5QrWbQJAvPAHz9sjhbUYRugucz?cluster=devnet)),
+so its state at 16:49:17Z is the stored state, and the chain-exact replica (`chain.ts`, swap.rs incl. accrual; M1:
+30/30 within 1 raw unit of devnet simulations) gives what the sell would have paid then. This is a computation, not a
+simulation run at that moment.
+
+| | Loss to sell 100 YES at 16:49:17Z |
+|---|---|
+| Plan (scenario): seed sized so the loss reaches the limit 6 h before close | 10.000% |
+| Haircut curve (scenario, continuous model) | 10.000% |
+| Chain-exact replica: receives 45.000094 mUSDC vs mark $50.000000 | **9.99981%** (999.98 bps) |
+
+(The report in #1 printed the crossing as 16:49:18Z; the 6 h point is end_ts − 21,600 s = 16:49:17Z.)
+
+**(2a) Live simulation at T−4 h, price shifted by the simulated buy.** One unsigned transaction
+`[buy 56.40625 mUSDC of YES, sell 100 YES]` through `simulateTransaction` (sig verify off) on the real program:
+simulation clock 2026-12-04T18:48:01Z (T−4.02 h), slot 529,478,691, 618,609 CU. The buy moves the price
+0.500000 → 0.599512 before the sell, so the comparison is against EXITRA's prediction at the **post-buy** state and the
+simulation's own clock time.
+
+| | Value |
+|---|---|
+| Simulated buy | 100.502253 YES; EXITRA predicted 100.502253 (**0 raw units** apart) |
+| Simulated sell of 100 YES | **53.926334 mUSDC** |
+| EXITRA chain-exact quote, post-buy state, same time (exact) | 53.926334 mUSDC (**0 raw units** apart) |
+| Loss vs mark at the post-buy price ($59.951162): simulated | **10.050%** |
+| Loss from the haircut curve (scenario, continuous model) | 10.050% |
+
+How the sell's proceeds were isolated: the wallet's USDC changed by −1.365584 = −56.406250 (buy) + 53.926334 (sell)
++ 1.114332 (creator fee cuts). The dev wallet created this market, and `swap.rs:241-244` gives the creator
+`fee − ⌊fee/2⌋` of each swap's 2% fee, which lands back in the same account; the script subtracts both cuts.
+A first run that did not subtract them showed a false 1.114 mUSDC "gap".
+
+**Tier:** our own market, our own wallet, a simulation, not a user (tier 5 evidence only). It shows that the
+quoted exit and the loss curve match the program to the raw unit at T−4 h; it does not show the T−6 h exit live.
