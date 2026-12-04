@@ -1,0 +1,38 @@
+[package]
+name = "exitra_guard"
+version = "0.1.0"
+description = "EXITRA guard: refuses a transaction if the signer's pm-AMM position would not stay exitable within their loss limit"
+edition.workspace = true
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "exitra_guard"
+
+[features]
+default = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build"]
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+
+[dependencies]
+anchor-lang = { version = "1.1.2", features = ["init-if-needed"] }
+fixed = "1"
+
+[dev-dependencies]
+litesvm = "0.10.0"
+solana-message = "3.0.1"
+solana-transaction = "3.0.2"
+solana-signer = "3.0.0"
+solana-keypair = "3.0.1"
+serde_json = "1"
+serde = { version = "1", features = ["derive"] }
+solana-account = "3"
+solana-transaction-error = "3"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
