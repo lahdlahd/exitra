@@ -20,3 +20,12 @@ Run with `npx tsx scripts/e2e-flow.ts --base http://localhost:3000 --fund-from-d
 - **Creator (scenario plan):** $20 at ≤10% until 2 h before close, 24 h market, P0 0.5 → seed $269.21. One transaction created [`9hftn8XJ…`](https://solscan.io/account/9hftn8XJUVmUC6cEGkg3TitqPRcd4wtfLKZZ9itvvi85?cluster=devnet), deposited, and recorded the plan in a Memo: [`4n34FSHA…`](https://solscan.io/tx/4n34FSHAfe53MvBz9FkpZuKTQFGM5vAtYdQmvgHzbePZTfThYvmAJf5G4wi9QYTrPofvnYnuUq4uvX5SwymE6gGC?cluster=devnet). Report: **Met**.
 - **Trader:** buy $10 of YES. Quote **19.378012 YES (exact)**, exit check passed (scenario). Transaction [`3derLDCy…`](https://solscan.io/tx/3derLDCyQtbxeDuPo6wwh44HcguCVPqi2X7uU91zosNzThVMeDDQWQtZSALNrEf6qjaFWMxusw95Zo6Y58ctpWDP?cluster=devnet). Received **19.378011 YES**: 1 raw unit under the quote, which was taken a few seconds before the transaction landed (accrual moves with time).
 - **Exit Clock page** for that position: "Stops being exitable at ≤10% in 23 h 33 m (27 m before close)" (scenario).
+
+## 3. Same browser flow against the public deployment — 4 Dec 2026
+
+`npx tsx scripts/e2e-flow.ts --base https://exitra-lahds-projects.vercel.app --fund-from-dev` (deployment `dpl_GnQHmvZcd4pCAx89HissGLDSLpGR`, commit `4e8490b`).
+
+- Mainnet refused by the deployed `/api/tx` (HTTP 403).
+- Creator: seed $269.21 (scenario plan, same inputs as #2) → [`G6JQJvXZ…`](https://solscan.io/account/G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx?cluster=devnet), transaction [`3b1Q7bs2…`](https://solscan.io/tx/3b1Q7bs2hTf7kEGB83LdoWiDxkXTEy2w8No4EXruaQxE7kGhqhUt2wyEd9tfTaJZf1XRsgAw5ZRMs6drksXDYVyA?cluster=devnet). Report: **Met**.
+- Trader: buy $10 of YES. Quote 19.378014 YES (exact at quote time), received **19.378012** ([`4LFJhVMY…`](https://solscan.io/tx/4LFJhVMYr84MG6DUQGiEvkKPjggavL71SATfVUB48FeXMv93W36PHMxaPu7bCzCv92ehgyMADciF5a4LZ88QKZYc?cluster=devnet)): 2 raw units under. The quote was taken before the transaction landed; the M1 gate (≤1 raw unit) compares quote and simulation at the same chain state, which this run does not.
+- Clock page on the deployment: "Stops being exitable at ≤10% in 23 h 33 m (27 m before close)" (scenario).
