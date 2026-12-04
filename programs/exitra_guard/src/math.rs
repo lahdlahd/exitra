@@ -1,21 +1,21 @@
 //! Exit haircut at a future time, in I80F48, rounded AGAINST the user.
 //!
-//! `sqrt_fixed`, `mul_q48` and `xy_from_u_fast` are copied from sparkfun-labs/pm-amm
-//! (anchor/programs/pm_amm/src/pm_math.rs, MIT License, Copyright (c) 2026 MattDgn), so the guard computes a sell
-//! with the same curve, LUT and fixed-point steps as the pm-AMM program's `compute_swap_output` (YES/NO → USDC).
+//! The sell is computed with PREDICT's own code (`crate::pm_math`, copied from sparkfun-labs/pm-amm, MIT), in the
+//! order swap.rs runs it, so the guard and the pm-AMM agree on what a sell at `t = now + window` pays:
+//!   1. today's price: p = price_from_reserves(x, y, L_eff(last_accrual_ts))        (shown as the mark)
+//!   2. accrual to t, as accrual.rs `compute_accrual` does: price clamped to its bounds, reserves_from_price(p, L_eff(t))
+//!      (no-op when total_lp_shares or L0 is 0; WindowPastExpiry if t ≥ end_ts)
+//!   3. compute_swap_output(x_t, y_t, L_eff(t), δ, YES|NO → USDC), output truncated to u64, 2% fee floored
+//!   4. mark = δ · p (YES) or δ · (1 − p) (NO), rounded UP to a raw unit
+//!   5. haircut_bps = ceil(10000 · (mark − out_safe) / mark) + SAFETY_BPS, with out_safe = out − SAFETY_RAW
+//! A sell the program would refuse counts as out = 0 (no exit). Rounding against the user means the guard never passes
+//! a position that is in fact over its limit: tests/math.rs checks guard ≥ chain and ≥ the continuous reference on
+//! 480 cases, and ≤ chain + 3.01 bps. `sqrt_fixed`, `mul_q48`, `xy_from_u_fast` below are earlier copies, unused by
+//! `exit_at`.
 //!
-//! What it computes, for a position of `delta` raw tokens, `window` seconds from now:
-//!   z      = (y − x) / L_eff(last_accrual_ts)              (price is preserved by accrual)
-//!   L_w    = L_0 · √(end_ts − (now + window))               (WindowPastExpiry if ≤ 0)
-//!   (x_w, y_w) = xy(z, L_w)                                  (the accrued reserves at that time)
-//!   YES:  z1 = clamp(z − δ/L_w), gross = y_w − y(z1)        NO: z1 = clamp(z + δ/L_w), gross = x_w − x(z1)
-//!   out    = trunc_u64(gross) − floor(trunc·200/10000)     (swap.rs: fee floored, output truncated)
-//!   mark   = δ · Φ(z) (YES) or δ · (1 − Φ(z)) (NO)
-//!   haircut_bps = ceil(10000 · (1 − out_safe / mark_safe)) + SAFETY_BPS
-//! Rounding against the user (so the guard never passes a position that is in fact over the limit):
-//!   out_safe  = out − SAFETY_RAW (absorbs LUT ~1e-11 and fixed-point differences vs the chain), floored at 0
-//!   mark_safe = mark rounded UP to a whole raw unit
-//!   bps rounded UP.
+//! Line count of this header is fixed on purpose: overflow-check panic messages embed file:line, so changing the
+//! number of lines above the code changes the program binary and its recorded hash (LIVE_RUNS #7). Edit comments
+//! only in place, or redeploy and re-record.
 use fixed::types::I80F48;
 
 use crate::{lut, pm_math};

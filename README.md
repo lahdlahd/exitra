@@ -28,9 +28,59 @@ npm run reference
 
 Expected: `0 failure(s)` and exit code 0.
 
+## Guard program (devnet)
+
+`exitra_guard` is opt-in self-protection for a trader, or for a bot or agent acting for one. Put its
+`assert_exit_safe` instruction after a pm-AMM swap **in the same transaction**: `[swap, assert_exit_safe]`.
+If the position you hold after the swap would lose more than your limit to exit `N` seconds from now,
+the instruction fails and the whole transaction reverts, swap included. Nothing moves.
+
+- `set_policy(max_exit_haircut_bps, min_exit_window_secs)` stores your limit in a PDA `["policy", you]`:
+  201–5000 bps (the 2% fee alone is 200), window 0–7 days.
+- `assert_exit_safe` checks the market (owner = PREDICT program, size, discriminator, not resolved) and your YES/NO
+  token accounts (SPL Token program, mint = the market's, owner = you, signer = you). For each side you hold, it
+  computes the sell at `now + window` with PREDICT's own accrual and swap maths. It rounds against you: the output
+  is shaved by 2 raw units, the mark rounded up, the haircut rounded up plus 2 bps. It fails with
+  `WindowPastExpiry` if the window reaches the close, or `ExitUnsafe{haircut_bps, limit_bps}` if over the limit,
+  and logs the numbers either way.
+- The app's trade panel runs the same check before you sign ("the same check the guard enforces"). On 480 test
+  cases the app and the program agree to the basis point.
+
+**Limits. Read these before relying on it.**
+
+- The check reflects the market **at the end of your transaction**. A later LP withdrawal or trade can change
+  your exit clock, and the guard cannot see the future.
+- The haircut assumes no LP withdrawals, no other trades and an unchanged price until the window.
+- It only protects transactions that include it. It is opt-in.
+- **Unaudited.** So is the PREDICT pm-AMM it reads. Devnet only today. Mainnet only if every gate in
+  `docs/BRIEF_AMENDMENTS.md` (A1) passes, and then only for tiny trades.
+
+**Deployment (devnet)**
+
+| | |
+|---|---|
+| Program ID | `5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ` |
+| Program hash | `8fbd4b95e25513efeb195d1e345c30518aa8ec6c0c420575ab41d41f89c1b955` (sha256 of the program bytes with trailing zeros removed, same as `solana-verify get-program-hash`) |
+| Upgrade authority | `5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY` (the project's devnet key, a single key) |
+| Built with | solana-cli 4.4.2, cargo-build-sbf 4.5.0, platform-tools v1.57, Anchor 1.2.2; sBPF v3 (`docs/TOOLCHAIN.md`) |
+| Evidence | one guarded swap accepted, one refused and reverted: `docs/LIVE_RUNS.md` #7 |
+
+Check the deployed bytes yourself:
+
+```sh
+solana program dump -u devnet 5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ guard.so
+python3 -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read().rstrip(b'\0')).hexdigest())" guard.so
+```
+
+Tests: `cargo +1.98.1 test -p exitra_guard` (19: one failing test per check, policy bounds, accept/refuse,
+compute budget, and rounding against the user on 480 cases from the chain-exact engine).
+
 ## Open-source components
 
 - `reference/predict_test_vectors.json` is copied from [sparkfun-labs/pm-amm](https://github.com/sparkfun-labs/pm-amm) (`oracle/test_vectors.json`), MIT License, Copyright (c) 2026 MattDgn.
+- `programs/exitra_guard/src/pm_math.rs` and `src/lut.rs` are copied from the same repository
+  (`anchor/programs/pm_amm/src/`), MIT License, Copyright (c) 2026 MattDgn, so the guard runs the pm-AMM's own maths.
+  Only the error type is changed and the test module is left out.
 - The PREDICT SDK (`@pm-amm/sdk`, MIT) is used as a dependency.
 
 ## Built with Claude
