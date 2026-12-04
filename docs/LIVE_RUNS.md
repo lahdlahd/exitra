@@ -131,3 +131,19 @@ for the guard on a fabricated market; the live market's accrual path costs more)
 (no LP withdrawals, no other trades, same price until the window); the refusal itself is **exact** (chain state).
 
 **Tier:** our own wallet on our own market; integration evidence, not a user.
+
+## 8. Guarded swaps from the app's own API (trade panel "Guard this trade on chain") — 4 Dec 2026, ~21:15 Lagos
+
+`npx tsx scripts/test-guarded-swap.ts --base <app> --market G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx`: the server
+builds `[compute limit, ATAs, set_policy(limit, 1 h), swap (buy 1 mUSDC of YES), assert_exit_safe]` with the wallet's
+own ATAs; the dev wallet signs as the browser would; `/api/tx` sends. Our own market and wallet (integration, not a user).
+
+| Run | Accepted (limit 50%, next 1 h) | Refused (limit 2.01%, next 1 h) |
+|---|---|---|
+| Local `next dev` (commit `6ea6d8e`) | landed [`5rb4SrxB…`](https://solscan.io/tx/5rb4SrxBUeMoUeVAHqVDdGZEf7cKXPV59nxJCAWBdZwArvove3yZtB3e7PbNaTGiKRydcM33Lx7kC2qhhZYvUB4D?cluster=devnet); YES 177.336404 → 178.927125 | rejected at preflight: program `ExitUnsafe{haircut_bps: 1240, limit_bps: 201}`; app preview **1240** bps; YES unchanged |
+| Public deployment `dpl_1K5cHAynVWuoDHrVtwxKqCHqudfF` | landed [`wabHrRLL…`](https://solscan.io/tx/wabHrRLL3F7d1bejtyQEep7hJ6iySxd1uFjfFuQpRrCtDZc8ahzprEDa7K9Db5iLFs7dnMEMMnF1Ve6sZ9dnej5?cluster=devnet); YES 178.927125 → 180.515037 | rejected at preflight: program **1247** bps; app preview **1247** bps; YES unchanged |
+
+In both refusals the program's haircut equals the panel's preview to the basis point (the preview is **scenario**
+as a forecast, but computed with the guard's own arithmetic). A refused guarded swap is rejected at preflight, so it
+never lands and costs nothing; the error the panel shows carries no URL (checked). Compare #7, where the refused swap
+was sent without preflight on purpose to show an on-chain revert.
