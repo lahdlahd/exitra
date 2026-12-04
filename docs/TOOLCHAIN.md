@@ -54,13 +54,45 @@ If it were ever inactive there, the mainnet guard would need a v2 build, which t
 | Tool | Before | After |
 |---|---|---|
 | Solana / Agave CLI | 3.1.10 | 4.4.2 (latest stable ≥ 4.3; 4.5.0 is rc) |
-| cargo-build-sbf | 3.1.10 | (see below) |
-| platform-tools | v1.52 (rustc 1.89.0) | (see below) |
+| cargo-build-sbf | 3.1.10 | 4.5.0 (ships with Agave 4.4.2) |
+| platform-tools | v1.52 (rustc 1.89.0) | v1.57 (rustc 1.95.0-dev `ae660768a`); archive sha256 `b0f7af10…0e0c2b00` = GitHub release digest |
 | Anchor CLI (avm) | 1.1.2 | 1.2.2 |
 | `anchor-lang` crate (guard) | 1.1.2 | 1.2.2 |
-| `fixed` crate | 1.28.0 (pinned: rustc 1.89) | 1.28.0 (PREDICT's version; kept) |
+| `fixed` crate | 1.28.0 (pinned: rustc 1.89) | 1.28.0 (PREDICT's version; kept, re-pinned after a `cargo update` bumped it) |
+| Host Rust for the guard's tests | 1.95.0 (default stable) | **1.98.1** as an extra toolchain; default stays 1.95.0 |
+| LiteSVM (test-only) | 0.10.0 | 0.18.3 (0.10 cannot load sBPF v3 programs; 0.18 needs rustc ≥ 1.97.1) |
+| solana-* test crates | message 3.0, transaction 3.0, account 3 | message 4.2.4, transaction 4.1.5, account 4.3.0, keypair 3.1.2, signer 3.0.1, transaction-error 3.4.0 |
 | JS: `@anchor-lang/core`, `@pm-amm/sdk`, `@solana/web3.js` | unchanged | unchanged (M1 verified with these) |
 
 `Anchor.toml` `[toolchain]` pins `anchor_version = "1.2.2"` and `solana_version = "4.4.2"`: during the upgrade,
 `avm install` silently re-selected Solana 3.1.10, and the pin stops either tool undoing the other.
 Rollback: `agave-install init v3.1.10 && avm use 1.1.2` (both still installed); not useful for deploys while SIMD-0500 is active.
+
+**Commands after the upgrade.** The program is built by platform-tools' own rustc; only the host side (Anchor's IDL
+step and the LiteSVM tests) needs Rust 1.98.1:
+
+```sh
+RUSTUP_TOOLCHAIN=1.98.1 anchor build      # .so (sBPF v3, e_flags 3) + IDL
+cargo +1.98.1 test -p exitra_guard        # 19 tests (also: anchor test → this command)
+```
+
+Plain `anchor build` still produces the same `.so` (checked: identical sha256) but its IDL step fails on rustc 1.95.
+
+**platform-tools v1.57 install.** cargo-build-sbf's own download failed twice on this connection (timeout, truncated
+body). Lahd downloaded `https://github.com/anza-xyz/platform-tools/releases/download/v1.57/platform-tools-linux-x86_64.tar.bz2`
+in a browser (531,380,716 bytes); its sha256 `b0f7af104adf726fff2a6a09ea2eb2f2d2965c92295f4d7388c08d140e0c2b00`
+equals the digest GitHub publishes for that asset. Extracted to `~/.cache/solana/v1.57/platform-tools/`.
+
+**After the upgrade (4 Dec, 20:10 Lagos):** guard 19/19 tests pass against the v3 build; JS 71/71;
+`verify-quotes.ts` 6/6 cases at 0 raw units on the one market the dev wallet holds tokens in (the ≥3-market M1 gate
+needs `--buy 5` on today's markets, i.e. signed devnet buys, not run); `seed-market.ts --dry` gives the same $388.57
+seed as LIVE_RUNS #1.
+
+**Program hash method (for the devnet record and Monday's mainnet check).** sha256 of the program bytes with trailing
+zero bytes removed, the same as `solana-verify get-program-hash`:
+
+```sh
+python3 -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read().rstrip(b'\0')).hexdigest())" <file.so>
+```
+
+The local build already ends in 15 zero bytes, so its raw and stripped hashes differ; the stripped one is recorded.
