@@ -17,5 +17,10 @@
     "secret-scan": "node scripts/secret-scan.mjs",
     "reference": "python3 -I reference/exitra_reference.py reference/predict_test_vectors.json",
     "verify-quotes": "npm -w @exitra/scripts run verify-quotes --"
+  },
+  "overrides": {
+    "rpc-websockets": {
+      "uuid": "^8.3.2"
+    }
   }
 }
