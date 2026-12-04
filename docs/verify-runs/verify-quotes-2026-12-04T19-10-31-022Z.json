@@ -1,0 +1,96 @@
+{
+  "rpc": "https://api.devnet.solana.com",
+  "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+  "program": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+  "buys": [],
+  "cases": [
+    {
+      "market": "Zrr5ib2rsvMgJdHTu9i31S2Ti974smj17GkGNVhLbUP",
+      "name": "SOL > $70 on Dec 4 20:00 UTC",
+      "direction": "yesToUsdc",
+      "amountIn": "97563",
+      "slot": 529484275,
+      "clockUnix": 1796411422,
+      "price": 0.03185203510861678,
+      "quoteUserReceives": "3200",
+      "simUserReceives": "3200",
+      "diffRaw": "0",
+      "reserveDiffRaw": 0.000041961669921875,
+      "pass": true
+    },
+    {
+      "market": "Zrr5ib2rsvMgJdHTu9i31S2Ti974smj17GkGNVhLbUP",
+      "name": "SOL > $70 on Dec 4 20:00 UTC",
+      "direction": "yesToUsdc",
+      "amountIn": "2439087",
+      "slot": 529484277,
+      "clockUnix": 1796411423,
+      "price": 0.03185203510861678,
+      "quoteUserReceives": "76143",
+      "simUserReceives": "76143",
+      "diffRaw": "0",
+      "reserveDiffRaw": 0.000040531158447265625,
+      "pass": true
+    },
+    {
+      "market": "Zrr5ib2rsvMgJdHTu9i31S2Ti974smj17GkGNVhLbUP",
+      "name": "SOL > $70 on Dec 4 20:00 UTC",
+      "direction": "yesToUsdc",
+      "amountIn": "9756351",
+      "slot": 529484281,
+      "clockUnix": 1796411424,
+      "price": 0.03185203510861678,
+      "quoteUserReceives": "302329",
+      "simUserReceives": "302329",
+      "diffRaw": "0",
+      "reserveDiffRaw": 0.000048160552978515625,
+      "pass": true
+    },
+    {
+      "market": "Zrr5ib2rsvMgJdHTu9i31S2Ti974smj17GkGNVhLbUP",
+      "name": "SOL > $70 on Dec 4 20:00 UTC",
+      "direction": "noToUsdc",
+      "amountIn": "99122",
+      "slot": 529484285,
+      "clockUnix": 1796411425,
+      "price": 0.03185203510861678,
+      "quoteUserReceives": "94200",
+      "simUserReceives": "94200",
+      "diffRaw": "0",
+      "reserveDiffRaw": 0.0000457763671875,
+      "pass": true
+    },
+    {
+      "market": "Zrr5ib2rsvMgJdHTu9i31S2Ti974smj17GkGNVhLbUP",
+      "name": "SOL > $70 on Dec 4 20:00 UTC",
+      "direction": "noToUsdc",
+      "amountIn": "2478054",
+      "slot": 529484289,
+      "clockUnix": 1796411426,
+      "price": 0.03185203510861678,
+      "quoteUserReceives": "2351141",
+      "simUserReceives": "2351141",
+      "diffRaw": "0",
+      "reserveDiffRaw": 0.00004291534423828125,
+      "pass": true
+    },
+    {
+      "market": "Zrr5ib2rsvMgJdHTu9i31S2Ti974smj17GkGNVhLbUP",
+      "name": "SOL > $70 on Dec 4 20:00 UTC",
+      "direction": "noToUsdc",
+      "amountIn": "9912218",
+      "slot": 529484292,
+      "clockUnix": 1796411426,
+      "price": 0.03185203510861678,
+      "quoteUserReceives": "9402248",
+      "simUserReceives": "9402248",
+      "diffRaw": "0",
+      "reserveDiffRaw": 0.000040531158447265625,
+      "pass": true
+    }
+  ],
+  "passedMarkets": [
+    "Zrr5ib2rsvMgJdHTu9i31S2Ti974smj17GkGNVhLbUP"
+  ],
+  "gate": false
+}

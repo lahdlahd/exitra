@@ -24,6 +24,13 @@ Supersedes brief §2 "Devnet only" for the items below. Milestone order is uncha
      `solana program dump -u devnet <program id>` and check `sha256sum` against the record before deploying; never
      a fresh rebuild. Because `declare_id!` is compiled in, this also means the same program ID, so the program keypair
      (`target/deploy/exitra_guard-keypair.json`, gitignored, never read or printed) must be kept until then.
+   - *(added 4 Dec)* **Devnet record to match** (LIVE_RUNS #7): program `5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ`,
+     program hash (sha256, trailing zeros stripped) `8fbd4b95e25513efeb195d1e345c30518aa8ec6c0c420575ab41d41f89c1b955`,
+     devnet upgrade authority `5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY` (dev wallet), toolchain solana-cli 4.4.2 /
+     cargo-build-sbf 4.5.0 / platform-tools v1.57 / anchor 1.2.2. Monday: dump from devnet, compute the stripped hash
+     with the command in `docs/TOOLCHAIN.md`, and deploy only if it equals this value. Status on 4 Dec: guard tests
+     green (19/19), devnet live runs clean (accepted + refused as predicted); security review and Lahd's cost
+     approval still open.
    - *(added 4 Dec, Lahd)* **Upgrade authority = Lahd's own wallet** on mainnet (not the devnet dev key), stated in
      the README with the program ID and the hash.
 3. **On mainnet:** only tiny trades ($1–5 USDC) from Lahd's own wallet. Keep the upgrade key and disclose it. README states that EXITRA and the pm-AMM are unaudited.

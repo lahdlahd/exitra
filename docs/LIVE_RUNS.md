@@ -92,3 +92,42 @@ A first run that did not subtract them showed a false 1.114 mUSDC "gap".
 
 **Tier:** our own market, our own wallet, a simulation, not a user (tier 5 evidence only). It shows that the
 quoted exit and the loss curve match the program to the raw unit at T−4 h; it does not show the T−6 h exit live.
+
+## 7. Guard deployed to devnet; one guarded trade accepted, one refused — 4 Dec 2026, 20:20 Lagos
+
+**Deploy record**
+
+| | |
+|---|---|
+| Program ID | [`5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ`](https://solscan.io/account/5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ?cluster=devnet) |
+| Deploy transaction | [`3mNLQueU…`](https://solscan.io/tx/3mNLQueUsL4XNCnWwWvdhw372vrAwzxF8BYdXrZyhgQSh6dDk5sqowcbKuevL55VXdSZsVKCT1CGUQDvHZRzjAxq?cluster=devnet), slot 529,487,120 |
+| ProgramData | `5mQEbmVMSaLgzNBKzkXHjSYGwge56BKWhRzqbYLY8121`, data length 496,504 bytes, rent 1.278943 SOL |
+| Upgrade authority (devnet) | dev wallet `5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY` |
+| **Program hash** (sha256, trailing zero bytes stripped; = `solana-verify get-program-hash`) | **`8fbd4b95e25513efeb195d1e345c30518aa8ec6c0c420575ab41d41f89c1b955`** (496,489 bytes) |
+| Raw sha256 of the `.so` (496,504 bytes; it ends in 15 zero bytes) | `e03aa76fa7ad07335e4efb1d5c2656e493cca4855a6d21191807f7dc4f74aa19` |
+| Dump check | `solana program dump -u devnet 5TipuxpN…` is **byte-identical** to `target/deploy/exitra_guard.so`: same raw and stripped hash, no extra padding (the program account is sized exactly to the binary) |
+| sBPF | v3 (ELF e_flags = 3); devnet refuses v0–v2 deploys (SIMD-0500) |
+| Source | commit `425237d` (`programs/exitra_guard`, `Cargo.lock`) |
+
+Toolchain (real `--version` output): solana-cli 4.4.2 (src:1def29ed; feat:9fd5a0b5, client:Agave) · cargo-build-sbf
+4.5.0 · platform-tools v1.57 (rustc 1.95.0-dev `ae660768a`) · anchor-cli 1.2.2 · `anchor-lang` 1.2.2 · `fixed`
+1.28.0 · host rustc 1.98.1 for the IDL step and tests (`RUSTUP_TOOLCHAIN=1.98.1 anchor build`; the `.so` is the same
+with 1.95). Tests on this exact binary: 19/19 (14 LiteSVM 0.18.3 program tests, 5 rounding/preview tests).
+
+**Live guarded trades** — `npx tsx scripts/guard-live.ts --market G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx --usd 2`
+(our own e2e market; the dev wallet already held 174.15 YES there). Each is one transaction
+`[compute limit, ATAs, pm-AMM swap (buy 2 mUSDC of YES), exitra_guard::assert_exit_safe]`.
+
+| | Policy | Guard's numbers (program log) | Result |
+|---|---|---|---|
+| set_policy | 5000 bps / 3600 s | — | [`262tuQLa…`](https://solscan.io/tx/262tuQLaS7C3mHcDPsqeL3z37TJur5JAp5PccA3gNZvvKvffUvh66PVuGda7911A2pCBdRohVGoS3fZeuD3KK8XQ?cluster=devnet) |
+| **Accepted** | 50% within 1 h | 177.336404 YES; out at window 95.853339 vs mark 109.154086 → **1,221 bps** ≤ 5,000 | [`5Tb32FRt…`](https://solscan.io/tx/5Tb32FRtkoCaGbNj4QJz1ncv4Nc2CCaqsgmwdbYjSZvbZDxyETupNVURVSxY8UCna6DNoun8jfXZfRz3DW8jrBjx?cluster=devnet): YES 174.146472 → 177.336404, mUSDC 461.43 → 459.43 |
+| set_policy | 201 bps / 3600 s | — | [`3aDgFtiD…`](https://solscan.io/tx/3aDgFtiDsCp3ZK54EYdprg1nXAAjFF73EWpmzALQMMksvDLoJbh6rLeHUAceDr4PKUsgyoChAHmq5UP3iKr2GTL5?cluster=devnet) |
+| **Refused** (sent without preflight so it lands) | 2.01% within 1 h | 180.515080 YES after the swap; out 97.761350 vs mark 111.502334 → **1,235 bps** > 201: `ExitUnsafe{haircut_bps: 1235, limit_bps: 201}` | [`5EUFgcQS…`](https://solscan.io/tx/5EUFgcQS3RzBDBrdGv3LcftbKnEMgHqjaxhuN2224ZyY7gLMhh9p93RRZ3GbEjkwXnTLzorZvoffjcVwRDQN54dY?cluster=devnet): failed on chain, error 6010 in instruction 7; **YES and mUSDC unchanged**: the swap reverted with it |
+| Policy restored | 5000 bps / 3600 s | — | [`4waRhD51…`](https://solscan.io/tx/4waRhD51qckmJm8cyhTQnUBogRxPYSx6j7uPVRb6xLyc3Pu4bTnbzMadZDZWAwVf2e4TkYBzqUM11vTp3u8gAyG?cluster=devnet) |
+
+Compute in the real transactions: swap ~596k CU + guard ~530k CU = ~1.13M of the 1.4M limit (LiteSVM measured 455k
+for the guard on a fabricated market; the live market's accrual path costs more). The haircuts are **scenario**
+(no LP withdrawals, no other trades, same price until the window); the refusal itself is **exact** (chain state).
+
+**Tier:** our own wallet on our own market; integration evidence, not a user.

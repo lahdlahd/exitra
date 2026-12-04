@@ -30,6 +30,21 @@ npm install
 npx tsx scripts/verify-quotes.ts --buy 5
 ```
 
+### 1b. Post-upgrade recheck — 4 Dec 2026, 20:23 Lagos (not a new M1 pass)
+
+After the toolchain upgrade (`docs/TOOLCHAIN.md`: Agave 4.4.2, Anchor 1.2.2; the JS side and `chain.ts` unchanged),
+`verify-quotes.ts` was rerun with **no buys** on the two M1 markets that are still open and where the dev wallet
+already holds tokens:
+
+`npx tsx scripts/verify-quotes.ts --market 8F2HkUvxz9QVxKTvmFoRAok4hid1g5CEo2GCkTHo5TVj --market Earj3ksEXidnoehR3mNQwXGpUfCgJdanZznt3uhJHjJ8 --min-markets 2`
+
+- 12 sell cases (3 sizes × YES/NO × 2 markets), **all 0 raw units** from `simulateTransaction`, slots 529,487,385–529,487,431.
+- Evidence: `docs/verify-runs/verify-quotes-2026-12-04T19-23-00-182Z.json`.
+- The script prints "M1 gate (≥2 markets, no failures): PASSED" because `--min-markets 2` was passed. This is a
+  recheck that the quote path still matches the chain after the upgrade; the M1 gate (≥3 markets) is the 3 Dec run above.
+- An earlier rerun without `--market` (evidence `…T19-10-31-022Z.json`, `…T19-10-51-073Z.json`) picked today's most
+  liquid markets, where the wallet holds tokens in only one; 6/6 cases at 0 raw units, the rest skipped.
+
 ## 2. Engine vs PREDICT's Rust code (offline)
 
 `reference/chain-harness` compiles PREDICT's own `pm_math.rs` and `lut.rs` with the real I80F48 `fixed` crate and emits 2,880 swap cases (3 seed sizes × 5 prices × 4 times-left × 3 accrual gaps × 4 sizes × 4 directions). `packages/engine/src/chain.ts` reproduces **2,376/2,376 executable cases exactly** (0 raw units); the other 504 are refused by both (output 0).
