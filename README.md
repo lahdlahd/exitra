@@ -52,6 +52,8 @@ the instruction fails and the whole transaction reverts, swap included. Nothing 
   your exit clock, and the guard cannot see the future.
 - The haircut assumes no LP withdrawals, no other trades and an unchanged price until the window.
 - It only protects transactions that include it. It is opt-in.
+- It checks the market and token accounts **you pass it**. It does not require your ATAs, and it does not check that
+  the market is the one your swap traded. A client that passes the wrong accounts gets a meaningless pass.
 - **Unaudited.** So is the PREDICT pm-AMM it reads. Devnet only today. Mainnet only if every gate in
   `docs/BRIEF_AMENDMENTS.md` (A1) passes, and then only for tiny trades.
 
@@ -64,6 +66,7 @@ the instruction fails and the whole transaction reverts, swap included. Nothing 
 | Upgrade authority | `5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY` (the project's devnet key, a single key) |
 | Built with | solana-cli 4.4.2, cargo-build-sbf 4.5.0, platform-tools v1.57, Anchor 1.2.2; sBPF v3 (`docs/TOOLCHAIN.md`) |
 | Evidence | one guarded swap accepted, one refused and reverted: `docs/LIVE_RUNS.md` #7 |
+| Review | internal (not an audit): `docs/GUARD_REVIEW.md` |
 
 Check the deployed bytes yourself:
 
