@@ -8,6 +8,11 @@ export const dynamic = "force-dynamic";
  * Builds UNSIGNED transactions for the browser wallet to sign, and relays signed ones. The server holds no key.
  * body: { action: "swap" | "create-market" | "send" | "balances" | "fund", network: "devnet", ... }
  */
+/** Client IP as Vercel's edge reports it. Vercel overwrites x-forwarded-for, so a client cannot spoof it there. */
+function clientIp(req: NextRequest): string {
+  return req.headers.get("x-forwarded-for")?.split(",")[0].trim() || req.headers.get("x-real-ip") || "unknown";
+}
+
 export async function POST(req: NextRequest) {
   let body: Record<string, any>;
   try {
@@ -22,13 +27,13 @@ export async function POST(req: NextRequest) {
       : a === "create-market" ? await buildCreateMarket(body as any)
       : a === "send" ? await sendSigned(body as any)
       : a === "balances" ? await balances(body as any)
-      : a === "fund" ? await fundDevnet(body as any)
+      : a === "fund" ? await fundDevnet(body as any, clientIp(req))
       : null;
     if (!res) return NextResponse.json({ message: "Unknown action." }, { status: 400 });
     return NextResponse.json(res, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     if (e instanceof TxError) return NextResponse.json({ message: e.message }, { status: e.status });
-    console.error(e);
-    return NextResponse.json({ message: `Unexpected error: ${(e as Error).message}` }, { status: 500 });
+    console.error(`api/tx ${String(body.action)}: ${(e as Error).name}: ${(e as Error).message}`.slice(0, 500));
+    return NextResponse.json({ message: "Unexpected server error." }, { status: 500 });
   }
 }

@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet, BurnerWarning } from "./Wallet";
 
-type Quote = { amountIn: string; userReceives: string; minOutput: string; priceNew: number; basis: "exact" };
+type Quote = { amountIn: string; userReceives: string; minOutput: string; slippage: number; priceNew: number; basis: "exact" };
 type Check = { ok: boolean; reason: string; haircutAtWindow: number | null; side: string; tokensAfter: string } | null;
 
 const raw = (x: number) => BigInt(Math.round(x * 1e6)).toString();
@@ -118,7 +118,11 @@ export function TradePanel({ network, market, side, limit, windowSecs }: { netwo
         <div style={{ marginTop: 14 }}>
           <p style={{ margin: 0 }}>
             You receive <b>{ui(built.quote.userReceives).toFixed(6)} {mode === "buy" ? S : "mUSDC"}</b> <span className="badge exact">exact</span>{" "}
-            <span className="muted">(at this chain state; refused on-chain below {ui(built.quote.minOutput).toFixed(6)}, 1% slippage)</span>
+            <br />
+            <span className="muted">
+              Price tolerance {(built.quote.slippage * 100).toFixed(1)}%: if you would receive less than {ui(built.quote.minOutput).toFixed(6)} {mode === "buy" ? S : "mUSDC"} when the transaction
+              lands, the program refuses the trade and nothing moves.
+            </span>
           </p>
           {built.check && (
             <p className={built.check.ok ? "met" : "unmet"} style={{ margin: "8px 0 0" }}>

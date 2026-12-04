@@ -29,3 +29,13 @@ Run with `npx tsx scripts/e2e-flow.ts --base http://localhost:3000 --fund-from-d
 - Creator: seed $269.21 (scenario plan, same inputs as #2) → [`G6JQJvXZ…`](https://solscan.io/account/G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx?cluster=devnet), transaction [`3b1Q7bs2…`](https://solscan.io/tx/3b1Q7bs2hTf7kEGB83LdoWiDxkXTEy2w8No4EXruaQxE7kGhqhUt2wyEd9tfTaJZf1XRsgAw5ZRMs6drksXDYVyA?cluster=devnet). Report: **Met**.
 - Trader: buy $10 of YES. Quote 19.378014 YES (exact at quote time), received **19.378012** ([`4LFJhVMY…`](https://solscan.io/tx/4LFJhVMYr84MG6DUQGiEvkKPjggavL71SATfVUB48FeXMv93W36PHMxaPu7bCzCv92ehgyMADciF5a4LZ88QKZYc?cluster=devnet)): 2 raw units under. The quote was taken before the transaction landed; the M1 gate (≤1 raw unit) compares quote and simulation at the same chain state, which this run does not.
 - Clock page on the deployment: "Stops being exitable at ≤10% in 23 h 33 m (27 m before close)" (scenario).
+
+## 4. Price tolerance: a drifted swap is refused, not filled — 4 Dec 2026
+
+`npx tsx scripts/test-slippage.ts --market G6JQJvXZ…` (our own e2e market). Browser swaps set `min_output = quote × (1 − 0.5%)`, rounded down.
+
+- Built a $5 YES buy at state s0: quote 9.527826 YES (exact), min_output 9.480186. Simulated as-is: **fills**.
+- Another buyer took 100 mUSDC of YES first: [`63qQneYj…`](https://solscan.io/tx/63qQneYjM2nfBzhVknwLCf28DAS9Wf8eiWbvkK3kixLoD7wv4RPo6FBrXEuYUpSi6KG8WFX8Ft5cHpybQ3vaRK7m?cluster=devnet), price → 0.6133.
+- The stale buy simulated again: **refused**, `SlippageExceeded` (6007) at `swap.rs:171`. Nothing would move.
+
+Sponsor rules were proven the same afternoon with `scripts/test-sponsor.ts` (throwaway sponsor key, local production server): mainnet refused (403); first grant exactly 0.05 SOL; a second request from the same burner refused after a server restart by the on-chain history check; 3 grants per IP then refusal; a malformed key returns a fixed message; the key appeared in none of 8 responses or the server log. 6/6 passed.

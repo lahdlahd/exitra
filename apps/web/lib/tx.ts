@@ -89,7 +89,8 @@ async function marketAndClock(connection: Connection, market: PublicKey) {
 
 // ---------------- swap (buy / sell) ----------------
 
-export const SLIPPAGE = 0.01; // min_output = quote × (1 − 1%)
+/** min_output = quote × (1 − 0.5%): if the price drifts more than this before the swap lands, the program refuses it (SlippageExceeded) instead of filling it. */
+export const SLIPPAGE = 0.005;
 
 export async function buildSwap(p: { network: string; wallet: string; market: string; direction: chain.Direction; amountRaw: string; limit?: number; windowSecs?: number }) {
   const connection = await devnetOnly(p.network);
@@ -106,7 +107,8 @@ export async function buildSwap(p: { network: string; wallet: string; market: st
   } catch (e) {
     throw new TxError(422, `The program would refuse this swap: ${(e as Error).message}`);
   }
-  const minOutput = (quote.userReceives * BigInt(Math.round((1 - SLIPPAGE) * 10_000))) / 10_000n;
+  const minOutput = (quote.userReceives * BigInt(Math.round((1 - SLIPPAGE) * 10_000))) / 10_000n; // floor: never above the tolerance
+  if (minOutput <= 0n) throw new TxError(422, "Trade too small: the minimum output would round to 0.");
 
   const yesMint = new PublicKey(m.yesMint);
   const noMint = new PublicKey(m.noMint);
@@ -141,7 +143,7 @@ export async function buildSwap(p: { network: string; wallet: string; market: st
   const built = await toTx(connection, user, ixs);
   return {
     ...built,
-    quote: { amountIn: amountIn.toString(), userReceives: quote.userReceives.toString(), minOutput: minOutput.toString(), priceNew: quote.priceNew, basis: "exact" as const },
+    quote: { amountIn: amountIn.toString(), userReceives: quote.userReceives.toString(), minOutput: minOutput.toString(), slippage: SLIPPAGE, priceNew: quote.priceNew, basis: "exact" as const },
     check,
   };
 }
@@ -230,14 +232,20 @@ export async function balances(p: { network: string; wallet: string; market?: st
 }
 
 // ---- devnet SOL sponsor (devnet's RPC airdrop is closed) ----
-// EXITRA_DEVNET_SPONSOR_KEY: a DEVNET-ONLY keypair (JSON byte array), set by Lahd in the Vercel dashboard. Never logged.
-// Sends SPONSOR_LAMPORTS once to a wallet holding < 0.01 SOL. Rate limits are per server instance (best effort):
-// one grant per address, at most SPONSOR_PER_HOUR grants per hour.
-const SPONSOR_LAMPORTS = 50_000_000; // 0.05 devnet SOL
+// EXITRA_DEVNET_SPONSOR_KEY: a DEVNET-ONLY keypair (JSON byte array), set by Lahd in the Vercel dashboard.
+// The key is never logged, returned or put in an error message: parse failures map to one fixed string.
+// Rules, checked in this order:
+//   (a) devnet only: the caller (fundDevnet) has already passed devnetOnly() — network === "devnet" AND devnet genesis hash.
+//   (c) per IP: at most SPONSOR_PER_IP_PER_DAY grants per client IP per 24 h, and SPONSOR_PER_HOUR in total per hour.
+//       These counters live in server memory, so they are per instance (best effort on serverless).
+//   (b) once per address, checked ON CHAIN (durable across instances): refused if the wallet already holds ≥ 0.01 SOL,
+//       or if any of its past transactions involves the sponsor's address.
+//   Then it sends a fixed SPONSOR_LAMPORTS (0.05 devnet SOL).
+const SPONSOR_LAMPORTS = 50_000_000; // 0.05 devnet SOL, fixed
+const SPONSOR_PER_IP_PER_DAY = 3;
 const SPONSOR_PER_HOUR = 30;
-const granted = new Set<string>();
-let window0 = 0;
-let windowCount = 0;
+const ipLog = new Map<string, number[]>();
+let hourLog: number[] = [];
 
 function sponsorKey(): Keypair | null {
   const raw = process.env.EXITRA_DEVNET_SPONSOR_KEY;
@@ -245,24 +253,33 @@ function sponsorKey(): Keypair | null {
   try {
     return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(raw)));
   } catch {
-    throw new TxError(500, "Sponsor key is misconfigured.");
+    throw new TxError(500, "Sponsor key is misconfigured."); // fixed text: the parse error (which can quote the input) is dropped
   }
 }
 
-async function sponsorSol(connection: Connection, user: PublicKey): Promise<string> {
+async function alreadySponsored(connection: Connection, user: PublicKey, sponsor: PublicKey): Promise<boolean> {
+  const sigs = await connection.getSignaturesForAddress(user, { limit: 25 }, "confirmed");
+  if (sigs.length >= 25) return true; // not a fresh burner
+  if (sigs.length === 0) return false;
+  const txs = await connection.getTransactions(sigs.map((x) => x.signature), { commitment: "confirmed", maxSupportedTransactionVersion: 0 });
+  return txs.some((t) => t?.transaction.message.staticAccountKeys.some((k) => k.equals(sponsor)));
+}
+
+async function sponsorSol(connection: Connection, user: PublicKey, ip: string): Promise<string> {
   const kp = sponsorKey();
   if (!kp) return "sponsor not configured on this server; get devnet SOL at faucet.solana.com";
-  const who = user.toBase58();
-  if (granted.has(who)) return "this wallet was already sponsored";
-  if ((await connection.getBalance(user, "confirmed")) >= 10_000_000) return "wallet already has devnet SOL";
   const now = Date.now();
-  if (now - window0 > 3_600_000) {
-    window0 = now;
-    windowCount = 0;
-  }
-  if (windowCount >= SPONSOR_PER_HOUR) return "sponsor hourly limit reached; try later or use faucet.solana.com";
-  windowCount++;
-  granted.add(who);
+  // (c) per-IP and global limits
+  const mine = (ipLog.get(ip) ?? []).filter((t) => now - t < 86_400_000);
+  if (mine.length >= SPONSOR_PER_IP_PER_DAY) return "sponsor limit for your network reached (3 per day); use faucet.solana.com";
+  hourLog = hourLog.filter((t) => now - t < 3_600_000);
+  if (hourLog.length >= SPONSOR_PER_HOUR) return "sponsor hourly limit reached; try later or use faucet.solana.com";
+  // (b) once per address, on chain
+  if ((await connection.getBalance(user, "confirmed")) >= 10_000_000) return "wallet already has devnet SOL";
+  if (await alreadySponsored(connection, user, kp.publicKey)) return "this wallet was already sponsored";
+  mine.push(now);
+  ipLog.set(ip, mine);
+  hourLog.push(now);
   const tx = new Transaction().add(SystemProgram.transfer({ fromPubkey: kp.publicKey, toPubkey: user, lamports: SPONSOR_LAMPORTS }));
   const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
   tx.recentBlockhash = blockhash;
@@ -274,12 +291,12 @@ async function sponsorSol(connection: Connection, user: PublicKey): Promise<stri
 }
 
 /** Devnet SOL from the EXITRA sponsor + PREDICT's public mUSDC faucet (1,000 per wallet per hour). */
-export async function fundDevnet(p: { network: string; wallet: string }) {
-  const connection = await devnetOnly(p.network);
+export async function fundDevnet(p: { network: string; wallet: string }, ip: string) {
+  const connection = await devnetOnly(p.network); // (a) throws 403 for anything but devnet, before the key is ever read
   const user = parseKey(p.wallet, "wallet");
   const out: { sol: string; usdc: string } = { sol: "", usdc: "" };
   try {
-    out.sol = await sponsorSol(connection, user);
+    out.sol = await sponsorSol(connection, user, ip);
   } catch (e) {
     out.sol = `no devnet SOL sent: ${(e as Error).message.slice(0, 160)}`;
   }
