@@ -23,7 +23,7 @@ async function load(market: string, sp: SP) {
     return { cfg, p, data: await buildPosition(cfg, market, p), error: null as ReadError | null };
   } catch (e) {
     if (e instanceof ReadError) return { cfg, p, data: null as PositionPayload | null, error: e };
-    throw e;
+    return { cfg, p, data: null as PositionPayload | null, error: new ReadError("rpc", `Could not compute this page: ${(e as Error).message}`) };
   }
 }
 

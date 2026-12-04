@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { TxError, balances, buildCreateMarket, buildSwap, fundDevnet, sendSigned } from "@/lib/tx";
+import { scrub } from "@/lib/scrub";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(res, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     if (e instanceof TxError) return NextResponse.json({ message: e.message }, { status: e.status });
-    console.error(`api/tx ${String(body.action)}: ${(e as Error).name}: ${(e as Error).message}`.slice(0, 500));
+    console.error(scrub(`api/tx ${String(body.action)}: ${(e as Error).name}: ${(e as Error).message}`).slice(0, 500));
     return NextResponse.json({ message: "Unexpected server error." }, { status: 500 });
   }
 }

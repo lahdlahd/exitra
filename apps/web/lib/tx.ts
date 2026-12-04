@@ -20,6 +20,7 @@ import {
 import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { chain, clock, curveState, decodeClockUnixTimestamp, decodeMarket, decodeTokenAmount, product } from "@exitra/engine";
 import { networkConfig, type Network } from "./network";
+import { scrub } from "./scrub";
 
 // @anchor-lang/core is CommonJS; load it and the SDK through require (as scripts/lib/devnet.ts does).
 const require = createRequire(import.meta.url);
@@ -34,7 +35,7 @@ const CLOCK = new PublicKey("SysvarC1ock11111111111111111111111111111111");
 
 export class TxError extends Error {
   constructor(public status: number, message: string) {
-    super(message);
+    super(scrub(message));
   }
 }
 
@@ -298,7 +299,7 @@ export async function fundDevnet(p: { network: string; wallet: string }, ip: str
   try {
     out.sol = await sponsorSol(connection, user, ip);
   } catch (e) {
-    out.sol = `no devnet SOL sent: ${(e as Error).message.slice(0, 160)}`;
+    out.sol = scrub(`no devnet SOL sent: ${(e as Error).message}`).slice(0, 160);
   }
   try {
     const r = await fetch("https://pm-amm-devnet.vercel.app/api/faucet", {
@@ -309,7 +310,7 @@ export async function fundDevnet(p: { network: string; wallet: string }, ip: str
     });
     out.usdc = r.ok ? "1,000 mUSDC requested from the PREDICT faucet" : `faucet answered HTTP ${r.status}`;
   } catch (e) {
-    out.usdc = `faucet unreachable: ${(e as Error).message}`;
+    out.usdc = scrub(`faucet unreachable: ${(e as Error).message}`).slice(0, 160);
   }
   return out;
 }

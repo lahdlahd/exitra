@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { ReadError, buildReport, targetFromParams } from "@/lib/chain-read";
 import { networkConfig, parseNetwork } from "@/lib/network";
+import { scrub } from "@/lib/scrub";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ market: str
     return NextResponse.json(await buildReport(cfg, market, target), { headers: { "cache-control": "no-store" } });
   } catch (e) {
     if (e instanceof ReadError) return NextResponse.json({ error: e.code, message: e.message }, { status: STATUS[e.code] });
+    console.error(scrub(`api/report: ${(e as Error).name}: ${(e as Error).message}`).slice(0, 500));
     return NextResponse.json({ error: "internal", message: "Unexpected error." }, { status: 500 });
   }
 }

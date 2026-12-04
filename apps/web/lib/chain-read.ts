@@ -17,13 +17,14 @@ import {
   type Scenario,
 } from "@exitra/engine";
 import { PM_AMM_PROGRAM_ID, type NetworkConfig } from "./network";
+import { scrub } from "./scrub";
 
 const CLOCK = "SysvarC1ock11111111111111111111111111111111";
 const B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export class ReadError extends Error {
   constructor(public code: "not-configured" | "bad-address" | "not-found" | "not-a-market" | "resolved" | "expired" | "rpc", message: string) {
-    super(message);
+    super(scrub(message));
   }
 }
 
@@ -231,7 +232,7 @@ export async function buildPosition(cfg: NetworkConfig, address: string, p: Posi
       whatIfs.push(clockMod.positionClock({ ...base, scenario: sc }));
     } catch (e) {
       // the what-if trade itself would fail on-chain: show that instead of a clock
-      whatIfs.push({ ...clockMod.positionClock(base), scenario: sc, basisNow: "scenario", exitNowUsd: null, exitNowError: `the what-if trade fails on-chain (${(e as Error).message})`, haircutNow: null, crossingSecsBeforeClose: null, crossingTs: null, curve: [] });
+      whatIfs.push({ ...clockMod.positionClock(base), scenario: sc, basisNow: "scenario", exitNowUsd: null, exitNowError: scrub(`the what-if trade fails on-chain (${(e as Error).message})`), haircutNow: null, crossingSecsBeforeClose: null, crossingTs: null, curve: [] });
     }
   }
   const chk = clockMod.exitSafe(base, p.windowSecs);
