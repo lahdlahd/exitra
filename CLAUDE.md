@@ -19,11 +19,13 @@ Owner: Lahd (call him Lahd). His research partner does interviews only and owns 
 - After each milestone report: files changed, tests run with real output, unresolved risks, next smallest step. At the start of each session: time left to the deadline and the current milestone.
 - If ahead, propose additions; if behind, follow the brief's cut order (guard → widget → burner wallet → scenario polish) and say so at once.
 
-## Status (4 Dec 2026, morning)
-- M0 ✅ toolchain (Solana 3.1.10, Anchor 1.1.2, Node 24). M1 ✅ 30/30 sells exact vs devnet (`docs/VERIFY.md`). M2 ✅ planner → seeded market (memo) → report "Met" (`docs/LIVE_RUNS.md` #1).
-- **Next: M3** — Exit Clock UI + scenarios (largest LP leaves, X% withdraws, trade of size S first), Phantom + burner wallet, deploy to Vercel, guard program `programs/exitra_guard` (first to cut).
-- Pending: Helius free-tier mainnet RPC → `apps/web/.env.local` as `SOLANA_RPC_URL_MAINNET` (Lahd types it; never echo it).
-- Timed: ~2026-12-04 17:49 Lagos, 6 h before test market `FvSjuH7c3FG8Hi7Pa1crnRrpQnF5Gv8GFnT7fsA8e8it` closes: simulate a $50 sell, record actual loss vs the 10% prediction in `LIVE_RUNS.md`.
+## Status (4 Dec 2026, night)
+- M0 ✅ M1 ✅ (30/30, 3 Dec; post-upgrade recheck 12/12, `docs/VERIFY.md` §1b) M2 ✅ (`LIVE_RUNS` #1, follow-up #6).
+- **M3 ✅ on devnet + public app** (https://exitra-lahds-projects.vercel.app, deploys via Vercel API, see memory): Exit Clock + what-ifs, Phantom + burner (devnet only, refused on mainnet in code), sponsor 0.05 SOL once per burner, swaps with 0.5% min_output, errors scrubbed of env values/URLs, trade panel check = the guard's check ("for at least the next N h") + opt-in "Guard this trade on chain" (`LIVE_RUNS` #2–#5, #8).
+- **Guard** `5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ` on devnet (authority = dev key; keypair backed up by Lahd). Deployed hash `8fbd4b95…` (`LIVE_RUNS` #7). F1 hardening (ATA + instruction order) committed `a99fa83`, 23/23 tests, **not yet deployed**: devnet upgrade needs ~1.38 SOL, dev wallet has 1.315. Then redo the two live runs and record the new hash everywhere (`LIVE_RUNS`, README, A1).
+- Toolchain is now Agave 4.4.2 / Anchor 1.2.2 / platform-tools v1.57 (sBPF v3; devnet refuses v0–v2, SIMD-0500). Build `RUSTUP_TOOLCHAIN=1.98.1 anchor build`; test `cargo +1.98.1 test -p exitra_guard`; `docs/TOOLCHAIN.md`. Program source edits change the hash (line numbers are embedded): redeploy + re-record after any change.
+- **Mon 7 Dec 12:00 Lagos: A1 mainnet gates** (`docs/BRIEF_AMENDMENTS.md`): same binary as devnet (stripped hash from a devnet dump), mainnet still runs v3, PREDICT mainnet hash still `dab7aee1…`, authority = Lahd's wallet, Lahd approves the quoted cost. Security review: `docs/GUARD_REVIEW.md` (internal, not an audit).
+- Next after the guard: brief §6.5 SDK/widget, README judging answers, cut order if behind (guard → widget → burner → scenario polish).
 
 ## Layout and commands
 - `packages/engine` — maths. `exact.ts` mirrors `reference/exitra_reference.py`; `chain.ts` is a line-by-line port of PREDICT's on-chain maths (accrual uses an approximate erf, so live quotes MUST use `chain.ts`); `report.ts` planner/report. Imports use `.ts` extensions (Turbopack needs it).
