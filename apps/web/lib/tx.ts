@@ -9,7 +9,10 @@ import { randomBytes } from "node:crypto";
 import {
   ComputeBudgetProgram,
   Connection,
+  Keypair,
   PublicKey,
+  SystemProgram,
+  Transaction,
   TransactionInstruction,
   TransactionMessage,
   VersionedTransaction,
@@ -226,16 +229,59 @@ export async function balances(p: { network: string; wallet: string; market?: st
   return { sol: lamports / 1e9, usdcRaw: amt(infos[0]), yesRaw: mints ? amt(infos[1]) : null, noRaw: mints ? amt(infos[2]) : null };
 }
 
-/** Devnet SOL airdrop (rate-limited by the cluster) + PREDICT's public mUSDC faucet (1,000 per wallet per hour). */
+// ---- devnet SOL sponsor (devnet's RPC airdrop is closed) ----
+// EXITRA_DEVNET_SPONSOR_KEY: a DEVNET-ONLY keypair (JSON byte array), set by Lahd in the Vercel dashboard. Never logged.
+// Sends SPONSOR_LAMPORTS once to a wallet holding < 0.01 SOL. Rate limits are per server instance (best effort):
+// one grant per address, at most SPONSOR_PER_HOUR grants per hour.
+const SPONSOR_LAMPORTS = 50_000_000; // 0.05 devnet SOL
+const SPONSOR_PER_HOUR = 30;
+const granted = new Set<string>();
+let window0 = 0;
+let windowCount = 0;
+
+function sponsorKey(): Keypair | null {
+  const raw = process.env.EXITRA_DEVNET_SPONSOR_KEY;
+  if (!raw) return null;
+  try {
+    return Keypair.fromSecretKey(Uint8Array.from(JSON.parse(raw)));
+  } catch {
+    throw new TxError(500, "Sponsor key is misconfigured.");
+  }
+}
+
+async function sponsorSol(connection: Connection, user: PublicKey): Promise<string> {
+  const kp = sponsorKey();
+  if (!kp) return "sponsor not configured on this server; get devnet SOL at faucet.solana.com";
+  const who = user.toBase58();
+  if (granted.has(who)) return "this wallet was already sponsored";
+  if ((await connection.getBalance(user, "confirmed")) >= 10_000_000) return "wallet already has devnet SOL";
+  const now = Date.now();
+  if (now - window0 > 3_600_000) {
+    window0 = now;
+    windowCount = 0;
+  }
+  if (windowCount >= SPONSOR_PER_HOUR) return "sponsor hourly limit reached; try later or use faucet.solana.com";
+  windowCount++;
+  granted.add(who);
+  const tx = new Transaction().add(SystemProgram.transfer({ fromPubkey: kp.publicKey, toPubkey: user, lamports: SPONSOR_LAMPORTS }));
+  const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
+  tx.recentBlockhash = blockhash;
+  tx.feePayer = kp.publicKey;
+  tx.sign(kp);
+  const sig = await connection.sendRawTransaction(tx.serialize());
+  await connection.confirmTransaction({ signature: sig, blockhash, lastValidBlockHeight }, "confirmed");
+  return `0.05 devnet SOL sent by the EXITRA sponsor (${sig.slice(0, 8)}…)`;
+}
+
+/** Devnet SOL from the EXITRA sponsor + PREDICT's public mUSDC faucet (1,000 per wallet per hour). */
 export async function fundDevnet(p: { network: string; wallet: string }) {
   const connection = await devnetOnly(p.network);
   const user = parseKey(p.wallet, "wallet");
   const out: { sol: string; usdc: string } = { sol: "", usdc: "" };
   try {
-    const sig = await connection.requestAirdrop(user, 0.5e9);
-    out.sol = `airdrop requested (${sig.slice(0, 8)}…)`;
+    out.sol = await sponsorSol(connection, user);
   } catch (e) {
-    out.sol = `airdrop refused by devnet: ${(e as Error).message.slice(0, 120)}`;
+    out.sol = `no devnet SOL sent: ${(e as Error).message.slice(0, 160)}`;
   }
   try {
     const r = await fetch("https://pm-amm-devnet.vercel.app/api/faucet", {
