@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import {
   ComputeBudgetProgram,
   PublicKey,
+  SYSVAR_INSTRUCTIONS_PUBKEY,
   SystemProgram,
   Transaction,
   TransactionInstruction,
@@ -58,6 +59,7 @@ function assertIx(user: PublicKey, yesMint: PublicKey, noMint: PublicKey) {
       { pubkey: market, isSigner: false, isWritable: false },
       { pubkey: ata(yesMint, user), isSigner: false, isWritable: false },
       { pubkey: ata(noMint, user), isSigner: false, isWritable: false },
+      { pubkey: SYSVAR_INSTRUCTIONS_PUBKEY, isSigner: false, isWritable: false },
     ],
   });
 }

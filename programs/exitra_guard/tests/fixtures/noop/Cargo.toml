@@ -1,0 +1,12 @@
+# Test fixture only: a program that accepts any instruction and does nothing. The guard's LiteSVM tests load it at
+# PREDICT's program address to stand in for "a pm-AMM instruction on this market" (instruction-order checks).
+[package]
+name = "noop_fixture"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[workspace]

@@ -32,7 +32,7 @@ Supersedes brief §2 "Devnet only" for the items below. Milestone order is uncha
      green (19/19), devnet live runs clean (accepted + refused as predicted), security review done
      (internal, `docs/GUARD_REVIEW.md`: no finding lets a third party take funds or pass a check; F1/F2 open for
      Lahd); Lahd's cost approval still open.
-   - *(proposed 4 Dec, needs Lahd's OK; review F2)* PREDICT unchanged: its mainnet program hash (stripped sha256) is
+   - *(added 4 Dec, Lahd; review F2)* PREDICT unchanged: its mainnet program hash (stripped sha256) is
      still `dab7aee15bab85789f0dadafb1a477629c81f4af71f58f32080c2ecdbef8b835` (same as devnet on 4 Dec). If PREDICT
      was upgraded, stop: the guard's copied maths may no longer match.
    - *(added 4 Dec, Lahd)* **Upgrade authority = Lahd's own wallet** on mainnet (not the devnet dev key), stated in

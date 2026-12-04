@@ -1,7 +1,10 @@
 //! Guard tests.
 //! Rounding tests are in tests/math.rs.
 //! - one failing test per check: market owner, discriminator/size, mint, token-account owner, token program, signer,
-//!   window past expiry, policy bounds; plus accepted and refused (ExitUnsafe) happy paths.
+//!   ATA address, instruction order (pm-AMM on this market before, none after), window past expiry, policy bounds;
+//!   plus accepted and refused (ExitUnsafe) happy paths.
+//! A no-op program (tests/fixtures/noop.so) stands in for PREDICT at its address, so `fake_swap` is "a pm-AMM
+//! instruction on this market" for the order checks; the market maths is read from the fabricated account.
 use {
     anchor_lang::{
         prelude::{Clock, Pubkey},
@@ -81,9 +84,11 @@ fn setup(yes_amount: u64, no_amount: u64) -> Env {
     let mut clock: Clock = svm.get_sysvar();
     clock.unix_timestamp = NOW;
     svm.set_sysvar(&clock);
+    svm.add_program(PM_AMM_PROGRAM_ID, include_bytes!("fixtures/noop.so")).unwrap();
     let user = Keypair::new();
     svm.airdrop(&user.pubkey(), 2_000_000_000).unwrap();
-    let (market, yes_mint, no_mint, user_yes, user_no) = (Pubkey::new_unique(), Pubkey::new_unique(), Pubkey::new_unique(), Pubkey::new_unique(), Pubkey::new_unique());
+    let (market, yes_mint, no_mint) = (Pubkey::new_unique(), Pubkey::new_unique(), Pubkey::new_unique());
+    let (user_yes, user_no) = (exitra_guard::ata_of(&user.pubkey(), &yes_mint), exitra_guard::ata_of(&user.pubkey(), &no_mint));
     let mut curve = appendix_curve();
     curve.last_accrual_ts = NOW;
     curve.end_ts = NOW + T;
@@ -130,12 +135,30 @@ fn set_policy_ix(user: &Pubkey, bps: u16, window: u32) -> Instruction {
     )
 }
 
-fn assert_ix(e: &Env) -> Instruction {
+fn assert_only_ix(e: &Env) -> Instruction {
     Instruction::new_with_bytes(
         exitra_guard::id(),
         &exitra_guard::instruction::AssertExitSafe {}.data(),
-        exitra_guard::accounts::AssertExitSafe { user: e.user.pubkey(), policy: policy_pda(&e.user.pubkey()), market: e.market, user_yes: e.user_yes, user_no: e.user_no }.to_account_metas(None),
+        exitra_guard::accounts::AssertExitSafe {
+            user: e.user.pubkey(),
+            policy: policy_pda(&e.user.pubkey()),
+            market: e.market,
+            user_yes: e.user_yes,
+            user_no: e.user_no,
+            instructions: solana_instructions_sysvar::ID,
+        }
+        .to_account_metas(None),
     )
+}
+
+/// An instruction to the program at PREDICT's address that includes `market` (the no-op fixture accepts it).
+fn fake_swap(market: &Pubkey) -> Instruction {
+    Instruction::new_with_bytes(PM_AMM_PROGRAM_ID, &[0u8; 8], vec![anchor_lang::solana_program::instruction::AccountMeta::new_readonly(*market, false)])
+}
+
+/// The guarded shape: [pm-AMM instruction on this market, assert_exit_safe].
+fn assert_ix(e: &Env) -> Vec<Instruction> {
+    vec![fake_swap(&e.market), assert_only_ix(e)]
 }
 
 fn with_policy(mut e: Env, bps: u16, window: u32) -> Env {
@@ -155,7 +178,7 @@ const POS: u64 = 200_000_000;
 fn accepts_when_within_limit_and_emits_numbers() {
     let mut e = with_policy(setup(POS, 0), 1000, 3600); // 10% limit, next hour
     let (ix, u) = (assert_ix(&e), e.user.insecure_clone());
-    let logs = send(&mut e.svm, &[ix], &u, &[&u]).expect("should pass");
+    let logs = send(&mut e.svm, &ix, &u, &[&u]).expect("should pass");
     assert!(logs.iter().any(|l| l.contains("exitra: side=yes") && l.contains("limit_bps=1000")), "{logs:?}");
     let cu = logs.iter().find(|l| l.contains(&exitra_guard::id().to_string()) && l.contains("consumed")).cloned().unwrap_or_default();
     println!("compute: {cu}");
@@ -165,7 +188,7 @@ fn accepts_when_within_limit_and_emits_numbers() {
 fn both_sides_fit_the_compute_budget_with_a_swap() {
     let mut e = with_policy(setup(POS, POS), 5000, 3600);
     let (ix, u) = (assert_ix(&e), e.user.insecure_clone());
-    let logs = send(&mut e.svm, &[ix], &u, &[&u]).expect("should pass");
+    let logs = send(&mut e.svm, &ix, &u, &[&u]).expect("should pass");
     let line = logs.iter().find(|l| l.contains(&exitra_guard::id().to_string()) && l.contains("consumed")).unwrap();
     let used: u64 = line.split_whitespace().nth(3).unwrap().parse().unwrap();
     println!("compute (YES + NO held): {used}");
@@ -177,7 +200,7 @@ fn refuses_exit_unsafe() {
     // window = 7 d − 6 h: the haircut at that moment is 18.3% > 10%
     let mut e = with_policy(setup(POS, 0), 1000, (T - 6 * 3600) as u32);
     let (ix, u) = (assert_ix(&e), e.user.insecure_clone());
-    let (c, logs) = send(&mut e.svm, &[ix], &u, &[&u]).unwrap_err();
+    let (c, logs) = send(&mut e.svm, &ix, &u, &[&u]).unwrap_err();
     assert_eq!(c, code(GuardError::ExitUnsafe), "{logs:?}");
     assert!(logs.iter().any(|l| l.contains("ExitUnsafe{haircut_bps: 18")), "{logs:?}");
 }
@@ -188,7 +211,7 @@ fn refuses_market_with_wrong_owner() {
     let data = e.svm.get_account(&e.market).unwrap().data;
     put(&mut e.svm, e.market, Pubkey::new_unique(), data);
     let (ix, u) = (assert_ix(&e), e.user.insecure_clone());
-    assert_eq!(send(&mut e.svm, &[ix], &u, &[&u]).unwrap_err().0, code(GuardError::MarketOwnerMismatch));
+    assert_eq!(send(&mut e.svm, &ix, &u, &[&u]).unwrap_err().0, code(GuardError::MarketOwnerMismatch));
 }
 
 #[test]
@@ -198,7 +221,7 @@ fn refuses_wrong_discriminator() {
     data[0] ^= 0xff;
     put(&mut e.svm, e.market, PM_AMM_PROGRAM_ID, data);
     let (ix, u) = (assert_ix(&e), e.user.insecure_clone());
-    assert_eq!(send(&mut e.svm, &[ix], &u, &[&u]).unwrap_err().0, code(GuardError::NotAMarket));
+    assert_eq!(send(&mut e.svm, &ix, &u, &[&u]).unwrap_err().0, code(GuardError::NotAMarket));
 }
 
 #[test]
@@ -208,7 +231,7 @@ fn refuses_wrong_size() {
     data.truncate(429);
     put(&mut e.svm, e.market, PM_AMM_PROGRAM_ID, data);
     let (ix, u) = (assert_ix(&e), e.user.insecure_clone());
-    assert_eq!(send(&mut e.svm, &[ix], &u, &[&u]).unwrap_err().0, code(GuardError::NotAMarket));
+    assert_eq!(send(&mut e.svm, &ix, &u, &[&u]).unwrap_err().0, code(GuardError::NotAMarket));
 }
 
 #[test]
@@ -217,7 +240,7 @@ fn refuses_token_account_with_wrong_mint() {
     let owner = e.user.pubkey();
     put(&mut e.svm, e.user_yes, TOKEN_PROGRAM_ID, token_data(&e.no_mint, &owner, POS)); // NO mint in the YES slot
     let (ix, u) = (assert_ix(&e), e.user.insecure_clone());
-    assert_eq!(send(&mut e.svm, &[ix], &u, &[&u]).unwrap_err().0, code(GuardError::MintMismatch));
+    assert_eq!(send(&mut e.svm, &ix, &u, &[&u]).unwrap_err().0, code(GuardError::MintMismatch));
 }
 
 #[test]
@@ -226,7 +249,7 @@ fn refuses_token_account_owned_by_someone_else() {
     let yes_mint = e.yes_mint;
     put(&mut e.svm, e.user_yes, TOKEN_PROGRAM_ID, token_data(&yes_mint, &Pubkey::new_unique(), POS));
     let (ix, u) = (assert_ix(&e), e.user.insecure_clone());
-    assert_eq!(send(&mut e.svm, &[ix], &u, &[&u]).unwrap_err().0, code(GuardError::TokenOwnerMismatch));
+    assert_eq!(send(&mut e.svm, &ix, &u, &[&u]).unwrap_err().0, code(GuardError::TokenOwnerMismatch));
 }
 
 #[test]
@@ -235,17 +258,17 @@ fn refuses_account_not_owned_by_token_program() {
     let (yes_mint, owner) = (e.yes_mint, e.user.pubkey());
     put(&mut e.svm, e.user_yes, Pubkey::new_unique(), token_data(&yes_mint, &owner, POS));
     let (ix, u) = (assert_ix(&e), e.user.insecure_clone());
-    assert_eq!(send(&mut e.svm, &[ix], &u, &[&u]).unwrap_err().0, code(GuardError::NotATokenAccount));
+    assert_eq!(send(&mut e.svm, &ix, &u, &[&u]).unwrap_err().0, code(GuardError::NotATokenAccount));
 }
 
 #[test]
 fn refuses_without_user_signature() {
     let mut e = with_policy(setup(POS, 0), 1000, 3600);
     let mut ix = assert_ix(&e);
-    ix.accounts[0].is_signer = false; // user listed but not signing; someone else pays
+    ix[1].accounts[0].is_signer = false; // user listed but not signing; someone else pays
     let payer = Keypair::new();
     e.svm.airdrop(&payer.pubkey(), 1_000_000_000).unwrap();
-    let (c, _) = send(&mut e.svm, &[ix], &payer, &[&payer]).unwrap_err();
+    let (c, _) = send(&mut e.svm, &ix, &payer, &[&payer]).unwrap_err();
     assert_eq!(c, 3010, "expected Anchor AccountNotSigner (3010)");
 }
 
@@ -257,9 +280,9 @@ fn refuses_another_users_policy() {
     let attacker = Keypair::new();
     e.svm.airdrop(&attacker.pubkey(), 1_000_000_000).unwrap();
     let mut ix = assert_ix(&e);
-    ix.accounts[0].pubkey = attacker.pubkey();
-    ix.accounts[1].pubkey = victim_policy;
-    let (c, _) = send(&mut e.svm, &[ix], &attacker, &[&attacker]).unwrap_err();
+    ix[1].accounts[0].pubkey = attacker.pubkey();
+    ix[1].accounts[1].pubkey = victim_policy;
+    let (c, _) = send(&mut e.svm, &ix, &attacker, &[&attacker]).unwrap_err();
     assert_eq!(c, 2006, "expected Anchor ConstraintSeeds (2006)");
 }
 
@@ -271,7 +294,7 @@ fn refuses_window_past_expiry() {
     clock.unix_timestamp = NOW + T - 1800;
     e.svm.set_sysvar(&clock);
     let (ix, u) = (assert_ix(&e), e.user.insecure_clone());
-    assert_eq!(send(&mut e.svm, &[ix], &u, &[&u]).unwrap_err().0, code(GuardError::WindowPastExpiry));
+    assert_eq!(send(&mut e.svm, &ix, &u, &[&u]).unwrap_err().0, code(GuardError::WindowPastExpiry));
 }
 
 #[test]
@@ -281,7 +304,7 @@ fn window_past_expiry_even_with_no_position() {
     clock.unix_timestamp = NOW + T - 1800;
     e.svm.set_sysvar(&clock);
     let (ix, u) = (assert_ix(&e), e.user.insecure_clone());
-    assert_eq!(send(&mut e.svm, &[ix], &u, &[&u]).unwrap_err().0, code(GuardError::WindowPastExpiry));
+    assert_eq!(send(&mut e.svm, &ix, &u, &[&u]).unwrap_err().0, code(GuardError::WindowPastExpiry));
 }
 
 #[test]
@@ -292,4 +315,41 @@ fn policy_bounds_are_enforced() {
     assert_eq!(send(&mut e.svm, &[set_policy_ix(&u.pubkey(), 5001, 3600)], &u, &[&u]).unwrap_err().0, code(GuardError::LimitOutOfRange));
     assert_eq!(send(&mut e.svm, &[set_policy_ix(&u.pubkey(), 1000, 7 * 86_400 + 1)], &u, &[&u]).unwrap_err().0, code(GuardError::WindowOutOfRange));
     assert!(send(&mut e.svm, &[set_policy_ix(&u.pubkey(), 201, 7 * 86_400)], &u, &[&u]).is_ok());
+}
+
+#[test]
+fn refuses_token_account_that_is_not_the_users_ata() {
+    // right mint, right owner, but not the ATA: the check would see this account, not the real position
+    let mut e = with_policy(setup(POS, 0), 1000, 3600);
+    let (yes_mint, owner, other) = (e.yes_mint, e.user.pubkey(), Pubkey::new_unique());
+    put(&mut e.svm, other, TOKEN_PROGRAM_ID, token_data(&yes_mint, &owner, 0));
+    let mut ix = assert_ix(&e);
+    ix[1].accounts[3].pubkey = other;
+    let u = e.user.insecure_clone();
+    assert_eq!(send(&mut e.svm, &ix, &u, &[&u]).unwrap_err().0, code(GuardError::NotTheUsersAta));
+}
+
+#[test]
+fn refuses_without_a_pm_amm_instruction_before() {
+    let mut e = with_policy(setup(POS, 0), 1000, 3600);
+    let (ix, u) = (assert_only_ix(&e), e.user.insecure_clone());
+    assert_eq!(send(&mut e.svm, &[ix], &u, &[&u]).unwrap_err().0, code(GuardError::NoPmAmmBeforeCheck));
+}
+
+#[test]
+fn refuses_when_the_pm_amm_instruction_is_on_another_market() {
+    let mut e = with_policy(setup(POS, 0), 1000, 3600);
+    let (ix, u) = (vec![fake_swap(&Pubkey::new_unique()), assert_only_ix(&e)], e.user.insecure_clone());
+    assert_eq!(send(&mut e.svm, &ix, &u, &[&u]).unwrap_err().0, code(GuardError::NoPmAmmBeforeCheck));
+}
+
+#[test]
+fn refuses_a_pm_amm_instruction_after_the_check() {
+    let mut e = with_policy(setup(POS, 0), 1000, 3600);
+    let m = e.market;
+    let (ix, u) = (vec![fake_swap(&m), assert_only_ix(&e), fake_swap(&m)], e.user.insecure_clone());
+    assert_eq!(send(&mut e.svm, &ix, &u, &[&u]).unwrap_err().0, code(GuardError::PmAmmAfterCheck));
+    // and the reverse order [assert, swap] is refused too
+    let ix = vec![assert_only_ix(&e), fake_swap(&m)];
+    assert_eq!(send(&mut e.svm, &ix, &u, &[&u]).unwrap_err().0, code(GuardError::PmAmmAfterCheck));
 }

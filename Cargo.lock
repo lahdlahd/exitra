@@ -1310,6 +1310,7 @@ dependencies = [
  "serde_json",
  "solana-account",
  "solana-instruction-error",
+ "solana-instructions-sysvar 3.0.1",
  "solana-keypair",
  "solana-message",
  "solana-signer",

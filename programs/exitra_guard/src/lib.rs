@@ -1,6 +1,8 @@
 //! EXITRA guard (devnet). Opt-in self-protection for PREDICT pm-AMM traders.
 //!
-//! Put `assert_exit_safe` after a pm-AMM swap in the SAME transaction: `[swap, assert_exit_safe]`.
+//! Put `assert_exit_safe` after a pm-AMM swap in the SAME transaction: `[swap, assert_exit_safe]`. The program
+//! enforces that shape: an earlier PREDICT instruction must include this market, none may come after the check, and
+//! the token accounts must be the signer's associated token accounts (ATAs) for the market's YES and NO mints.
 //! If the signer's YES/NO position, as it stands after the swap, would lose more than their policy's limit to exit
 //! `min_exit_window_secs` from now, the instruction fails and the whole transaction reverts — no funds move.
 //!
@@ -19,6 +21,13 @@ declare_id!("5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ");
 pub const PM_AMM_PROGRAM_ID: Pubkey = pubkey!("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y");
 /// SPL Token program.
 pub const TOKEN_PROGRAM_ID: Pubkey = pubkey!("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
+/// SPL Associated Token Account program.
+pub const ATA_PROGRAM_ID: Pubkey = pubkey!("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+
+/// The signer's ATA for `mint` (SPL Token program).
+pub fn ata_of(owner: &Pubkey, mint: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[owner.as_ref(), TOKEN_PROGRAM_ID.as_ref(), mint.as_ref()], &ATA_PROGRAM_ID).0
+}
 /// sha256("account:Market")[0..8]
 pub const MARKET_DISCRIMINATOR: [u8; 8] = [219, 190, 213, 55, 0, 227, 198, 154];
 pub const MARKET_SIZE: usize = 443;
@@ -84,7 +93,12 @@ pub mod exitra_guard {
         };
         drop(data);
 
-        // ---- the user's YES / NO token accounts: token program, mint, owner ----
+        // ---- the transaction's shape: a PREDICT instruction on this market before this one, none after ----
+        check_instruction_order(&ctx.accounts.instructions, &market.key())?;
+
+        // ---- the user's YES / NO token accounts: the signer's ATAs; token program, mint, owner ----
+        require_keys_eq!(ctx.accounts.user_yes.key(), ata_of(&user, &yes_mint), GuardError::NotTheUsersAta);
+        require_keys_eq!(ctx.accounts.user_no.key(), ata_of(&user, &no_mint), GuardError::NotTheUsersAta);
         let yes = read_token(&ctx.accounts.user_yes, &yes_mint, &user)?;
         let no = read_token(&ctx.accounts.user_no, &no_mint, &user)?;
 
@@ -135,6 +149,28 @@ pub mod exitra_guard {
     }
 }
 
+/// Requires an earlier instruction to the PREDICT program that includes `market`, and no later one that does:
+/// the check must see the position after the last pm-AMM instruction on this market in the transaction.
+fn check_instruction_order(ix_sysvar: &UncheckedAccount, market: &Pubkey) -> Result<()> {
+    use solana_instructions_sysvar::{load_current_index_checked, load_instruction_at_checked};
+    let info = ix_sysvar.to_account_info();
+    let current = load_current_index_checked(&info)? as usize;
+    let mut before = false;
+    let mut i = 0usize;
+    while let Ok(ix) = load_instruction_at_checked(i, &info) {
+        if ix.program_id == PM_AMM_PROGRAM_ID && ix.accounts.iter().any(|a| a.pubkey == *market) {
+            if i < current {
+                before = true;
+            } else if i > current {
+                return err!(GuardError::PmAmmAfterCheck);
+            }
+        }
+        i += 1;
+    }
+    require!(before, GuardError::NoPmAmmBeforeCheck);
+    Ok(())
+}
+
 fn read_token(acc: &UncheckedAccount, mint: &Pubkey, owner: &Pubkey) -> Result<u64> {
     require_keys_eq!(*acc.owner, TOKEN_PROGRAM_ID, GuardError::NotATokenAccount);
     let d = acc.try_borrow_data()?;
@@ -161,10 +197,13 @@ pub struct AssertExitSafe<'info> {
     pub policy: Account<'info, Policy>,
     /// CHECK: owner (PREDICT program), size and discriminator are checked in the handler.
     pub market: UncheckedAccount<'info>,
-    /// CHECK: token program owner, mint (= market.yes_mint) and owner (= user) are checked in the handler.
+    /// CHECK: must be the user's ATA for market.yes_mint; token program owner, mint and owner checked in the handler.
     pub user_yes: UncheckedAccount<'info>,
-    /// CHECK: token program owner, mint (= market.no_mint) and owner (= user) are checked in the handler.
+    /// CHECK: must be the user's ATA for market.no_mint; token program owner, mint and owner checked in the handler.
     pub user_no: UncheckedAccount<'info>,
+    /// CHECK: the instructions sysvar (address-checked), read to enforce `[pm-AMM swap, assert_exit_safe]`.
+    #[account(address = solana_instructions_sysvar::ID)]
+    pub instructions: UncheckedAccount<'info>,
 }
 
 #[account]
@@ -212,4 +251,11 @@ pub enum GuardError {
     WindowPastExpiry,
     #[msg("Position would lose more than the limit to exit at the window")]
     ExitUnsafe,
+    // appended after the first devnet deploy; earlier codes keep their numbers
+    #[msg("Token account is not the signer's associated token account for this market's mint")]
+    NotTheUsersAta,
+    #[msg("No pm-AMM instruction on this market before the check in this transaction")]
+    NoPmAmmBeforeCheck,
+    #[msg("A pm-AMM instruction on this market comes after the check in this transaction")]
+    PmAmmAfterCheck,
 }

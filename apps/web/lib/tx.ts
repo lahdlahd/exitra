@@ -11,6 +11,7 @@ import {
   Connection,
   Keypair,
   PublicKey,
+  SYSVAR_INSTRUCTIONS_PUBKEY,
   SystemProgram,
   Transaction,
   TransactionInstruction,
@@ -62,6 +63,7 @@ function guardInstructions(user: PublicKey, market: PublicKey, yesAta: PublicKey
       { pubkey: market, isSigner: false, isWritable: false },
       { pubkey: yesAta, isSigner: false, isWritable: false },
       { pubkey: noAta, isSigner: false, isWritable: false },
+      { pubkey: SYSVAR_INSTRUCTIONS_PUBKEY, isSigner: false, isWritable: false },
     ],
   });
   return { setPolicy, assertExitSafe };
