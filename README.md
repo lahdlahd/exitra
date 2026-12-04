@@ -33,6 +33,10 @@ Expected: `0 failure(s)` and exit code 0.
 - `reference/predict_test_vectors.json` is copied from [sparkfun-labs/pm-amm](https://github.com/sparkfun-labs/pm-amm) (`oracle/test_vectors.json`), MIT License, Copyright (c) 2026 MattDgn.
 - The PREDICT SDK (`@pm-amm/sdk`, MIT) is used as a dependency.
 
+## Built with Claude
+
+EXITRA is built by Lahd with [Claude Code](https://claude.com/claude-code) (Anthropic) as the coding assistant. Commits it helped write carry a `Co-Authored-By: Claude` line. Claude helps write the code; it decides nothing at runtime. Every number and safety check in the app comes from deterministic code, checked by tests and by real devnet transactions (`docs/LIVE_RUNS.md`).
+
 ## Disclosed limits of the underlying protocol
 
 The PREDICT pm-AMM program is unaudited, has a single-key upgrade authority, and markets are resolved manually by their creator.
