@@ -38,7 +38,8 @@ the instruction fails and the whole transaction reverts, swap included. Nothing 
 - `set_policy(max_exit_haircut_bps, min_exit_window_secs)` stores your limit in a PDA `["policy", you]`:
   201–5000 bps (the 2% fee alone is 200), window 0–7 days.
 - `assert_exit_safe` checks the market (owner = PREDICT program, size, discriminator, not resolved) and your YES/NO
-  token accounts (SPL Token program, mint = the market's, owner = you, signer = you). For each side you hold, it
+  token accounts (they must be your associated token accounts; SPL Token program, mint = the market's, owner = you,
+  signer = you), and the transaction's shape (a PREDICT instruction on this market before it, none after). For each side you hold, it
   computes the sell at `now + window` with PREDICT's own accrual and swap maths. It rounds against you: the output
   is shaved by 2 raw units, the mark rounded up, the haircut rounded up plus 2 bps. It fails with
   `WindowPastExpiry` if the window reaches the close, or `ExitUnsafe{haircut_bps, limit_bps}` if over the limit,
@@ -52,8 +53,10 @@ the instruction fails and the whole transaction reverts, swap included. Nothing 
   your exit clock, and the guard cannot see the future.
 - The haircut assumes no LP withdrawals, no other trades and an unchanged price until the window.
 - It only protects transactions that include it. It is opt-in.
-- It checks the market and token accounts **you pass it**. It does not require your ATAs, and it does not check that
-  the market is the one your swap traded. A client that passes the wrong accounts gets a meaningless pass.
+- It requires your associated token accounts (ATAs) for the market's YES and NO mints. Tokens you keep in any other
+  account are not counted.
+- It can't be used on its own: the same transaction must contain a PREDICT instruction on this market before it,
+  and none after.
 - **Unaudited.** So is the PREDICT pm-AMM it reads. Devnet only today. Mainnet only if every gate in
   `docs/BRIEF_AMENDMENTS.md` (A1) passes, and then only for tiny trades.
 
@@ -62,10 +65,10 @@ the instruction fails and the whole transaction reverts, swap included. Nothing 
 | | |
 |---|---|
 | Program ID | `5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ` |
-| Program hash | `8fbd4b95e25513efeb195d1e345c30518aa8ec6c0c420575ab41d41f89c1b955` (sha256 of the program bytes with trailing zeros removed, same as `solana-verify get-program-hash`) |
+| Program hash | `7b9de3475121d5206999aef90947d1316fc5621017f454c23673e5452aa61315` (sha256 of the program bytes with trailing zeros removed, same as `solana-verify get-program-hash`) |
 | Upgrade authority | `5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY` (the project's devnet key, a single key) |
 | Built with | solana-cli 4.4.2, cargo-build-sbf 4.5.0, platform-tools v1.57, Anchor 1.2.2; sBPF v3 (`docs/TOOLCHAIN.md`) |
-| Evidence | one guarded swap accepted, one refused and reverted: `docs/LIVE_RUNS.md` #7 |
+| Evidence | guarded swaps accepted and refused, on chain and from the app: `docs/LIVE_RUNS.md` #9 (first deploy: #7, #8) |
 | Review | internal (not an audit): `docs/GUARD_REVIEW.md` |
 
 Check the deployed bytes yourself:
@@ -75,7 +78,7 @@ solana program dump -u devnet 5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ guard
 python3 -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read().rstrip(b'\0')).hexdigest())" guard.so
 ```
 
-Tests: `cargo +1.98.1 test -p exitra_guard` (19: one failing test per check, policy bounds, accept/refuse,
+Tests: `cargo +1.98.1 test -p exitra_guard` (23: one failing test per check, policy bounds, accept/refuse,
 compute budget, and rounding against the user on 480 cases from the chain-exact engine).
 
 ## Open-source components

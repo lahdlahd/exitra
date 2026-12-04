@@ -24,12 +24,12 @@ Supersedes brief §2 "Devnet only" for the items below. Milestone order is uncha
      `solana program dump -u devnet <program id>` and check `sha256sum` against the record before deploying; never
      a fresh rebuild. Because `declare_id!` is compiled in, this also means the same program ID, so the program keypair
      (`target/deploy/exitra_guard-keypair.json`, gitignored, never read or printed) must be kept until then.
-   - *(added 4 Dec)* **Devnet record to match** (LIVE_RUNS #7): program `5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ`,
-     program hash (sha256, trailing zeros stripped) `8fbd4b95e25513efeb195d1e345c30518aa8ec6c0c420575ab41d41f89c1b955`,
+   - *(added 4 Dec; updated after the F1 upgrade)* **Devnet record to match** (LIVE_RUNS #9): program `5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ`,
+     program hash (sha256, trailing zeros stripped) `7b9de3475121d5206999aef90947d1316fc5621017f454c23673e5452aa61315`,
      devnet upgrade authority `5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY` (dev wallet), toolchain solana-cli 4.4.2 /
      cargo-build-sbf 4.5.0 / platform-tools v1.57 / anchor 1.2.2. Monday: dump from devnet, compute the stripped hash
      with the command in `docs/TOOLCHAIN.md`, and deploy only if it equals this value. Status on 4 Dec: guard tests
-     green (19/19), devnet live runs clean (accepted + refused as predicted), security review done
+     green (23/23), devnet live runs clean (accepted + refused as predicted), security review done
      (internal, `docs/GUARD_REVIEW.md`: no finding lets a third party take funds or pass a check; F1/F2 open for
      Lahd); Lahd's cost approval still open.
    - *(added 4 Dec, Lahd; review F2)* PREDICT unchanged: its mainnet program hash (stripped sha256) is

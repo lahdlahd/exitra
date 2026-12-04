@@ -95,6 +95,8 @@ quoted exit and the loss curve match the program to the raw unit at T−4 h; it 
 
 ## 7. Guard deployed to devnet; one guarded trade accepted, one refused — 4 Dec 2026, 20:20 Lagos
 
+> Superseded by the upgrade in #9 (review finding F1). This entry records the first binary, `8fbd4b95…`.
+
 **Deploy record**
 
 | | |
@@ -147,3 +149,45 @@ In both refusals the program's haircut equals the panel's preview to the basis p
 as a forecast, but computed with the guard's own arithmetic). A refused guarded swap is rejected at preflight, so it
 never lands and costs nothing; the error the panel shows carries no URL (checked). Compare #7, where the refused swap
 was sent without preflight on purpose to show an on-chain revert.
+
+## 9. Guard upgraded on devnet (review F1: ATAs + instruction order); both live runs redone — 4 Dec 2026, ~22:40 Lagos
+
+**Deploy record (current)**
+
+| | |
+|---|---|
+| Program ID | [`5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ`](https://solscan.io/account/5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ?cluster=devnet) (unchanged) |
+| Upgrade transaction | [`4M7MGa9Y…`](https://solscan.io/tx/4M7MGa9YYr3Zn7TV58jfj7XXGDGb7TZnM2Md276agSneiszM9GGgFgtJSgTixenA8BLbR2N4oWPE7wqL9YLUwqGg?cluster=devnet), slot 529,494,234; program account extended to 506,368 bytes (rent now 1.304343 SOL) |
+| Upgrade authority (devnet) | dev wallet `5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY` |
+| **Program hash** (sha256, trailing zero bytes stripped) | **`7b9de3475121d5206999aef90947d1316fc5621017f454c23673e5452aa61315`** (506,353 bytes) |
+| Raw sha256 of the `.so` (506,368 bytes) | `774f163537169a912041c64dadd4bc97a4e58b280c48caf1ef0812ea293905a0` |
+| Dump check | `solana program dump` **byte-identical** to the local build |
+| Source | commit `a99fa83`; rebuilt from the committed tree before deploying (same bytes as the tested build) |
+| Toolchain | unchanged from #7: solana-cli 4.4.2, cargo-build-sbf 4.5.0, platform-tools v1.57, anchor-cli / `anchor-lang` 1.2.2, `fixed` 1.28.0, host rustc 1.98.1 |
+| Tests on this binary | 23/23 (18 program incl. 5 new failing tests for ATA and instruction order, 5 rounding/preview) |
+
+What changed (review F1): `assert_exit_safe` requires the signer's associated token accounts for the market's YES and NO
+mints, and reads the instructions sysvar: an earlier PREDICT instruction must include this market, and none may come
+after the check. New error codes are appended (`ExitUnsafe` is still 6010).
+
+**Live run 1: `scripts/guard-live.ts`** (one transaction each: `[compute limit, ATAs, swap (buy 2 mUSDC of YES), assert_exit_safe]`)
+
+| | Policy | Guard's numbers | Result |
+|---|---|---|---|
+| set_policy | 5000 bps / 1 h | — | [`47AbPbWJ…`](https://solscan.io/tx/47AbPbWJakXECVk6rbGQzQLZqQ6ZCAJ6re8GaoiH5AGfBmXWu6TBmxVk94UnwXTEvdmg42b4zCSptYdnrUGnhiM9?cluster=devnet) |
+| **Accepted** | 50% | 183.682464 YES; out 99.487804 vs mark 113.862905 → **1,265 bps** | [`2CxwoEz3…`](https://solscan.io/tx/2CxwoEz3Nf18WFtvH6Gx1qVvvp1YCozRSVKkMxvzoVzm8JTJWtqu6m8NGDud3QBGkUyKUKLNZ7f9fnzeGDpcAz7q?cluster=devnet): YES 180.515037 → 183.682464 |
+| set_policy | 201 bps / 1 h | — | [`3ai6piez…`](https://solscan.io/tx/3ai6piezYtJpuMoxTuf9ubXbUaa2BNJB2h3Fbu26jbPverD8uTyLZBpYqHRbTpM4q1T1jppeDchaUT5UQfJXRhmi?cluster=devnet) |
+| **Refused** (no preflight, lands) | 2.01% | 186.838748 YES after the swap → **1,279 bps**: `ExitUnsafe{haircut_bps: 1279, limit_bps: 201}` | [`4esWHJ8z…`](https://solscan.io/tx/4esWHJ8zzdUZ7PjkrRX52LhmantjwcU5FmUXPitG6ij4NYvRTeyxpKjX6RztSk8XmgS8a4QJqptsrGqWog1qFXg7?cluster=devnet): failed with 6010; **YES and mUSDC unchanged** |
+| Policy restored | 5000 bps / 1 h | — | [`uxFepNda…`](https://solscan.io/tx/uxFepNdaYHjv1SSCr5KBVEW7SoNNgU7DAXXyh5zwptQfTkSiAsTRSDDdKGQBiaJLf1XZLVRyEBiwubR16MybNRM?cluster=devnet) |
+
+Compute: swap ~596k CU + guard ~540–555k CU ≈ 1.15M of 1.4M.
+
+**Live run 2: the app's guarded swap** (`scripts/test-guarded-swap.ts`; `[compute limit, ATAs, set_policy, swap, assert_exit_safe]` built by `/api/tx`)
+
+| Run | Accepted (50%, next 1 h) | Refused (2.01%, next 1 h) |
+|---|---|---|
+| Local `next dev` | landed [`227Cy8XJ…`](https://solscan.io/tx/227Cy8XJN2vUfP6BqPZ7ZcSWrXKig7NY5z4MBMrFCvxxgDmSZ2cjJBvpA9DVSYfWpYNhyPMAxWp3SRzgHHWEQ3Yz?cluster=devnet); YES 183.682464 → 185.261980 | rejected at preflight: program **1279** bps, preview **1279**; nothing moved |
+| Public `dpl_BMovZn3jtezMU8PJMiamv3GGd9U5` (commit `ea6cc4a`) | landed [`4HjrpZx1…`](https://solscan.io/tx/4HjrpZx15ZmduKpQx4buBDB5QbFqQX4P5Kxn8AfSG3C2UKFByLcQTy2uXiSw6FgvejHdgY3zHVLa3Vb6RgqXv7FW?cluster=devnet); YES 185.261980 → 186.838726 | rejected at preflight: program **1286** bps, preview **1286**; nothing moved; no URL in the error |
+
+Haircuts are **scenario** forecasts (no withdrawals, no other trades, same price); refusals and balances are **exact**.
+**Tier:** our own wallet on our own market; integration evidence, not a user.
