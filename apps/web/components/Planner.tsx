@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { product } from "@exitra/engine";
 import { dur, usd } from "@/lib/format";
+import { CreateMarket } from "./CreateMarket";
 
 type Mode = "new" | "existing";
 
@@ -185,8 +186,17 @@ export function Planner({ network, readOnly }: { network: string; readOnly: bool
                 <p className="muted">Mainnet is read-only in this app: it plans and reports, and never builds a transaction.</p>
               ) : (
                 <>
-                  <p className="muted">The wallet button arrives with the trader flow. For now, this command creates the market with the planner&apos;s seed and records the plan in the same transaction:</p>
-                  <pre className="code">{cmd}</pre>
+                  <p className="muted">One transaction creates the market, deposits the seed above, and records the plan in a Memo next to the deposit.</p>
+                  <CreateMarket
+                    network={network}
+                    hours={num(lengthH)}
+                    positionUsd={num(position)}
+                    limit={num(limitPct) / 100}
+                    windowHours={num(windowH)}
+                    seedPrice={num(price)}
+                    band={band ? [num(bandLo), num(bandHi)] : undefined}
+                  />
+                  <p className="muted" style={{ fontSize: 13, marginTop: 10 }}>Or from a terminal: <code>{cmd}</code></p>
                 </>
               )}
             </>

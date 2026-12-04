@@ -1,0 +1,252 @@
+import "server-only";
+/**
+ * Devnet transaction building (unsigned) and relaying (already signed). The browser signs; this server never holds a key.
+ * MAINNET IS REFUSED IN CODE: every entry point calls devnetOnly(), which checks both the requested network and the
+ * RPC's genesis hash (amendment A1: mainnet is read-only).
+ */
+import { createRequire } from "node:module";
+import { randomBytes } from "node:crypto";
+import {
+  ComputeBudgetProgram,
+  Connection,
+  PublicKey,
+  TransactionInstruction,
+  TransactionMessage,
+  VersionedTransaction,
+} from "@solana/web3.js";
+import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { chain, clock, curveState, decodeClockUnixTimestamp, decodeMarket, decodeTokenAmount, product } from "@exitra/engine";
+import { networkConfig, type Network } from "./network";
+
+// @anchor-lang/core is CommonJS; load it and the SDK through require (as scripts/lib/devnet.ts does).
+const require = createRequire(import.meta.url);
+const anchor = require("@anchor-lang/core");
+const sdk = require("@pm-amm/sdk") as typeof import("@pm-amm/sdk");
+
+export const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+export const COLLATERAL_MINT = new PublicKey(process.env.COLLATERAL_MINT || "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ");
+const PROGRAM_ID = new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y");
+const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+const CLOCK = new PublicKey("SysvarC1ock11111111111111111111111111111111");
+
+export class TxError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+let genesisOk: string | null = null;
+
+/** The only way to get a connection in this module. Throws unless the network is devnet AND the RPC really is devnet. */
+export async function devnetOnly(network: Network | string | undefined): Promise<Connection> {
+  if (network !== "devnet") throw new TxError(403, "Transactions are devnet only. Mainnet is read-only in EXITRA.");
+  const cfg = networkConfig("devnet");
+  const connection = new Connection(cfg.rpcUrl!, "confirmed");
+  if (genesisOk !== cfg.rpcUrl) {
+    const g = await connection.getGenesisHash();
+    if (g !== DEVNET_GENESIS) throw new TxError(403, "Refusing: the configured devnet RPC is not devnet.");
+    genesisOk = cfg.rpcUrl;
+  }
+  return connection;
+}
+
+function clientFor(connection: Connection, user: PublicKey) {
+  const wallet = {
+    publicKey: user,
+    signTransaction: async () => {
+      throw new Error("server never signs");
+    },
+    signAllTransactions: async () => {
+      throw new Error("server never signs");
+    },
+  };
+  const provider = new anchor.AnchorProvider(connection, wallet, { commitment: "confirmed" });
+  return sdk.PmAmmClient.fromProvider(provider, PROGRAM_ID, COLLATERAL_MINT);
+}
+
+export function parseKey(s: unknown, what: string): PublicKey {
+  try {
+    return new PublicKey(String(s));
+  } catch {
+    throw new TxError(400, `Invalid ${what} address.`);
+  }
+}
+
+async function toTx(connection: Connection, payer: PublicKey, ixs: TransactionInstruction[]) {
+  const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
+  const msg = new TransactionMessage({ payerKey: payer, recentBlockhash: blockhash, instructions: ixs }).compileToV0Message();
+  return { tx: Buffer.from(new VersionedTransaction(msg).serialize()).toString("base64"), lastValidBlockHeight };
+}
+
+async function marketAndClock(connection: Connection, market: PublicKey) {
+  const [mi, ci] = await connection.getMultipleAccountsInfo([market, CLOCK], "confirmed");
+  if (!mi || !mi.owner.equals(PROGRAM_ID)) throw new TxError(404, "Not a PREDICT pm-AMM market on devnet.");
+  return { m: decodeMarket(new Uint8Array(mi.data)), now: decodeClockUnixTimestamp(new Uint8Array(ci!.data)) };
+}
+
+// ---------------- swap (buy / sell) ----------------
+
+export const SLIPPAGE = 0.01; // min_output = quote × (1 − 1%)
+
+export async function buildSwap(p: { network: string; wallet: string; market: string; direction: chain.Direction; amountRaw: string; limit?: number; windowSecs?: number }) {
+  const connection = await devnetOnly(p.network);
+  const user = parseKey(p.wallet, "wallet");
+  const market = parseKey(p.market, "market");
+  if (!["usdcToYes", "usdcToNo", "yesToUsdc", "noToUsdc"].includes(p.direction)) throw new TxError(400, "Unsupported direction.");
+  const amountIn = BigInt(p.amountRaw);
+  if (amountIn <= 0n) throw new TxError(400, "Amount must be positive.");
+  const { m, now } = await marketAndClock(connection, market);
+  const state = curveState(m);
+  let quote: chain.SwapQuote;
+  try {
+    quote = chain.quoteSwap(state, p.direction, amountIn, now);
+  } catch (e) {
+    throw new TxError(422, `The program would refuse this swap: ${(e as Error).message}`);
+  }
+  const minOutput = (quote.userReceives * BigInt(Math.round((1 - SLIPPAGE) * 10_000))) / 10_000n;
+
+  const yesMint = new PublicKey(m.yesMint);
+  const noMint = new PublicKey(m.noMint);
+  const authority = new PublicKey(m.authority);
+  const ata = (mint: PublicKey, owner: PublicKey) => getAssociatedTokenAddressSync(mint, owner, true);
+  const ixs: TransactionInstruction[] = [
+    ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }),
+    createAssociatedTokenAccountIdempotentInstruction(user, ata(COLLATERAL_MINT, user), user, COLLATERAL_MINT),
+    createAssociatedTokenAccountIdempotentInstruction(user, ata(yesMint, user), user, yesMint),
+    createAssociatedTokenAccountIdempotentInstruction(user, ata(noMint, user), user, noMint),
+    createAssociatedTokenAccountIdempotentInstruction(user, ata(COLLATERAL_MINT, sdk.PROTOCOL_DAO), sdk.PROTOCOL_DAO, COLLATERAL_MINT),
+  ];
+  if (!authority.equals(user)) ixs.push(createAssociatedTokenAccountIdempotentInstruction(user, ata(COLLATERAL_MINT, authority), authority, COLLATERAL_MINT));
+  const client = clientFor(connection, user);
+  ixs.push(
+    await client.ix.swap({ signer: user, market, direction: p.direction, amountIn: Number(amountIn), minOutput: Number(minOutput), creatorAuthority: authority, collateralMint: COLLATERAL_MINT }),
+  );
+
+  // Client-side exit check on the position held AFTER this trade (the guard's check, before signing). Scenario.
+  let check: { ok: boolean; reason: string; haircutAtWindow: number | null; side: "yes" | "no"; tokensAfter: string } | null = null;
+  if (p.limit && p.windowSecs !== undefined) {
+    const side = p.direction === "usdcToYes" || p.direction === "yesToUsdc" ? "yes" : "no";
+    const [ai] = await connection.getMultipleAccountsInfo([ata(side === "yes" ? yesMint : noMint, user)], "confirmed");
+    const held = ai ? decodeTokenAmount(new Uint8Array(ai.data)) : 0n;
+    const after = p.direction.startsWith("usdc") ? held + quote.userReceives : held - amountIn;
+    if (after > 0n) {
+      const post: chain.CurveState = { ...state, reserveYes: quote.xNew, reserveNo: quote.yNew, lastAccrualTs: now };
+      const r = clock.exitSafe({ state: post, now, side, tokensRaw: after, limit: p.limit }, p.windowSecs);
+      check = { ok: r.ok, reason: r.reason, haircutAtWindow: r.haircutAtWindow, side, tokensAfter: after.toString() };
+    }
+  }
+  const built = await toTx(connection, user, ixs);
+  return {
+    ...built,
+    quote: { amountIn: amountIn.toString(), userReceives: quote.userReceives.toString(), minOutput: minOutput.toString(), priceNew: quote.priceNew, basis: "exact" as const },
+    check,
+  };
+}
+
+// ---------------- create market with the planner's seed ----------------
+
+export async function buildCreateMarket(p: {
+  network: string;
+  wallet: string;
+  name: string;
+  hours: number;
+  positionUsd: number;
+  limit: number;
+  windowHours: number;
+  seedPrice: number;
+  band?: [number, number];
+}) {
+  const connection = await devnetOnly(p.network);
+  const user = parseKey(p.wallet, "wallet");
+  const name = String(p.name ?? "").trim();
+  if (!name || Buffer.byteLength(name) > 64) throw new TxError(400, "Name must be 1–64 bytes.");
+  if (!(p.hours > 0 && p.hours <= 24 * 60)) throw new TxError(400, "Market length must be within 60 days.");
+  let plan: ReturnType<typeof product.plan>;
+  try {
+    plan = product.plan({ positionUsd: p.positionUsd, limit: p.limit, windowSecs: p.windowHours * 3600, marketSecs: p.hours * 3600, seedPrice: p.seedPrice, priceBand: p.band });
+  } catch (e) {
+    throw new TxError(400, (e as Error).message);
+  }
+  const depositUsd = Math.ceil(plan.depositUsd * 100) / 100;
+  const usdcAta = getAssociatedTokenAddressSync(COLLATERAL_MINT, user);
+  const bi = await connection.getAccountInfo(usdcAta);
+  const bal = bi ? Number(decodeTokenAmount(new Uint8Array(bi.data))) / 1e6 : 0;
+  if (bal < depositUsd) throw new TxError(422, `This wallet holds ${bal.toFixed(2)} mUSDC; the plan needs ${depositUsd.toFixed(2)}.`);
+
+  const client = clientFor(connection, user);
+  const marketId = randomBytes(6).readUIntLE(0, 6);
+  const market = client.marketPda(marketId) as PublicKey;
+  const endTs = Math.floor(Date.now() / 1000) + Math.round(p.hours * 3600);
+  const memo = `exitra:plan:v1 market=${market.toBase58()} pos=${p.positionUsd} lim=${p.limit} win=${p.windowHours * 3600} len=${Math.round(p.hours * 3600)} p0=${p.seedPrice} band=${p.band ? p.band.join("-") : p.seedPrice} seed=${depositUsd.toFixed(2)}`;
+  const ixs = [
+    ComputeBudgetProgram.setComputeUnitLimit({ units: 1_400_000 }),
+    await client.ix.initializeMarket({ authority: user, marketId, endTs, name, initialPriceBps: Math.round(p.seedPrice * 10_000), collateralMint: COLLATERAL_MINT }),
+    createAssociatedTokenAccountIdempotentInstruction(user, usdcAta, user, COLLATERAL_MINT),
+    await client.ix.depositLiquidity({ signer: user, market, amount: Math.round(depositUsd * 1e6), collateralMint: COLLATERAL_MINT }),
+    new TransactionInstruction({ programId: MEMO_PROGRAM_ID, keys: [{ pubkey: user, isSigner: true, isWritable: false }], data: Buffer.from(memo, "utf8") }),
+  ];
+  return { ...(await toTx(connection, user, ixs)), market: market.toBase58(), memo, depositUsd, sentence: plan.sentence };
+}
+
+// ---------------- relay a signed transaction ----------------
+
+export async function sendSigned(p: { network: string; tx: string }) {
+  const connection = await devnetOnly(p.network);
+  let tx: VersionedTransaction;
+  try {
+    tx = VersionedTransaction.deserialize(Buffer.from(String(p.tx), "base64"));
+  } catch {
+    throw new TxError(400, "Not a serialized transaction.");
+  }
+  try {
+    const sig = await connection.sendRawTransaction(tx.serialize(), { skipPreflight: false, preflightCommitment: "confirmed" });
+    const bh = await connection.getLatestBlockhash("confirmed");
+    const res = await connection.confirmTransaction({ signature: sig, ...bh }, "confirmed");
+    return { signature: sig, ok: !res.value.err, err: res.value.err ? JSON.stringify(res.value.err) : null };
+  } catch (e) {
+    const logs = (e as { logs?: string[] }).logs;
+    throw new TxError(422, `${(e as Error).message}${logs ? `\n${logs.slice(-6).join("\n")}` : ""}`);
+  }
+}
+
+// ---------------- balances and burner funding ----------------
+
+export async function balances(p: { network: string; wallet: string; market?: string }) {
+  const connection = await devnetOnly(p.network);
+  const user = parseKey(p.wallet, "wallet");
+  const keys = [getAssociatedTokenAddressSync(COLLATERAL_MINT, user)];
+  let mints: { yes: PublicKey; no: PublicKey } | null = null;
+  if (p.market) {
+    const { m } = await marketAndClock(connection, parseKey(p.market, "market"));
+    mints = { yes: new PublicKey(m.yesMint), no: new PublicKey(m.noMint) };
+    keys.push(getAssociatedTokenAddressSync(mints.yes, user), getAssociatedTokenAddressSync(mints.no, user));
+  }
+  const [infos, lamports] = await Promise.all([connection.getMultipleAccountsInfo(keys, "confirmed"), connection.getBalance(user, "confirmed")]);
+  const amt = (i: (typeof infos)[number]) => (i ? decodeTokenAmount(new Uint8Array(i.data)).toString() : "0");
+  return { sol: lamports / 1e9, usdcRaw: amt(infos[0]), yesRaw: mints ? amt(infos[1]) : null, noRaw: mints ? amt(infos[2]) : null };
+}
+
+/** Devnet SOL airdrop (rate-limited by the cluster) + PREDICT's public mUSDC faucet (1,000 per wallet per hour). */
+export async function fundDevnet(p: { network: string; wallet: string }) {
+  const connection = await devnetOnly(p.network);
+  const user = parseKey(p.wallet, "wallet");
+  const out: { sol: string; usdc: string } = { sol: "", usdc: "" };
+  try {
+    const sig = await connection.requestAirdrop(user, 0.5e9);
+    out.sol = `airdrop requested (${sig.slice(0, 8)}…)`;
+  } catch (e) {
+    out.sol = `airdrop refused by devnet: ${(e as Error).message.slice(0, 120)}`;
+  }
+  try {
+    const r = await fetch("https://pm-amm-devnet.vercel.app/api/faucet", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ wallet: user.toBase58() }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    out.usdc = r.ok ? "1,000 mUSDC requested from the PREDICT faucet" : `faucet answered HTTP ${r.status}`;
+  } catch (e) {
+    out.usdc = `faucet unreachable: ${(e as Error).message}`;
+  }
+  return out;
+}

@@ -1,0 +1,34 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { TxError, balances, buildCreateMarket, buildSwap, fundDevnet, sendSigned } from "@/lib/tx";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * POST /api/tx — devnet only (refused in code for any other network, see lib/tx.ts devnetOnly()).
+ * Builds UNSIGNED transactions for the browser wallet to sign, and relays signed ones. The server holds no key.
+ * body: { action: "swap" | "create-market" | "send" | "balances" | "fund", network: "devnet", ... }
+ */
+export async function POST(req: NextRequest) {
+  let body: Record<string, any>;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ message: "Body must be JSON." }, { status: 400 });
+  }
+  try {
+    const a = body.action;
+    const res =
+      a === "swap" ? await buildSwap(body as any)
+      : a === "create-market" ? await buildCreateMarket(body as any)
+      : a === "send" ? await sendSigned(body as any)
+      : a === "balances" ? await balances(body as any)
+      : a === "fund" ? await fundDevnet(body as any)
+      : null;
+    if (!res) return NextResponse.json({ message: "Unknown action." }, { status: 400 });
+    return NextResponse.json(res, { headers: { "cache-control": "no-store" } });
+  } catch (e) {
+    if (e instanceof TxError) return NextResponse.json({ message: e.message }, { status: e.status });
+    console.error(e);
+    return NextResponse.json({ message: `Unexpected error: ${(e as Error).message}` }, { status: 500 });
+  }
+}

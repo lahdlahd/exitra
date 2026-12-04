@@ -4,6 +4,7 @@ import { ReadError, buildPosition, positionFromParams, type PositionPayload } fr
 import { explorerAddress, networkConfig, parseNetwork } from "@/lib/network";
 import { dur, iso, pct, short, usd } from "@/lib/format";
 import ClockChart, { type ChartSeries } from "@/components/ClockChart";
+import { TradePanel } from "@/components/TradePanel";
 import type { ClockResult } from "@exitra/engine";
 
 export const dynamic = "force-dynamic";
@@ -152,6 +153,13 @@ export default async function PositionClock({ params, searchParams }: Props) {
           <p className="muted" style={{ margin: "6px 0 0" }}>Loss at that point: {pct(data.check.haircutAtWindow, 2)} (same assumptions as the curve).</p>
         )}
       </div>
+
+      {!cfg.readOnly && (
+        <>
+          <h2>Trade on devnet</h2>
+          <TradePanel network={cfg.network} market={data.address} side={p.side} limit={L} windowSecs={p.windowSecs} />
+        </>
+      )}
 
       <h2>Change the position or the what-ifs</h2>
       {form}

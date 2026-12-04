@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   transpilePackages: ["@exitra/engine"],
   poweredByHeader: false,
+  serverExternalPackages: ["@pm-amm/sdk", "@anchor-lang/core"],
   async headers() {
     return [
       {

@@ -10,3 +10,13 @@ Real devnet runs. Each entry links a transaction. Planner and clock outputs are 
 - **Report from chain state** (web `/m/FvSjuH7c…?network=devnet&position=50&limit=0.1&window=6`, slot 529,179,428, chain time 2026-12-03T22:50:21Z): price 0.5000, pool value $388, 23 h 59 m to close. Target "$50 at ≤10% until 6 h before close": **Met**, exitable until 2026-12-04T16:49:18Z (6 h 0 m before close).
 - **Tier:** this is our own market (a self-test of the planner → deposit → report loop), not a creator user. Tier 1 counts only other creators.
 - **To do (tier 5):** at ~6 h before close (≈ 2026-12-04T16:49Z), simulate a $50 sell and record the actual loss next to the 10% prediction.
+
+## 2. Browser flow through the app's API, burner wallet (M3 step 2) — 4 Dec 2026
+
+Run with `npx tsx scripts/e2e-flow.ts --base http://localhost:3000 --fund-from-dev`: the script does what the browser does (a throwaway in-memory burner signs; `/api/tx` builds and relays).
+
+- **Mainnet refused** by `/api/tx`: HTTP 403.
+- **Funding:** the PREDICT faucet gave 1,000 mUSDC. Devnet's RPC airdrop is **closed** (`410 Gone`), so 0.1 devnet SOL came from the dev wallet ([`5UxXaMzt…`](https://solscan.io/tx/5UxXaMztLYQLnusP9Be5qoVPvUGKjY7tDQCPxiypkt1UyvruL94VdHwoPr5gNs3HZncgibKckQXZYxdvLPDHPY8e?cluster=devnet)).
+- **Creator (scenario plan):** $20 at ≤10% until 2 h before close, 24 h market, P0 0.5 → seed $269.21. One transaction created [`9hftn8XJ…`](https://solscan.io/account/9hftn8XJUVmUC6cEGkg3TitqPRcd4wtfLKZZ9itvvi85?cluster=devnet), deposited, and recorded the plan in a Memo: [`4n34FSHA…`](https://solscan.io/tx/4n34FSHAfe53MvBz9FkpZuKTQFGM5vAtYdQmvgHzbePZTfThYvmAJf5G4wi9QYTrPofvnYnuUq4uvX5SwymE6gGC?cluster=devnet). Report: **Met**.
+- **Trader:** buy $10 of YES. Quote **19.378012 YES (exact)**, exit check passed (scenario). Transaction [`3derLDCy…`](https://solscan.io/tx/3derLDCyQtbxeDuPo6wwh44HcguCVPqi2X7uU91zosNzThVMeDDQWQtZSALNrEf6qjaFWMxusw95Zo6Y58ctpWDP?cluster=devnet). Received **19.378011 YES**: 1 raw unit under the quote, which was taken a few seconds before the transaction landed (accrual moves with time).
+- **Exit Clock page** for that position: "Stops being exitable at ≤10% in 23 h 33 m (27 m before close)" (scenario).

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
+import { WalletButton } from "./Wallet";
 
 export function Header() {
   const path = usePathname();
@@ -28,6 +29,7 @@ export function Header() {
           <Link href={withNet("mainnet")} className={active === "mainnet" ? "on" : ""}>mainnet</Link>
           {active === "mainnet" && <span className="badge ro">read-only</span>}
         </div>
+        <WalletButton />
       </div>
     </header>
   );
