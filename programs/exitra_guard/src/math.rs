@@ -145,9 +145,17 @@ fn accrued_reserves(c: &Curve, t: i64) -> Result<(I80F48, I80F48), MathError> {
     pm_math::reserves_from_price(price, l_new).map_err(bad)
 }
 
-/// Haircut of selling `delta_raw` tokens of `side` at `now + window_secs`, as swap.rs would execute it then
-/// (accrue_first, then compute_swap_output, output truncated to u64, fee floored), vs the mark at today's price.
-pub fn exit_at(c: &Curve, side: Side, delta_raw: u64, now: i64, window_secs: i64) -> Result<Exit, MathError> {
+/// State at `now + window` (accrued once), shared by both sides.
+#[derive(Debug, Clone, Copy)]
+pub struct AtWindow {
+    x: I80F48,
+    y: I80F48,
+    l_t: I80F48,
+    p_yes: I80F48,
+}
+
+/// Accrue to `now + window` exactly as accrue_first would, and read today's price (z at L_eff(last_accrual_ts)).
+pub fn at_window(c: &Curve, now: i64, window_secs: i64) -> Result<AtWindow, MathError> {
     let t = now.checked_add(window_secs).ok_or(MathError::InvalidState)?;
     if c.end_ts.checked_sub(t).ok_or(MathError::InvalidState)? <= 0 {
         return Err(MathError::WindowPastExpiry);
@@ -157,30 +165,32 @@ pub fn exit_at(c: &Curve, side: Side, delta_raw: u64, now: i64, window_secs: i64
         return Err(MathError::InvalidState);
     }
     let bad = |_| MathError::InvalidState;
-    // today's price: z with L_eff at last_accrual_ts
     let l_last = pm_math::l_effective(l0, c.end_ts - c.last_accrual_ts).map_err(bad)?;
     let x0 = I80F48::from_bits(c.reserve_yes_bits as i128);
     let y0 = I80F48::from_bits(c.reserve_no_bits as i128);
     let p_yes = pm_math::price_from_reserves(x0, y0, l_last).map_err(bad)?;
-
-    // the sell at t
     let (x, y) = accrued_reserves(c, t)?;
     let l_t = pm_math::l_effective(l0, c.end_ts - t).map_err(bad)?;
+    Ok(AtWindow { x, y, l_t, p_yes })
+}
+
+/// Haircut of selling `delta_raw` tokens of `side` at the window, as swap.rs would execute it then
+/// (compute_swap_output, output truncated to u64, fee floored), vs the mark at today's price; rounded against the user.
+pub fn exit_from(w: &AtWindow, side: Side, delta_raw: u64) -> Exit {
     let d = I80F48::from_num(delta_raw);
     let side_in = match side {
         Side::Yes => pm_math::SwapSide::Yes,
         Side::No => pm_math::SwapSide::No,
     };
-    let gross_u64: u64 = match pm_math::compute_swap_output(x, y, l_t, d, side_in, pm_math::SwapSide::Usdc) {
+    let gross_u64: u64 = match pm_math::compute_swap_output(w.x, w.y, w.l_t, d, side_in, pm_math::SwapSide::Usdc) {
         Ok(r) if r.output > ZERO => r.output.to_num::<u64>(),
         _ => 0, // the program would refuse the sell: no exit
     };
     let fee = gross_u64 * SWAP_FEE_BPS / 10_000;
     let out_raw = gross_u64 - fee;
-
     let price = match side {
-        Side::Yes => p_yes,
-        Side::No => ONE - p_yes,
+        Side::Yes => w.p_yes,
+        Side::No => ONE - w.p_yes,
     };
     let mark_raw: u64 = (d * price).ceil().to_num::<u64>().max(1);
     let out_safe = out_raw.saturating_sub(SAFETY_RAW);
@@ -190,5 +200,10 @@ pub fn exit_at(c: &Curve, side: Side, delta_raw: u64, now: i64, window_secs: i64
         let num = (mark_raw - out_safe) as u128 * 10_000;
         num.div_ceil(mark_raw as u128) as u32
     } + SAFETY_BPS;
-    Ok(Exit { out_raw, mark_raw, haircut_bps })
+    Exit { out_raw, mark_raw, haircut_bps }
+}
+
+/// Convenience: one side, one call.
+pub fn exit_at(c: &Curve, side: Side, delta_raw: u64, now: i64, window_secs: i64) -> Result<Exit, MathError> {
+    Ok(exit_from(&at_window(c, now, window_secs)?, side, delta_raw))
 }

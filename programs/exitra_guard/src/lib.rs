@@ -92,28 +92,32 @@ pub mod exitra_guard {
         let window = policy.min_exit_window_secs as i64;
         let limit = policy.max_exit_haircut_bps as u32;
         let mut worst = 0u32;
-        for (side, amount) in [(math::Side::Yes, yes), (math::Side::No, no)] {
-            if amount == 0 {
-                continue;
-            }
-            let e = math::exit_at(&curve, side, amount, now, window).map_err(|e| match e {
+        if yes > 0 || no > 0 {
+            // accrue once (the expensive part), then price each side held
+            let w = math::at_window(&curve, now, window).map_err(|e| match e {
                 math::MathError::WindowPastExpiry => error!(GuardError::WindowPastExpiry),
                 math::MathError::InvalidState => error!(GuardError::InvalidMarketState),
             })?;
-            msg!(
-                "exitra: side={} amount={} out_at_window={} mark={} haircut_bps={} limit_bps={}",
-                if side == math::Side::Yes { "yes" } else { "no" },
-                amount,
-                e.out_raw,
-                e.mark_raw,
-                e.haircut_bps,
-                limit
-            );
-            if e.haircut_bps > limit {
-                msg!("ExitUnsafe{{haircut_bps: {}, limit_bps: {}}}", e.haircut_bps, limit);
-                return err!(GuardError::ExitUnsafe);
+            for (side, amount) in [(math::Side::Yes, yes), (math::Side::No, no)] {
+                if amount == 0 {
+                    continue;
+                }
+                let e = math::exit_from(&w, side, amount);
+                msg!(
+                    "exitra: side={} amount={} out_at_window={} mark={} haircut_bps={} limit_bps={}",
+                    if side == math::Side::Yes { "yes" } else { "no" },
+                    amount,
+                    e.out_raw,
+                    e.mark_raw,
+                    e.haircut_bps,
+                    limit
+                );
+                if e.haircut_bps > limit {
+                    msg!("ExitUnsafe{{haircut_bps: {}, limit_bps: {}}}", e.haircut_bps, limit);
+                    return err!(GuardError::ExitUnsafe);
+                }
+                worst = worst.max(e.haircut_bps);
             }
-            worst = worst.max(e.haircut_bps);
         }
         // window past expiry also applies when the user holds nothing: the policy itself cannot be honoured
         require!(now.saturating_add(window) < curve.end_ts, GuardError::WindowPastExpiry);

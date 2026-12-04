@@ -97,14 +97,24 @@ fn policy_pda(user: &Pubkey) -> Pubkey {
     Pubkey::find_program_address(&[b"policy", user.as_ref()], &exitra_guard::id()).0
 }
 
+/// ComputeBudget SetComputeUnitLimit(1.4M), as the app sets for pm-AMM transactions.
+fn cu_limit() -> Instruction {
+    let mut data = vec![2u8];
+    data.extend_from_slice(&1_400_000u32.to_le_bytes());
+    Instruction::new_with_bytes(Pubkey::from_str_const("ComputeBudget111111111111111111111111111111"), &data, vec![])
+}
+
 fn send(svm: &mut LiteSVM, ixs: &[Instruction], payer: &Keypair, signers: &[&Keypair]) -> Result<Vec<String>, (u32, Vec<String>)> {
+    let mut all = vec![cu_limit()];
+    all.extend_from_slice(ixs);
+    let ixs = &all[..];
     let msg = Message::new_with_blockhash(ixs, Some(&payer.pubkey()), &svm.latest_blockhash());
     let tx = VersionedTransaction::try_new(VersionedMessage::Legacy(msg), signers).unwrap();
     match svm.send_transaction(tx) {
         Ok(m) => Ok(m.logs),
         Err(f) => {
-            let code = match f.err {
-                solana_transaction_error::TransactionError::InstructionError(_, anchor_lang::solana_program::instruction::InstructionError::Custom(c)) => c,
+            let code = match f.err.clone() {
+                solana_transaction_error::TransactionError::InstructionError(_, solana_instruction_error::InstructionError::Custom(c)) => c,
                 _ => u32::MAX,
             };
             Err((code, f.meta.logs))
@@ -147,6 +157,19 @@ fn accepts_when_within_limit_and_emits_numbers() {
     let (ix, u) = (assert_ix(&e), e.user.insecure_clone());
     let logs = send(&mut e.svm, &[ix], &u, &[&u]).expect("should pass");
     assert!(logs.iter().any(|l| l.contains("exitra: side=yes") && l.contains("limit_bps=1000")), "{logs:?}");
+    let cu = logs.iter().find(|l| l.contains(&exitra_guard::id().to_string()) && l.contains("consumed")).cloned().unwrap_or_default();
+    println!("compute: {cu}");
+}
+
+#[test]
+fn both_sides_fit_the_compute_budget_with_a_swap() {
+    let mut e = with_policy(setup(POS, POS), 5000, 3600);
+    let (ix, u) = (assert_ix(&e), e.user.insecure_clone());
+    let logs = send(&mut e.svm, &[ix], &u, &[&u]).expect("should pass");
+    let line = logs.iter().find(|l| l.contains(&exitra_guard::id().to_string()) && l.contains("consumed")).unwrap();
+    let used: u64 = line.split_whitespace().nth(3).unwrap().parse().unwrap();
+    println!("compute (YES + NO held): {used}");
+    assert!(used + 540_000 <= 1_400_000, "guard {used} CU + swap ~540k CU exceeds 1.4M");
 }
 
 #[test]

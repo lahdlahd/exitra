@@ -33,6 +33,7 @@ serde_json = "1"
 serde = { version = "1", features = ["derive"] }
 solana-account = "3"
 solana-transaction-error = "3"
+solana-instruction-error = "2.5.0"
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }
