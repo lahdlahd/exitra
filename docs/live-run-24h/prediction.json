@@ -1,0 +1,479 @@
+{
+  "market": "4sQGkjsty13fVBFopRYDFRrJvCej1MkRC1mr9vHoKfjT",
+  "holder": "87H86FZCWdMzDbMJ1nkMKg4dFVjqaS3mFvRodJVmkLff",
+  "tokensRaw": "94355982",
+  "price": 0.5385897692613135,
+  "markRaw": "50819167",
+  "recordedAt": 1796461676,
+  "endTs": 1796548062,
+  "lZeroUsd": 3.3136171523513314,
+  "state": {
+    "lZero": 3313617.1523513314,
+    "reserveYes": 343187031.0046445,
+    "reserveNo": 437543015.0352152,
+    "lastAccrualTs": 1796461674,
+    "endTs": 1796548062,
+    "totalLpShares": 388570000
+  },
+  "knownSignatures": [
+    {
+      "signature": "48txXtwaVcWd89Nkwbk8nHguuZEEaAhaZGSLc47dpX7FZ8sASStQQmN97UmTzCcs1Zz2VccwuhGXEEqbn71EfePS"
+    },
+    {
+      "signature": "V5dQScmQTNPPJVyu2FyXCUUZWxoXjt1UZYk3mPgtjDhg9tJ8XXBsiHNUCKreg6zWWcT5re3XPHpnkYwDxjpRUeg"
+    }
+  ],
+  "sellIx": {
+    "programId": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
+    "keys": [
+      {
+        "pubkey": "87H86FZCWdMzDbMJ1nkMKg4dFVjqaS3mFvRodJVmkLff",
+        "isSigner": true,
+        "isWritable": true
+      },
+      {
+        "pubkey": "4sQGkjsty13fVBFopRYDFRrJvCej1MkRC1mr9vHoKfjT",
+        "isSigner": false,
+        "isWritable": true
+      },
+      {
+        "pubkey": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
+        "isSigner": false,
+        "isWritable": false
+      },
+      {
+        "pubkey": "JiXzja3QBezcUueFFFANGC9LHJNgtghWsw8K5i9jiFw",
+        "isSigner": false,
+        "isWritable": true
+      },
+      {
+        "pubkey": "CvwaQEAjuLnMuGW3gnXcQVPw9LyuwHgVLGGg4aHX7Z8E",
+        "isSigner": false,
+        "isWritable": true
+      },
+      {
+        "pubkey": "JCXjx4FhmTpVvezGSKNxjVgdEjByAouP6R3vtQud4tt2",
+        "isSigner": false,
+        "isWritable": true
+      },
+      {
+        "pubkey": "45k6vvTtoGnz6fANwmDsRUw8M86FigdVXMUEZRhJqr12",
+        "isSigner": false,
+        "isWritable": true
+      },
+      {
+        "pubkey": "4YgPmwWkgncyFGNfZ7kjbCd7omHLQGxruZFDLTzwhPKo",
+        "isSigner": false,
+        "isWritable": true
+      },
+      {
+        "pubkey": "2acZcmzPa1ULZZhQ7NkhQLx9KHEYJ6ozLq9NngLZkdWq",
+        "isSigner": false,
+        "isWritable": true
+      },
+      {
+        "pubkey": "8b3zL2mXyVC33xuobCRcDhSGxzFHm61HJvZWDEyYm7Dp",
+        "isSigner": false,
+        "isWritable": true
+      },
+      {
+        "pubkey": "4zar9eGitLGMqYH2uuYDE8vW6MRbGAcyzG3ToTH7SMVd",
+        "isSigner": false,
+        "isWritable": true
+      },
+      {
+        "pubkey": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "isSigner": false,
+        "isWritable": false
+      }
+    ],
+    "dataB64": "+MaekeF1h8gCDsKfBQAAAAABAAAAAAAAAA=="
+  },
+  "planReference": "plan (scenario): a $50 position exitable at \u226410% loss until 6 h before close, seed $388.57 at P0 = 0.5",
+  "curve": [
+    {
+      "t": 1796461676,
+      "utc": "2026-12-05T09:07:56Z",
+      "hoursLeft": 23.996111111111112,
+      "exactOutRaw": "48019985",
+      "exactLoss": 0.055081217629561086,
+      "curveLoss": 0.05508122924877501
+    },
+    {
+      "t": 1796463476,
+      "utc": "2026-12-05T09:37:56Z",
+      "hoursLeft": 23.496111111111112,
+      "exactOutRaw": "48001086",
+      "exactLoss": 0.05545310487750632,
+      "curveLoss": 0.05545311480851911
+    },
+    {
+      "t": 1796465276,
+      "utc": "2026-12-05T10:07:56Z",
+      "hoursLeft": 22.996111111111112,
+      "exactOutRaw": "47981573",
+      "exactLoss": 0.05583707418112849,
+      "curveLoss": 0.05583707038023311
+    },
+    {
+      "t": 1796467076,
+      "utc": "2026-12-05T10:37:56Z",
+      "hoursLeft": 22.496111111111112,
+      "exactOutRaw": "47961413",
+      "exactLoss": 0.056233774901725986,
+      "curveLoss": 0.05623376303118821
+    },
+    {
+      "t": 1796468876,
+      "utc": "2026-12-05T11:07:56Z",
+      "hoursLeft": 21.996111111111112,
+      "exactOutRaw": "47940570",
+      "exactLoss": 0.05664391543344316,
+      "curveLoss": 0.05664391259573398
+    },
+    {
+      "t": 1796470676,
+      "utc": "2026-12-05T11:37:56Z",
+      "hoursLeft": 21.496111111111112,
+      "exactOutRaw": "47919003",
+      "exactLoss": 0.05706830255849926,
+      "curveLoss": 0.05706829716516426
+    },
+    {
+      "t": 1796472476,
+      "utc": "2026-12-05T12:07:56Z",
+      "hoursLeft": 20.996111111111112,
+      "exactOutRaw": "47896669",
+      "exactLoss": 0.05750778241434373,
+      "curveLoss": 0.057507759292075966
+    },
+    {
+      "t": 1796474276,
+      "utc": "2026-12-05T12:37:56Z",
+      "hoursLeft": 20.496111111111112,
+      "exactOutRaw": "47873524",
+      "exactLoss": 0.05796322081604177,
+      "curveLoss": 0.05796321302184093
+    },
+    {
+      "t": 1796476076,
+      "utc": "2026-12-05T13:07:56Z",
+      "hoursLeft": 19.996111111111112,
+      "exactOutRaw": "47849515",
+      "exactLoss": 0.05843566067719408,
+      "curveLoss": 0.05843565188468214
+    },
+    {
+      "t": 1796477876,
+      "utc": "2026-12-05T13:37:56Z",
+      "hoursLeft": 19.496111111111112,
+      "exactOutRaw": "47824588",
+      "exactLoss": 0.05892616458901634,
+      "curveLoss": 0.05892615800739909
+    },
+    {
+      "t": 1796479676,
+      "utc": "2026-12-05T14:07:56Z",
+      "hoursLeft": 18.996111111111112,
+      "exactOutRaw": "47798682",
+      "exactLoss": 0.05943593288603033,
+      "curveLoss": 0.059435912534962054
+    },
+    {
+      "t": 1796481476,
+      "utc": "2026-12-05T14:37:56Z",
+      "hoursLeft": 18.496111111111112,
+      "exactOutRaw": "47771733",
+      "exactLoss": 0.05996622493560311,
+      "curveLoss": 0.0599662075904428
+    },
+    {
+      "t": 1796483276,
+      "utc": "2026-12-05T15:07:56Z",
+      "hoursLeft": 17.996111111111112,
+      "exactOutRaw": "47743668",
+      "exactLoss": 0.060518477203637455,
+      "curveLoss": 0.06051846004903483
+    },
+    {
+      "t": 1796485076,
+      "utc": "2026-12-05T15:37:56Z",
+      "hoursLeft": 17.496111111111112,
+      "exactOutRaw": "47714408",
+      "exactLoss": 0.061094244221727156,
+      "curveLoss": 0.06109422746055626
+    },
+    {
+      "t": 1796486876,
+      "utc": "2026-12-05T16:07:56Z",
+      "hoursLeft": 16.996111111111112,
+      "exactOutRaw": "47683865",
+      "exactLoss": 0.06169525762000161,
+      "curveLoss": 0.06169522652798609
+    },
+    {
+      "t": 1796488676,
+      "utc": "2026-12-05T16:37:56Z",
+      "hoursLeft": 16.496111111111112,
+      "exactOutRaw": "47651945",
+      "exactLoss": 0.06232336709428121,
+      "curveLoss": 0.06232335464152838
+    },
+    {
+      "t": 1796490476,
+      "utc": "2026-12-05T17:07:56Z",
+      "hoursLeft": 15.99611111111111,
+      "exactOutRaw": "47618539",
+      "exactLoss": 0.06298071750461276,
+      "curveLoss": 0.06298071508374825
+    },
+    {
+      "t": 1796492276,
+      "utc": "2026-12-05T17:37:56Z",
+      "hoursLeft": 15.49611111111111,
+      "exactOutRaw": "47583527",
+      "exactLoss": 0.06366967016480951,
+      "curveLoss": 0.06366964666899744
+    },
+    {
+      "t": 1796494076,
+      "utc": "2026-12-05T18:07:56Z",
+      "hoursLeft": 14.99611111111111,
+      "exactOutRaw": "47546779",
+      "exactLoss": 0.06439278316483532,
+      "curveLoss": 0.06439275876948003
+    },
+    {
+      "t": 1796495876,
+      "utc": "2026-12-05T18:37:56Z",
+      "hoursLeft": 14.49611111111111,
+      "exactOutRaw": "47508146",
+      "exactLoss": 0.0651529884693417,
+      "curveLoss": 0.06515297292434452
+    },
+    {
+      "t": 1796497676,
+      "utc": "2026-12-05T19:07:56Z",
+      "hoursLeft": 13.99611111111111,
+      "exactOutRaw": "47467460",
+      "exactLoss": 0.06595359191766681,
+      "curveLoss": 0.06595357254560907
+    },
+    {
+      "t": 1796499476,
+      "utc": "2026-12-05T19:37:56Z",
+      "hoursLeft": 13.49611111111111,
+      "exactOutRaw": "47424533",
+      "exactLoss": 0.06679829290145145,
+      "curveLoss": 0.06679826265113309
+    },
+    {
+      "t": 1796501276,
+      "utc": "2026-12-05T20:07:56Z",
+      "hoursLeft": 12.99611111111111,
+      "exactOutRaw": "47379153",
+      "exactLoss": 0.06769126307509821,
+      "curveLoss": 0.06769124210593314
+    },
+    {
+      "t": 1796503076,
+      "utc": "2026-12-05T20:37:56Z",
+      "hoursLeft": 12.49611111111111,
+      "exactOutRaw": "47331075",
+      "exactLoss": 0.06863732345430928,
+      "curveLoss": 0.06863729158962639
+    },
+    {
+      "t": 1796504876,
+      "utc": "2026-12-05T21:07:56Z",
+      "hoursLeft": 11.99611111111111,
+      "exactOutRaw": "47280023",
+      "exactLoss": 0.06964190506085444,
+      "curveLoss": 0.06964188150227268
+    },
+    {
+      "t": 1796506676,
+      "utc": "2026-12-05T21:37:56Z",
+      "hoursLeft": 11.49611111111111,
+      "exactOutRaw": "47225675",
+      "exactLoss": 0.07071134408679891,
+      "curveLoss": 0.07071130537852577
+    },
+    {
+      "t": 1796508476,
+      "utc": "2026-12-05T22:07:56Z",
+      "hoursLeft": 10.99611111111111,
+      "exactOutRaw": "47167663",
+      "exactLoss": 0.0718528818945029,
+      "curveLoss": 0.07185284625599542
+    },
+    {
+      "t": 1796510276,
+      "utc": "2026-12-05T22:37:56Z",
+      "hoursLeft": 10.49611111111111,
+      "exactOutRaw": "47105555",
+      "exactLoss": 0.0730750192136932,
+      "curveLoss": 0.07307498606929974
+    },
+    {
+      "t": 1796512076,
+      "utc": "2026-12-05T23:07:56Z",
+      "hoursLeft": 9.99611111111111,
+      "exactOutRaw": "47038845",
+      "exactLoss": 0.07438771291761526,
+      "curveLoss": 0.07438767186802009
+    },
+    {
+      "t": 1796513876,
+      "utc": "2026-12-05T23:37:56Z",
+      "hoursLeft": 9.49611111111111,
+      "exactOutRaw": "46966937",
+      "exactLoss": 0.0758026908648739,
+      "curveLoss": 0.07580265802733444
+    },
+    {
+      "t": 1796515676,
+      "utc": "2026-12-06T00:07:56Z",
+      "hoursLeft": 8.99611111111111,
+      "exactOutRaw": "46889118",
+      "exactLoss": 0.07733398319504192,
+      "curveLoss": 0.07733395148948241
+    },
+    {
+      "t": 1796517476,
+      "utc": "2026-12-06T00:37:56Z",
+      "hoursLeft": 8.49611111111111,
+      "exactOutRaw": "46804532",
+      "exactLoss": 0.07899843394665274,
+      "curveLoss": 0.07899839881694026
+    },
+    {
+      "t": 1796519276,
+      "utc": "2026-12-06T01:07:56Z",
+      "hoursLeft": 7.996111111111111,
+      "exactOutRaw": "46712139",
+      "exactLoss": 0.08081650783941952,
+      "curveLoss": 0.08081647171612594
+    },
+    {
+      "t": 1796521076,
+      "utc": "2026-12-06T01:37:56Z",
+      "hoursLeft": 7.496111111111111,
+      "exactOutRaw": "46610660",
+      "exactLoss": 0.08281337254306675,
+      "curveLoss": 0.08281333552103198
+    },
+    {
+      "t": 1796522876,
+      "utc": "2026-12-06T02:07:56Z",
+      "hoursLeft": 6.996111111111111,
+      "exactOutRaw": "46498501",
+      "exactLoss": 0.08502039417607832,
+      "curveLoss": 0.08502032953625405
+    },
+    {
+      "t": 1796524676,
+      "utc": "2026-12-06T02:37:56Z",
+      "hoursLeft": 6.496111111111111,
+      "exactOutRaw": "46373652",
+      "exactLoss": 0.08747712474482305,
+      "curveLoss": 0.08747706100017916
+    },
+    {
+      "t": 1796526476,
+      "utc": "2026-12-06T03:07:56Z",
+      "hoursLeft": 5.996111111111111,
+      "exactOutRaw": "46233525",
+      "exactLoss": 0.09023448991720329,
+      "curveLoss": 0.09023443777657891
+    },
+    {
+      "t": 1796528276,
+      "utc": "2026-12-06T03:37:56Z",
+      "hoursLeft": 5.496111111111111,
+      "exactOutRaw": "46074728",
+      "exactLoss": 0.09335923616366881,
+      "curveLoss": 0.09335918129037946
+    },
+    {
+      "t": 1796530076,
+      "utc": "2026-12-06T04:07:56Z",
+      "hoursLeft": 4.996111111111111,
+      "exactOutRaw": "45892715",
+      "exactLoss": 0.09694081792250497,
+      "curveLoss": 0.09694075682124204
+    },
+    {
+      "t": 1796531876,
+      "utc": "2026-12-06T04:37:56Z",
+      "hoursLeft": 4.496111111111111,
+      "exactOutRaw": "45681223",
+      "exactLoss": 0.10110247609713974,
+      "curveLoss": 0.10110241683203092
+    },
+    {
+      "t": 1796533676,
+      "utc": "2026-12-06T05:07:56Z",
+      "hoursLeft": 3.996111111111111,
+      "exactOutRaw": "45431336",
+      "exactLoss": 0.10601965630388499,
+      "curveLoss": 0.10601959193001564
+    },
+    {
+      "t": 1796535476,
+      "utc": "2026-12-06T05:37:56Z",
+      "hoursLeft": 3.496111111111111,
+      "exactOutRaw": "45129845",
+      "exactLoss": 0.11195228016071557,
+      "curveLoss": 0.11195220460043198
+    },
+    {
+      "t": 1796537276,
+      "utc": "2026-12-06T06:07:56Z",
+      "hoursLeft": 2.996111111111111,
+      "exactOutRaw": "44756164",
+      "exactLoss": 0.11930543105226565,
+      "curveLoss": 0.11930535875626924
+    },
+    {
+      "t": 1796539076,
+      "utc": "2026-12-06T06:37:56Z",
+      "hoursLeft": 2.496111111111111,
+      "exactOutRaw": "44276018",
+      "exactLoss": 0.1287535592363963,
+      "curveLoss": 0.1287534799358927
+    },
+    {
+      "t": 1796540876,
+      "utc": "2026-12-06T07:07:56Z",
+      "hoursLeft": 1.9961111111111112,
+      "exactOutRaw": "43626988",
+      "exactLoss": 0.14152492177059728,
+      "curveLoss": 0.14152484954151368
+    },
+    {
+      "t": 1796542676,
+      "utc": "2026-12-06T07:37:56Z",
+      "hoursLeft": 1.4961111111111112,
+      "exactOutRaw": "42679583",
+      "exactLoss": 0.1601675927129489,
+      "curveLoss": 0.16016751424961095
+    },
+    {
+      "t": 1796544476,
+      "utc": "2026-12-06T08:07:56Z",
+      "hoursLeft": 0.9961111111111111,
+      "exactOutRaw": "41102806",
+      "exactLoss": 0.1911948036316885,
+      "curveLoss": 0.19119472855333186
+    },
+    {
+      "t": 1796546276,
+      "utc": "2026-12-06T08:37:56Z",
+      "hoursLeft": 0.4961111111111111,
+      "exactOutRaw": "37624673",
+      "exactLoss": 0.25963616610363516,
+      "curveLoss": 0.25963608354249934
+    }
+  ]
+}

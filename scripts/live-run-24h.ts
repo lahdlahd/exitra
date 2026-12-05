@@ -64,7 +64,7 @@ type Prediction = {
   endTs: number;
   lZeroUsd: number;
   state: { lZero: number; reserveYes: number; reserveNo: number; lastAccrualTs: number; endTs: number; totalLpShares: number };
-  knownSignatures: string[];
+  knownSignatures: { signature: string }[];
   sellIx: { programId: string; keys: { pubkey: string; isSigner: boolean; isWritable: boolean }[]; dataB64: string };
   planReference: string;
   curve: Point[];
@@ -146,7 +146,7 @@ async function setup() {
     endTs: state.endTs,
     lZeroUsd,
     state: { lZero: state.lZero, reserveYes: state.reserveYes, reserveNo: state.reserveNo, lastAccrualTs: state.lastAccrualTs, endTs: state.endTs, totalLpShares: state.totalLpShares },
-    knownSignatures: sigs,
+    knownSignatures: sigs.map((signature) => ({ signature })),
     sellIx: { programId: sell.programId.toBase58(), keys: sell.keys.map((k: any) => ({ pubkey: k.pubkey.toBase58(), isSigner: k.isSigner, isWritable: k.isWritable })), dataB64: Buffer.from(sell.data).toString("base64") },
     planReference: "plan (scenario): a $50 position exitable at ≤10% loss until 6 h before close, seed $388.57 at P0 = 0.5",
     curve,
@@ -191,7 +191,8 @@ async function check() {
   });
   // other transactions on the market since setup
   const sigs = await c.getSignaturesForAddress(market, { limit: 1000 }, "confirmed");
-  const others = sigs.filter((s) => !pred.knownSignatures.includes(s.signature)).map((s) => ({ signature: s.signature, utc: s.blockTime ? iso(s.blockTime) : null, failed: !!s.err }));
+  const known = new Set(pred.knownSignatures.map((k) => k.signature));
+  const others = sigs.filter((s) => !known.has(s.signature)).map((s) => ({ signature: s.signature, utc: s.blockTime ? iso(s.blockTime) : null, failed: !!s.err }));
   const state: chain.CurveState = { ...pred.state, resolved: false } as chain.CurveState;
   const tokens = BigInt(pred.tokensRaw);
   let result: Record<string, unknown>;

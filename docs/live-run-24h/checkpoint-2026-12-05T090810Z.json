@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-05T09:08:10Z",
+  "market": "4sQGkjsty13fVBFopRYDFRrJvCej1MkRC1mr9vHoKfjT",
+  "holder": "87H86FZCWdMzDbMJ1nkMKg4dFVjqaS3mFvRodJVmkLff",
+  "otherTransactions": [],
+  "predictionStillValid": true,
+  "ok": true,
+  "simClockUtc": "2026-12-05T09:08:09Z",
+  "simClock": 1796461689,
+  "slot": 529693463,
+  "hoursLeft": 23.9925,
+  "holderYesRaw": "94355982",
+  "simulatedProceedsRaw": "48019850",
+  "simulatedLoss": 0.05508387410760085,
+  "predictedAtSeed": {
+    "exactOutRaw": "48019850",
+    "exactLoss": 0.05508387410760085,
+    "curveLoss": 0.05508387331915776
+  },
+  "diffVsExactRaw": "0",
+  "diffVsCurvePctPoints": 7.884430885951588e-8,
+  "quoteFromCurrentStateRaw": "48019850",
+  "unitsConsumed": 473395
+}
