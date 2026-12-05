@@ -219,3 +219,27 @@ Run: `npx tsx scripts/guard-demo-pair.ts --base https://exitra-lahds-projects.ve
 
 Haircuts are **scenario** forecasts (no withdrawals, no other trades, same price for the next hour); the refusal, the
 landing and the balances are **exact**. **Tier:** a wallet we generated, on our own market: integration evidence, not a user.
+
+## 11. 24 h live run: Exit Clock prediction vs simulated sells — started 5 Dec 2026, 10:08 Lagos (in progress)
+
+- **Plan (scenario):** a $50 position exitable at ≤10% loss until 6 h before close, 24 h market, P0 = 0.5 → **seed $388.57**.
+  Seeded [`V5dQScmQ…`](https://solscan.io/tx/V5dQScmQTNPPJVyu2FyXCUUZWxoXjt1UZYk3mPgtjDhg9tJ8XXBsiHNUCKreg6zWWcT5re3XPHpnkYwDxjpRUeg?cluster=devnet)
+  (plan memo) → market [`4sQGkjst…`](https://solscan.io/account/4sQGkjsty13fVBFopRYDFRrJvCej1MkRC1mr9vHoKfjT?cluster=devnet), closes 2026-12-06T09:07:42Z.
+- **Holder:** a throwaway key (memory only; only its public key `87H86FZC…` is kept) funded
+  [`3qBBNUMp…`](https://solscan.io/tx/3qBBNUMpoq1mrkUx9Jr5obZ5KNpgyY2dRBEzZw5tnVpGuAquL395fCrPUndtq8xjnFAHjBNcwKSGFSEjTXcJ2WiE?cluster=devnet)
+  and bought $50 of YES [`48txXtwa…`](https://solscan.io/tx/48txXtwaVcWd89Nkwbk8nHguuZEEaAhaZGSLc47dpX7FZ8sASStQQmN97UmTzCcs1Zz2VccwuhGXEEqbn71EfePS?cluster=devnet):
+  **94.355982 YES** at P 0.538590.
+- **Prediction recorded at 2026-12-05T09:07:56Z** from the post-buy state (`docs/live-run-24h/prediction.json`, every 30 min
+  to the close), loss to sell all 94.355982 YES: T−23.5 h 5.545% · T−18 h 6.052% · T−12 h 6.964% · **T−6 h 9.023%** ·
+  T−3 h 11.931% · T−1 h 19.119% (chain-exact and continuous curve agree to 0.001%). Scenario: no other trades, no withdrawals.
+  The plan's 10% at T−6 h assumed $50 at P 0.5; the actual position is 94.36 YES at P 0.5386.
+- **Checkpoints** (`scripts/live-run-24h.ts check`: keyless `simulateTransaction`, sigVerify off, holder's public key;
+  compared at the simulation's own Clock; any other market transaction is flagged). Scheduled by
+  `.github/workflows/live-run-24h.yml` at T−18/12/6/3/1 h.
+
+| Simulation clock (UTC) | Hours left | Simulated proceeds | Predicted (chain-exact) | Diff | Loss: simulated · curve | Other txs | Where |
+|---|---|---|---|---|---|---|---|
+| 2026-12-05 09:08:09 | 23.99 | 48.019850 | 48.019850 | **0 raw** | 5.508% · 5.508% | none | local |
+| 2026-12-05 09:09:19 | 23.97 | — | — | **0 raw** | 5.510% · 5.510% | none | GitHub Actions (manual run) |
+
+**Tier 5** (simulation, our own market and holder).
