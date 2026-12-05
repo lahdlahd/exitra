@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-05T07:32:18Z",
+  "generatedAt": "2026-12-05T08:44:42Z",
   "network": "devnet",
-  "slot": 529669548,
+  "slot": 529687459,
   "scan": {
-    "predictNewestSignature": "5HMj9gPK6MNLH2kSbzvJ8GBpLiZErrdvEASac1ttQXU5XN7XAHrhL8CWuxJmppbgiygjXEXXY3kWhT3i5KDxcFva",
-    "predictScanned": 32062,
+    "predictNewestSignature": "EUwZ4C4MmguXBXYiAvdpfr3YDTRw7D1b7giRzWNq1YvDaLqDBRLPwRtr3FGntU291MMNcUCaMLfSpP4cQntKLzS",
+    "predictScanned": 32855,
     "predictSince": "2026-12-03T00:00:00Z",
-    "guardTxs": 19
+    "guardTxs": 20
   },
   "creators": [
     {
@@ -45,9 +45,22 @@
   ],
   "guarded": [
     {
+      "signature": "4srTwXvB4EaSAXJucDf977QEqKyp7SLToRRk48AB9UjZntfGpAQCbLjkXGCNbvwUh9kjRWo7YfyGXscvsokYt2Rq",
+      "time": 1796460228,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "guarded swap",
+      "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
+      "result": "accepted",
+      "haircutBps": 2824,
+      "limitBps": 5000,
+      "ours": true,
+      "funder": null
+    },
+    {
       "signature": "4GhzohvXfyYgY4Q6KbTF7d2FvsbffG1zxz5weQQ3Bp353n97cXooaGCPaQizkd1ysNUBQA4wPGjQwQ8qk7Rw4bG4",
       "time": 1796414429,
       "wallet": "7jZWsqF1dus5t3LrkCykQ3ZDaYjxPVvErNDoy3othi4p",
+      "kind": "guarded swap",
       "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
       "result": "accepted",
       "haircutBps": 584,
@@ -59,6 +72,7 @@
       "signature": "2iM6REboU3B7KcMnUuBpoqve2C7i4fi7nruisHb8syucVZbWZMF22jrBycAxEzhmU3cBax2g26xQ6X7HT1Vvy3my",
       "time": 1796414426,
       "wallet": "7jZWsqF1dus5t3LrkCykQ3ZDaYjxPVvErNDoy3othi4p",
+      "kind": "guarded swap",
       "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
       "result": "refused",
       "haircutBps": 1455,
@@ -70,6 +84,7 @@
       "signature": "4HjrpZx15ZmduKpQx4buBDB5QbFqQX4P5Kxn8AfSG3C2UKFByLcQTy2uXiSw6FgvejHdgY3zHVLa3Vb6RgqXv7FW",
       "time": 1796413944,
       "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "guarded swap",
       "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
       "result": "accepted",
       "haircutBps": 1280,
@@ -81,6 +96,7 @@
       "signature": "227Cy8XJN2vUfP6BqPZ7ZcSWrXKig7NY5z4MBMrFCvxxgDmSZ2cjJBvpA9DVSYfWpYNhyPMAxWp3SRzgHHWEQ3Yz",
       "time": 1796413878,
       "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "guarded swap",
       "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
       "result": "accepted",
       "haircutBps": 1272,
@@ -89,9 +105,22 @@
       "funder": null
     },
     {
+      "signature": "uxFepNdaYHjv1SSCr5KBVEW7SoNNgU7DAXXyh5zwptQfTkSiAsTRSDDdKGQBiaJLf1XZLVRyEBiwubR16MybNRM",
+      "time": 1796413858,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "set_policy",
+      "market": null,
+      "result": "ok",
+      "haircutBps": null,
+      "limitBps": null,
+      "ours": true,
+      "funder": null
+    },
+    {
       "signature": "4esWHJ8zzdUZ7PjkrRX52LhmantjwcU5FmUXPitG6ij4NYvRTeyxpKjX6RztSk8XmgS8a4QJqptsrGqWog1qFXg7",
       "time": 1796413853,
       "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "guarded swap",
       "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
       "result": "refused",
       "haircutBps": 1279,
@@ -100,9 +129,22 @@
       "funder": null
     },
     {
+      "signature": "3ai6piezYtJpuMoxTuf9ubXbUaa2BNJB2h3Fbu26jbPverD8uTyLZBpYqHRbTpM4q1T1jppeDchaUT5UQfJXRhmi",
+      "time": 1796413851,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "set_policy",
+      "market": null,
+      "result": "ok",
+      "haircutBps": null,
+      "limitBps": null,
+      "ours": true,
+      "funder": null
+    },
+    {
       "signature": "2CxwoEz3Nf18WFtvH6Gx1qVvvp1YCozRSVKkMxvzoVzm8JTJWtqu6m8NGDud3QBGkUyKUKLNZ7f9fnzeGDpcAz7q",
       "time": 1796413850,
       "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "guarded swap",
       "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
       "result": "accepted",
       "haircutBps": 1265,
@@ -111,9 +153,22 @@
       "funder": null
     },
     {
+      "signature": "47AbPbWJakXECVk6rbGQzQLZqQ6ZCAJ6re8GaoiH5AGfBmXWu6TBmxVk94UnwXTEvdmg42b4zCSptYdnrUGnhiM9",
+      "time": 1796413848,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "set_policy",
+      "market": null,
+      "result": "ok",
+      "haircutBps": null,
+      "limitBps": null,
+      "ours": true,
+      "funder": null
+    },
+    {
       "signature": "wabHrRLL3F7d1bejtyQEep7hJ6iySxd1uFjfFuQpRrCtDZc8ahzprEDa7K9Db5iLFs7dnMEMMnF1Ve6sZ9dnej5",
       "time": 1796412712,
       "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "guarded swap",
       "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
       "result": "accepted",
       "haircutBps": 1240,
@@ -125,6 +180,7 @@
       "signature": "5rb4SrxBUeMoUeVAHqVDdGZEf7cKXPV59nxJCAWBdZwArvove3yZtB3e7PbNaTGiKRydcM33Lx7kC2qhhZYvUB4D",
       "time": 1796412648,
       "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "guarded swap",
       "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
       "result": "accepted",
       "haircutBps": 1233,
@@ -133,9 +189,22 @@
       "funder": null
     },
     {
+      "signature": "4waRhD51qckmJm8cyhTQnUBogRxPYSx6j7uPVRb6xLyc3Pu4bTnbzMadZDZWAwVf2e4TkYBzqUM11vTp3u8gAyG",
+      "time": 1796412149,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "set_policy",
+      "market": null,
+      "result": "ok",
+      "haircutBps": null,
+      "limitBps": null,
+      "ours": true,
+      "funder": null
+    },
+    {
       "signature": "5EUFgcQS3RzBDBrdGv3LcftbKnEMgHqjaxhuN2224ZyY7gLMhh9p93RRZ3GbEjkwXnTLzorZvoffjcVwRDQN54dY",
       "time": 1796412146,
       "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "guarded swap",
       "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
       "result": "refused",
       "haircutBps": 1235,
@@ -144,13 +213,48 @@
       "funder": null
     },
     {
+      "signature": "3aDgFtiDsCp3ZK54EYdprg1nXAAjFF73EWpmzALQMMksvDLoJbh6rLeHUAceDr4PKUsgyoChAHmq5UP3iKr2GTL5",
+      "time": 1796412145,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "set_policy",
+      "market": null,
+      "result": "ok",
+      "haircutBps": null,
+      "limitBps": null,
+      "ours": true,
+      "funder": null
+    },
+    {
       "signature": "5Tb32FRtkoCaGbNj4QJz1ncv4Nc2CCaqsgmwdbYjSZvbZDxyETupNVURVSxY8UCna6DNoun8jfXZfRz3DW8jrBjx",
       "time": 1796412142,
       "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "guarded swap",
       "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
       "result": "accepted",
       "haircutBps": 1221,
       "limitBps": 5000,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "262tuQLaS7C3mHcDPsqeL3z37TJur5JAp5PccA3gNZvvKvffUvh66PVuGda7911A2pCBdRohVGoS3fZeuD3KK8XQ",
+      "time": 1796412140,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "kind": "set_policy",
+      "market": null,
+      "result": "ok",
+      "haircutBps": null,
+      "limitBps": null,
+      "ours": true,
+      "funder": null
+    }
+  ],
+  "appSwaps": [
+    {
+      "signature": "4srTwXvB4EaSAXJucDf977QEqKyp7SLToRRk48AB9UjZntfGpAQCbLjkXGCNbvwUh9kjRWo7YfyGXscvsokYt2Rq",
+      "time": 1796460228,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "guarded": true,
       "ours": true,
       "funder": null
     }

@@ -14,7 +14,8 @@ type Snapshot = {
   slot: number;
   scan: { predictScanned: number; predictSince: string };
   creators: ({ signature: string; time: number; creator: string; market: string; seedUsd: number; depositUsd: number; matched: boolean } & Owner)[];
-  guarded: ({ signature: string; time: number; wallet: string; market: string; result: string; haircutBps: number | null; limitBps: number | null } & Owner)[];
+  guarded: ({ signature: string; time: number; wallet: string; kind: string; market: string | null; result: string; haircutBps: number | null; limitBps: number | null } & Owner)[];
+  appSwaps: ({ signature: string; time: number; wallet: string; guarded: boolean } & Owner)[];
   integrations: Entry[];
   feedback: Entry[];
   liveRuns: Entry[];
@@ -48,9 +49,10 @@ function Tile({ tier, name, value, ours, unit }: { tier: number; name: string; v
 export default async function Stats({ searchParams }: { searchParams: Promise<{ network?: string }> }) {
   const net = parseNetwork((await searchParams).network);
   const created = snap.creators.filter((c) => c.matched);
-  const accepted = snap.guarded.filter((g) => g.result === "accepted");
   const t1 = split(created, (c) => c.creator);
-  const t2 = split(accepted, (g) => g.wallet);
+  const t2 = split<Owner & { wallet: string }>([...snap.guarded, ...snap.appSwaps], (g) => g.wallet);
+  const guardWallets = split(snap.guarded, (g) => g.wallet);
+  const appWallets = split(snap.appSwaps, (g) => g.wallet);
   return (
     <>
       <h1>Evidence</h1>
@@ -71,7 +73,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
 
       <div className="grid g4" style={{ marginTop: 18 }}>
         <Tile tier={1} name="Creators" value={t1.others} ours={t1.ours} unit="seeded a market with the planner's suggestion" />
-        <Tile tier={2} name="Traders" value={t2.others} ours={t2.ours} unit="wallets with a guarded trade" />
+        <Tile tier={2} name="Traders" value={t2.others} ours={t2.ours} unit="wallets on chain: invoked the guard or traded through the app" />
         <Tile tier={3} name="Integrations" value={snap.integrations.length} unit="other teams' live apps" />
         <Tile tier={4} name="Feedback" value={snap.feedback.length} unit="named quotes, with permission" />
         <Tile tier={5} name="Live runs" value={snap.liveRuns.length} unit="devnet runs, each with transaction links" />
@@ -102,22 +104,37 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
         </table>
       </div>
 
-      <h2>Tier 2 · Trader usage</h2>
+      <h2>Tier 2 · Trader usage (on chain only)</h2>
       <p className="muted">
-        Counts wallets whose guarded trade (swap + <code>assert_exit_safe</code>) landed. Guard refusals that landed are listed but not counted.
-        Not measured: refusals caught before sending (they never reach the chain) and clock views (the app collects no analytics).
+        Counts each wallet once if either is true, from transactions that landed on devnet:
       </p>
+      <ul className="plain" style={{ marginBottom: 12 }}>
+        <li>
+          <b>It invoked the guard program</b> (<code>set_policy</code>, or a guarded swap that was accepted or refused):{" "}
+          {guardWallets.others} other, {guardWallets.ours} ours.
+        </li>
+        <li>
+          <b>It swapped through the EXITRA app</b>: every swap the app builds carries the memo <code>exitra:v1</code>, so it can be found on
+          chain: {appWallets.others} other, {appWallets.ours} ours. The memo was added on 5 Dec 2026; app swaps before that cannot be counted.
+        </li>
+      </ul>
+      <p className="muted">
+        Not counted: Exit Clock views (the app stores nothing about visitors) and guard refusals caught before sending (they never reach the
+        chain).
+      </p>
+      <h3 className="stamp" style={{ margin: "14px 0 6px" }}>Guard program transactions</h3>
       <div className="scroll">
         <table>
-          <thead><tr><th>Wallet</th><th>Market</th><th>Result</th><th>Exit loss</th><th>Limit</th><th>When (UTC)</th><th>Tx</th></tr></thead>
+          <thead><tr><th>Wallet</th><th>Instruction</th><th>Market</th><th>Result</th><th>Exit loss</th><th>Limit</th><th>When (UTC)</th><th>Tx</th></tr></thead>
           <tbody>
             {snap.guarded.map((g) => (
               <tr key={g.signature}>
                 <td><Who o={g} w={g.wallet} /></td>
-                <td><Link href={`/m/${g.market}?network=devnet`} className="mono">{short(g.market)}</Link></td>
-                <td className={g.result === "accepted" ? "met" : "unmet"}>{g.result === "accepted" ? "accepted" : "refused (ExitUnsafe)"}</td>
-                <td className="num scn">{g.haircutBps === null ? "n/a" : `${(g.haircutBps / 100).toFixed(2)}%`}</td>
-                <td className="num">{g.limitBps === null ? "n/a" : `${(g.limitBps / 100).toFixed(2)}%`}</td>
+                <td>{g.kind}</td>
+                <td>{g.market ? <Link href={`/m/${g.market}?network=devnet`} className="mono">{short(g.market)}</Link> : "—"}</td>
+                <td className={g.result === "refused" || g.result === "failed" ? "unmet" : "met"}>{g.result === "refused" ? "refused (ExitUnsafe)" : g.result}</td>
+                <td className="num scn">{g.haircutBps === null ? "—" : `${(g.haircutBps / 100).toFixed(2)}%`}</td>
+                <td className="num">{g.limitBps === null ? "—" : `${(g.limitBps / 100).toFixed(2)}%`}</td>
                 <td className="num">{iso(g.time).replace("T", " ").replace("Z", "")}</td>
                 <td><a href={tx(g.signature)} target="_blank" rel="noreferrer" className="mono">{g.signature.slice(0, 8)}…</a></td>
               </tr>
@@ -125,6 +142,26 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
           </tbody>
         </table>
       </div>
+      <h3 className="stamp" style={{ margin: "18px 0 6px" }}>App swaps (memo <code>exitra:v1</code>)</h3>
+      {snap.appSwaps.length ? (
+        <div className="scroll">
+          <table>
+            <thead><tr><th>Wallet</th><th>Guarded</th><th>When (UTC)</th><th>Tx</th></tr></thead>
+            <tbody>
+              {snap.appSwaps.map((a) => (
+                <tr key={a.signature}>
+                  <td><Who o={a} w={a.wallet} /></td>
+                  <td>{a.guarded ? "yes" : "no"}</td>
+                  <td className="num">{iso(a.time).replace("T", " ").replace("Z", "")}</td>
+                  <td><a href={tx(a.signature)} target="_blank" rel="noreferrer" className="mono">{a.signature.slice(0, 8)}…</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="muted">None yet.</p>
+      )}
       <p className="stamp" style={{ marginTop: 8 }}>
         Exit loss is the guard&apos;s <span className="badge scenario">scenario</span> forecast (no withdrawals, no other trades, same price through the
         window); results and balances are exact.

@@ -32,6 +32,8 @@ export const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
 export const COLLATERAL_MINT = new PublicKey(process.env.COLLATERAL_MINT || "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ");
 const PROGRAM_ID = new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y");
 const MEMO_PROGRAM_ID = new PublicKey("MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr");
+/** Memo on every swap the app builds (see buildSwap). */
+export const APP_SWAP_MEMO = "exitra:v1";
 const CLOCK = new PublicKey("SysvarC1ock11111111111111111111111111111111");
 
 // ---------------- exitra_guard (devnet; docs/LIVE_RUNS.md #7, docs/GUARD_REVIEW.md) ----------------
@@ -174,6 +176,9 @@ export async function buildSwap(p: { network: string; wallet: string; market: st
     await client.ix.swap({ signer: user, market, direction: p.direction, amountIn: Number(amountIn), minOutput: Number(minOutput), creatorAuthority: authority, collateralMint: COLLATERAL_MINT }),
   );
   if (guardIx) ixs.push(guardIx.assertExitSafe);
+  // On-chain usage marker: every swap the app builds carries this memo, so app trades are countable from the chain
+  // (scripts/stats.ts reads it from PREDICT's signature list). No accounts, no data beyond the tag.
+  ixs.push(new TransactionInstruction({ programId: MEMO_PROGRAM_ID, keys: [], data: Buffer.from(APP_SWAP_MEMO, "utf8") }));
 
   // The guard's check (exitra_guard::assert_exit_safe, same arithmetic: clock.guardCheck) on the position held AFTER this
   // trade: exitable at ≤ limit for at least the next `windowSecs`. Scenario (no withdrawals, no other trades, same price).

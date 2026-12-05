@@ -5,9 +5,12 @@
  * Tier 1, creator usage: a successful PREDICT transaction carrying the planner's `exitra:plan:v1` memo, where the
  *   signer's mUSDC fell by the memo's seed (±$0.01) and the memo's market is in the transaction. Found by scanning
  *   PREDICT's signatures (the RPC returns each one's memo) back to 3 Dec 2026, EXITRA's first day.
- * Tier 2, trader usage: wallets with a guarded trade (assert_exit_safe) that landed. Refusals that land are listed too.
- *   Refusals caught at preflight never reach the chain and cannot be counted. Clock views are not measured (the app
- *   collects no analytics).
+ * Tier 2, trader usage, on-chain only (Lahd, 5 Dec: no storage for clock views): the union of
+ *   (a) wallets that invoked the guard program in a transaction that landed (set_policy or a guarded swap, accepted or
+ *       refused), and
+ *   (b) wallets with a successful PREDICT transaction carrying the app's `exitra:v1` memo (every swap the app builds
+ *       since 5 Dec carries it; earlier app swaps are not countable).
+ *   Refusals caught at preflight never reach the chain. Clock views are not counted.
  * Tiers 3–5 come from docs/INTEGRATE.md, docs/USERS.md and docs/LIVE_RUNS.md (each entry there links its evidence).
  * Each wallet is marked "ours" if it is the dev wallet or its first SOL came from the dev wallet (our scripts' throwaway
  * keys); everything else is "others". Ours and others are never added together.
@@ -31,7 +34,8 @@ const ASSERT = disc("assert_exit_safe");
 
 type Owner = { ours: boolean; funder: string | null };
 type Creator = { signature: string; time: number; creator: string; market: string; seedUsd: number; depositUsd: number; matched: boolean } & Owner;
-type Guarded = { signature: string; time: number; wallet: string; market: string; result: "accepted" | "refused"; haircutBps: number | null; limitBps: number | null } & Owner;
+type Guarded = { signature: string; time: number; wallet: string; kind: "guarded swap" | "set_policy"; market: string | null; result: "accepted" | "refused" | "failed" | "ok"; haircutBps: number | null; limitBps: number | null } & Owner;
+type AppSwap = { signature: string; time: number; wallet: string; guarded: boolean } & Owner;
 type Entry = { n: number | null; title: string };
 export type Snapshot = {
   generatedAt: string;
@@ -40,6 +44,7 @@ export type Snapshot = {
   scan: { predictNewestSignature: string | null; predictScanned: number; predictSince: string; guardTxs: number };
   creators: Creator[];
   guarded: Guarded[];
+  appSwaps: AppSwap[];
   integrations: Entry[];
   feedback: Entry[];
   liveRuns: Entry[];
@@ -66,6 +71,7 @@ async function main() {
 
   // ---------- tier 1: scan PREDICT signatures for planner memos ----------
   const hits: ConfirmedSignatureInfo[] = [];
+  const appHits: ConfirmedSignatureInfo[] = [];
   let before: string | undefined;
   let newest: string | null = null;
   let scanned = 0;
@@ -74,7 +80,11 @@ async function main() {
     if (!page.length) break;
     newest ??= page[0].signature;
     scanned += page.length;
-    for (const s of page) if (!s.err && s.memo?.includes("exitra:plan:v1") && (s.blockTime ?? 0) >= SINCE) hits.push(s);
+    for (const s of page) {
+      if (s.err || (s.blockTime ?? 0) < SINCE) continue;
+      if (s.memo?.includes("exitra:plan:v1")) hits.push(s);
+      if (/(^|[\s\]])exitra:v1(\s|$|;)/.test(s.memo ?? "")) appHits.push(s);
+    }
     before = page[page.length - 1].signature;
     process.stdout.write(`\rPREDICT signatures scanned: ${scanned} (back to ${new Date((page[page.length - 1].blockTime ?? 0) * 1000).toISOString()})`);
     if ((page[page.length - 1].blockTime ?? 0) < SINCE || page.length < 1000) break;
@@ -141,7 +151,7 @@ async function main() {
   const guarded: Guarded[] = [];
   for (const s of gsigs) {
     const cached = prev?.guarded.find((x) => x.signature === s.signature);
-    if (cached) {
+    if (cached && cached.kind) {
       guarded.push(cached);
       continue;
     }
@@ -149,16 +159,37 @@ async function main() {
     if (!t) continue;
     const msg = t.transaction.message;
     const keys = msg.staticAccountKeys.map((k) => k.toBase58());
-    const ix = msg.compiledInstructions.find((i) => keys[i.programIdIndex] === GUARD.toBase58() && Buffer.from(i.data).subarray(0, 8).equals(ASSERT));
-    if (!ix) continue; // set_policy only
+    const gix = msg.compiledInstructions.filter((i) => keys[i.programIdIndex] === GUARD.toBase58());
+    if (!gix.length) continue;
+    const ix = gix.find((i) => Buffer.from(i.data).subarray(0, 8).equals(ASSERT));
     const err = JSON.stringify(t.meta?.err ?? null);
     const log = (t.meta?.logMessages ?? []).find((l) => l.includes("exitra: side=")) ?? "";
     const num = (k: string) => (new RegExp(`${k}=(\\d+)`).exec(log)?.[1] ? Number(new RegExp(`${k}=(\\d+)`).exec(log)![1]) : null);
-    const accepted = t.meta?.err === null;
-    if (!accepted && !err.includes("6010")) continue; // other failures (e.g. a bad test transaction) are not guarded trades
-    const wallet = keys[ix.accountKeyIndexes[0]];
-    guarded.push({ signature: s.signature, time: s.blockTime ?? 0, wallet, market: keys[ix.accountKeyIndexes[2]], result: accepted ? "accepted" : "refused", haircutBps: num("haircut_bps"), limitBps: num("limit_bps"), ...(await ownerOf(wallet)) });
+    const wallet = keys[gix[0].accountKeyIndexes[0]];
+    const ok = t.meta?.err === null;
+    guarded.push({
+      signature: s.signature,
+      time: s.blockTime ?? 0,
+      wallet,
+      kind: ix ? "guarded swap" : "set_policy",
+      market: ix ? keys[ix.accountKeyIndexes[2]] : null,
+      result: ix ? (ok ? "accepted" : err.includes("6010") ? "refused" : "failed") : ok ? "ok" : "failed",
+      haircutBps: num("haircut_bps"),
+      limitBps: num("limit_bps"),
+      ...(await ownerOf(wallet)),
+    });
   }
+
+  // ---------- tier 2b: app swaps (exitra:v1 memo) ----------
+  const appSwaps: AppSwap[] = [...(prev?.appSwaps ?? [])];
+  for (const h of appHits) {
+    if (appSwaps.some((x) => x.signature === h.signature)) continue;
+    const t = await retry(() => c.getTransaction(h.signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }));
+    if (!t) continue;
+    const keys = t.transaction.message.staticAccountKeys.map((k) => k.toBase58());
+    appSwaps.push({ signature: h.signature, time: h.blockTime ?? 0, wallet: keys[0], guarded: keys.includes(GUARD.toBase58()), ...(await ownerOf(keys[0])) });
+  }
+  appSwaps.sort((a, b) => b.time - a.time);
 
   // ---------- tiers 3–5 from the docs ----------
   const doc = (f: string) => readFileSync(resolve(ROOT, "docs", f), "utf8");
@@ -171,6 +202,7 @@ async function main() {
     scan: { predictNewestSignature: newest ?? prev?.scan.predictNewestSignature ?? null, predictScanned: scanned + (prev?.scan.predictScanned ?? 0), predictSince: new Date(SINCE * 1000).toISOString().replace(".000Z", "Z"), guardTxs: gsigs.length },
     creators,
     guarded,
+    appSwaps,
     integrations: heads(doc("INTEGRATE.md")),
     feedback: heads(doc("USERS.md")),
     liveRuns: heads(doc("LIVE_RUNS.md")),
@@ -183,10 +215,10 @@ async function main() {
     ours: new Set(xs.filter((x) => x.ours).map(key)).size,
   });
   const t1 = tally(creators.filter((x) => x.matched), (x) => x.creator);
-  const t2 = tally(guarded.filter((x) => x.result === "accepted"), (x) => x.wallet);
+  const t2 = tally([...guarded, ...appSwaps], (x) => x.wallet);
   console.log(`snapshot ${snap.generatedAt} slot ${slot} → ${OUT.replace(ROOT + "/", "")}`);
   console.log(`tier 1 creators (planner memo + matching deposit): others ${t1.others} · ours ${t1.ours}  [${creators.length} memo txs]`);
-  console.log(`tier 2 wallets with an accepted guarded trade:     others ${t2.others} · ours ${t2.ours}  [${guarded.length} guarded txs: ${guarded.filter((g) => g.result === "accepted").length} accepted, ${guarded.filter((g) => g.result === "refused").length} refused on chain]`);
+  console.log(`tier 2 wallets on chain (guard invoked ∪ app swap): others ${t2.others} · ours ${t2.ours}  [guard txs ${guarded.length}: ${guarded.filter((g) => g.result === "accepted").length} accepted, ${guarded.filter((g) => g.result === "refused").length} refused, ${guarded.filter((g) => g.kind === "set_policy").length} set_policy, ${guarded.filter((g) => g.result === "failed").length} failed; app swaps ${appSwaps.length}]`);
   console.log(`tier 3 integrations ${snap.integrations.length} · tier 4 feedback ${snap.feedback.length} · tier 5 live runs ${snap.liveRuns.length}`);
 }
 main().catch((e) => {
