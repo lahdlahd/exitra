@@ -18,7 +18,7 @@ App: https://exitra-lahds-projects.vercel.app (devnet)
 
 **Before recording**
 
-- Use a market with days left so the report and clock pages load (the judge-path market closes 14 Dec 20:00 UTC).
+- Fallback market for the report and clock steps: our demo market `D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR` ($25 at ≤10% until 6 h before close, open until 17 Dec 22:59 UTC; `LIVE_RUNS` #12).
 - Refresh `/stats` (`npx tsx scripts/stats.ts`, commit, redeploy) so the counts on screen are current.
 - Show the network switch on devnet; don't show any wallet's secret or the burner's export.
 - Say "devnet" once on screen; don't claim users the tiers don't show.

@@ -249,3 +249,16 @@ compares at its own simulation clock, but it means a missed point has no measure
 runs the same check at 03:09, 06:09 and 08:09 UTC.
 
 **Tier 5** (simulation, our own market and holder).
+
+## 12. Judge-path demo market: planner seed, target met — 6 Dec 2026, ~00:05 Lagos
+
+- **Plan (scenario):** a $25 position exitable at ≤10% loss until 6 h before close, 12-day (288 h) market, P0 = 0.5 →
+  **seed $673.02**. Funded from the PREDICT devnet faucet (1,000 mUSDC to the dev wallet,
+  [`4a1EiHYj…`](https://solscan.io/tx/4a1EiHYjv4HioYjtGisnCMb5M73uJhbb1gov6R6tKK9jhAdTQYGnYTXRfNSyK7htFZazbzbydsJiSrfmgtvFLC6Z?cluster=devnet)).
+- **Transaction** [`5HScsPRC…`](https://solscan.io/tx/5HScsPRCNiS2WviZa6ort1kPnG3puAyJNUtVW7BFFb3JN2doGB2XnDB6YViMVhbFxb7EaRr3fqMKiFRnJCxzirs?cluster=devnet)
+  created market [`D4wNwC7Q…`](https://solscan.io/account/D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR?cluster=devnet) (closes 2026-12-17T22:59:07Z), deposited
+  673.02 mUSDC and recorded the plan: `exitra:plan:v1 market=D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR pos=25 lim=0.1 win=21600 len=1036800 p0=0.5 band=0.5 seed=673.02`
+- **Report from chain state:** target "$25 at ≤10% until 6 h before close" **met**, exitable until 2026-12-17T16:59:07Z
+  (6.00 h before close). The public Exit Clock page shows the same crossing (6 h 0 m before close).
+- **Purpose:** the README's judge path and the demo's fallback, open through judging (ends 15 Dec).
+- **Tier:** our own market, not a creator user.

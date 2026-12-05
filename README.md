@@ -4,8 +4,6 @@
 
 Live app (devnet): **https://exitra-lahds-projects.vercel.app** · Solana Perps and Prediction Markets Hackathon, Dec 2026 · all work built during the hackathon.
 
-<!-- DRAFT for Lahd's review (5 Dec night). Judge-path market below closes 14 Dec 20:00 UTC; see "Needs approval" in the morning report. -->
-
 ## 1. The real user and the problem
 
 On PREDICT's pm-AMM, pool liquidity shrinks on a fixed schedule, `L_eff = L₀·√(T−t)`. A position that is cheap to exit
@@ -28,10 +26,11 @@ may be thin on purpose; the point is that nobody could see it.
 
 1. **Plan a market** (https://exitra-lahds-projects.vercel.app/plan?network=devnet): the defaults ($100, ≤10%, 6 h before close, 7-day market, price 0.5)
    give **$2,056**. Set the length to 24 h: $777. Tick the price range 0.3–0.7: $4,863. The page explains the binding side.
-2. **Risk report for a live market** (https://exitra-lahds-projects.vercel.app/m/Earj3ksEXidnoehR3mNQwXGpUfCgJdanZznt3uhJHjJ8?network=devnet): position sizes exitable at ≤5/10/20% now and at
+2. **Risk report for our demo market** (https://exitra-lahds-projects.vercel.app/m/D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR?network=devnet&position=25&limit=0.1&window=6):
+   seeded with the planner's $673.02 so $25 exits at ≤10% until 6 h before close (`LIVE_RUNS` #12; open until 17 Dec). Position sizes exitable at ≤5/10/20% now and at
    24 h / 6 h / 1 h before close, stamped with the slot. Paste any market address on the home page for the same report.
-3. **Exit Clock for a position** (https://exitra-lahds-projects.vercel.app/m/Earj3ksEXidnoehR3mNQwXGpUfCgJdanZznt3uhJHjJ8/position?network=devnet&usd=100&limit=0.1): when $100 stops being
-   exitable at ≤10%, and how "largest LP leaves" moves it.
+3. **Exit Clock for a position** (https://exitra-lahds-projects.vercel.app/m/D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR/position?network=devnet&usd=25&limit=0.1): $25 stops being
+   exitable at ≤10% 6 h before close, as planned; "largest LP leaves" shows how fast that moves.
 4. **The chain refuses an unsafe trade**: a new trader at a 10% limit, next 1 h. The $300 buy was refused on chain with
    `ExitUnsafe` (1,455 bps > 1,000) and nothing moved:
    [`2iM6REbo…`](https://solscan.io/tx/2iM6REboU3B7KcMnUuBpoqve2C7i4fi7nruisHb8syucVZbWZMF22jrBycAxEzhmU3cBax2g26xQ6X7HT1Vvy3my?cluster=devnet);
@@ -61,7 +60,7 @@ may be thin on purpose; the point is that nobody could see it.
 | JS tests | `npm test`: engine 71, sdk 17, widget 6 (all passing, 5 Dec) |
 | Guard program tests | `cargo +1.98.1 test -p exitra_guard`: 23 (one failing test per check; rounding against the user on 480 cases) |
 | App preview vs guard program | 0 bp apart on 480 test cases and on every live guarded transaction compared (`LIVE_RUNS` #8–#10) |
-| Live runs on devnet, each with transaction links | `docs/LIVE_RUNS.md` (11 entries) |
+| Live runs on devnet, each with transaction links | `docs/LIVE_RUNS.md` (12 entries) |
 | Secrets | `scripts/secret-scan.mjs` runs before every commit |
 
 ### Evidence tiers (honest counts, devnet snapshot 5 Dec 22:17 UTC)
@@ -72,7 +71,7 @@ may be thin on purpose; the point is that nobody could see it.
 | 2. Trader usage | wallets that invoked the guard or swapped through the app (memo `exitra:v1`) | **0** | 2 wallets |
 | 3. Integrations | another team's live app shows EXITRA (public link) | **0** | — |
 | 4. Feedback | named quotes, with permission | **0** | — |
-| 5. Simulations | predictions checked against real devnet transactions | — | 11 runs |
+| 5. Simulations | predictions checked against real devnet transactions | — | 12 runs |
 
 **0 outside users so far.** Outreach to hackathon teams is under way; no replies yet (5 Dec). Exit Clock views are not counted
 (the app stores nothing about visitors). Live counts: https://exitra-lahds-projects.vercel.app/stats (regenerate with `npx tsx scripts/stats.ts`).
