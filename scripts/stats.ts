@@ -195,6 +195,13 @@ async function main() {
   const doc = (f: string) => readFileSync(resolve(ROOT, "docs", f), "utf8");
   const heads = (md: string): Entry[] =>
     [...md.matchAll(/^## (?:(\d+)\. )?(.+)$/gm)].map((m) => ({ n: m[1] ? Number(m[1]) : null, title: m[2].trim() }));
+  // entries ("- …") under one "## <title>" heading (INTEGRATE.md also holds the integration guide above its evidence)
+  const section = (md: string, title: string): Entry[] => {
+    const i = md.indexOf(`## ${title}`);
+    if (i < 0) return [];
+    const body = md.slice(i).split(/\n## /)[0];
+    return [...body.matchAll(/^- (.+)$/gm)].map((m) => ({ n: null, title: m[1].trim() }));
+  };
   const snap: Snapshot = {
     generatedAt: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
     network: "devnet",
@@ -203,7 +210,7 @@ async function main() {
     creators,
     guarded,
     appSwaps,
-    integrations: heads(doc("INTEGRATE.md")),
+    integrations: section(doc("INTEGRATE.md"), "Live integrations (evidence)"),
     feedback: heads(doc("USERS.md")),
     liveRuns: heads(doc("LIVE_RUNS.md")),
   };

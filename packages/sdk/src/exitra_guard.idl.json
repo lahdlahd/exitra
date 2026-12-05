@@ -1,0 +1,294 @@
+{
+  "address": "5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ",
+  "metadata": {
+    "name": "exitra_guard",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "EXITRA guard: refuses a transaction if the signer's pm-AMM position would not stay exitable within their loss limit"
+  },
+  "instructions": [
+    {
+      "name": "assert_exit_safe",
+      "discriminator": [
+        200,
+        86,
+        7,
+        132,
+        222,
+        210,
+        48,
+        46
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "signer": true
+        },
+        {
+          "name": "policy",
+          "docs": [
+            "Bound to the signer by its seeds: another user's policy has a different address and fails the seeds check."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "market"
+        },
+        {
+          "name": "user_yes"
+        },
+        {
+          "name": "user_no"
+        },
+        {
+          "name": "instructions",
+          "address": "Sysvar1nstructions1111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "set_policy",
+      "discriminator": [
+        40,
+        133,
+        12,
+        157,
+        235,
+        202,
+        2,
+        132
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "policy",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  108,
+                  105,
+                  99,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "max_exit_haircut_bps",
+          "type": "u16"
+        },
+        {
+          "name": "min_exit_window_secs",
+          "type": "u32"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Policy",
+      "discriminator": [
+        222,
+        135,
+        7,
+        163,
+        235,
+        177,
+        33,
+        68
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "ExitChecked",
+      "discriminator": [
+        182,
+        221,
+        15,
+        204,
+        33,
+        30,
+        170,
+        253
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "LimitOutOfRange",
+      "msg": "Max exit haircut must be within 201..=5000 bps (the 2% fee alone is 200)"
+    },
+    {
+      "code": 6001,
+      "name": "WindowOutOfRange",
+      "msg": "Exit window must be at most 7 days"
+    },
+    {
+      "code": 6002,
+      "name": "MarketOwnerMismatch",
+      "msg": "Market account is not owned by the PREDICT pm-AMM program"
+    },
+    {
+      "code": 6003,
+      "name": "NotAMarket",
+      "msg": "Account is not a pm-AMM Market (size or discriminator)"
+    },
+    {
+      "code": 6004,
+      "name": "MarketResolved",
+      "msg": "Market is resolved"
+    },
+    {
+      "code": 6005,
+      "name": "InvalidMarketState",
+      "msg": "Market state cannot be priced"
+    },
+    {
+      "code": 6006,
+      "name": "NotATokenAccount",
+      "msg": "Not an SPL token account"
+    },
+    {
+      "code": 6007,
+      "name": "MintMismatch",
+      "msg": "Token account mint does not match the market's YES/NO mint"
+    },
+    {
+      "code": 6008,
+      "name": "TokenOwnerMismatch",
+      "msg": "Token account is not owned by the signer"
+    },
+    {
+      "code": 6009,
+      "name": "WindowPastExpiry",
+      "msg": "The exit window reaches past the market's close"
+    },
+    {
+      "code": 6010,
+      "name": "ExitUnsafe",
+      "msg": "Position would lose more than the limit to exit at the window"
+    },
+    {
+      "code": 6011,
+      "name": "NotTheUsersAta",
+      "msg": "Token account is not the signer's associated token account for this market's mint"
+    },
+    {
+      "code": 6012,
+      "name": "NoPmAmmBeforeCheck",
+      "msg": "No pm-AMM instruction on this market before the check in this transaction"
+    },
+    {
+      "code": 6013,
+      "name": "PmAmmAfterCheck",
+      "msg": "A pm-AMM instruction on this market comes after the check in this transaction"
+    }
+  ],
+  "types": [
+    {
+      "name": "ExitChecked",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "market",
+            "type": "pubkey"
+          },
+          {
+            "name": "yes_amount",
+            "type": "u64"
+          },
+          {
+            "name": "no_amount",
+            "type": "u64"
+          },
+          {
+            "name": "worst_haircut_bps",
+            "type": "u32"
+          },
+          {
+            "name": "limit_bps",
+            "type": "u32"
+          },
+          {
+            "name": "window_secs",
+            "type": "u32"
+          },
+          {
+            "name": "checked_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Policy",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "max_exit_haircut_bps",
+            "type": "u16"
+          },
+          {
+            "name": "min_exit_window_secs",
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ]
+}

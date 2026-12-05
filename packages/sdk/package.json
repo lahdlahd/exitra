@@ -1,0 +1,26 @@
+{
+  "name": "@exitra/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "EXITRA SDK: plan a seed, read a position's exit clock, quote a sell exactly, build a guarded swap for PREDICT pm-AMM markets.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@exitra/engine": "0.1.0",
+    "@solana/web3.js": "^1.98.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

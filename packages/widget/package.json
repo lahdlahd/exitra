@@ -1,0 +1,32 @@
+{
+  "name": "@exitra/widget",
+  "version": "0.1.0",
+  "private": true,
+  "description": "EXITRA React widgets: <ExitClock/> for a position, <RiskBadge/> for a market (PREDICT pm-AMM).",
+  "license": "MIT",
+  "type": "module",
+  "main": "./src/index.tsx",
+  "types": "./src/index.tsx",
+  "exports": {
+    ".": "./src/index.tsx"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@exitra/sdk": "0.1.0",
+    "@solana/web3.js": "^1.98.0"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
