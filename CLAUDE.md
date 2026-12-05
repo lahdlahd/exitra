@@ -25,14 +25,15 @@ Owner: Lahd (call him Lahd). His research partner does interviews only and owns 
 - **Guard** `5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ` on devnet (authority = dev key; keypair backed up by Lahd). Deployed hash `7b9de347…` (F1 hardening: ATA + instruction order; 23/23 tests; `LIVE_RUNS` #9; first deploy `8fbd4b95…` in #7).
 - Toolchain is now Agave 4.4.2 / Anchor 1.2.2 / platform-tools v1.57 (sBPF v3; devnet refuses v0–v2, SIMD-0500). Build `RUSTUP_TOOLCHAIN=1.98.1 anchor build`; test `cargo +1.98.1 test -p exitra_guard`; `docs/TOOLCHAIN.md`. Program source edits change the hash (line numbers are embedded): redeploy + re-record after any change.
 - **Mon 7 Dec 12:00 Lagos: A1 mainnet gates** (`docs/BRIEF_AMENDMENTS.md`): same binary as devnet (stripped hash from a devnet dump), mainnet still runs v3, PREDICT mainnet hash still `dab7aee1…`, authority = Lahd's wallet, Lahd approves the quoted cost. Security review: `docs/GUARD_REVIEW.md` (internal, not an audit).
-- **M3 closed by Lahd 4 Dec night. Next session: start M4 with `/stats`** (read the brief's M4 scope first). Then brief §6.5 SDK/widget, README judging answers; cut order if behind (guard → widget → burner → scenario polish).
+- **M4 (5 Dec):** `/stats` live (tier 2 = guard invokers ∪ app swaps with memo `exitra:v1`; no storage for clock views, Lahd). 24 h live run `LIVE_RUNS` #11 on market `4sQGkjst…` (closes 6 Dec 09:07 UTC; checks via `.github/workflows/live-run-24h.yml` + local backup; delete the workflow after). Outreach: 6 drafts approved, Lahd sends; contact log kept outside the repo.
+- **Overnight 5→6 Dec (not deployed):** `@exitra/sdk` + `@exitra/widget` (tests), `docs/INTEGRATE.md` (guide + evidence section that `stats.ts` counts), CORS on `/api/report`, README draft (four judging questions), `docs/DEMO_SCRIPT.md`. Next: Lahd's approvals (deploy, demo market), M5 (fresh-clone check, video).
 
 ## Layout and commands
 - `packages/engine` — maths. `exact.ts` mirrors `reference/exitra_reference.py`; `chain.ts` is a line-by-line port of PREDICT's on-chain maths (accrual uses an approximate erf, so live quotes MUST use `chain.ts`); `report.ts` planner/report. Imports use `.ts` extensions (Turbopack needs it).
 - `apps/web` — Next.js 16: `/plan`, `/m/<market>`, `/stats` (evidence tiers, renders `apps/web/data/stats.json`), `/api/report/<market>`, network switch (mainnet read-only, RPC from env only).
 - `scripts/stats.ts` (read-only; rescans devnet into the `/stats` snapshot: commit + redeploy after running it), `scripts/verify-quotes.ts` (M1 gate), `scripts/seed-market.ts` (planner seed + Memo record). PREDICT SDK must be loaded with `require` (see `scripts/lib/devnet.ts`).
 - `reference/chain-harness` — compiles PREDICT's Rust maths to produce fixtures (`setup.sh <pm-amm path>`).
-- `npm test` (60 tests) · `npm run dev --prefix apps/web` · `npx tsx scripts/verify-quotes.ts` · `npx tsx scripts/seed-market.ts --dry …`
+- `npm test` (engine 71 + sdk 17 + widget 6) · `npm run dev --prefix apps/web` · `npx tsx scripts/verify-quotes.ts` · `npx tsx scripts/seed-market.ts --dry …`
 - npm: install into a workspace by PATH (`--workspace=apps/web`); `--workspace=<name>` silently does nothing. If `package-lock.json` shows modified after `npm install`, `git restore package-lock.json` before pulling.
 
 ## Facts to rely on (verified)

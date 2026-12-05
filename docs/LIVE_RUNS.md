@@ -241,5 +241,11 @@ landing and the balances are **exact**. **Tier:** a wallet we generated, on our 
 |---|---|---|---|---|---|---|---|
 | 2026-12-05 09:08:09 | 23.99 | 48.019850 | 48.019850 | **0 raw** | 5.508% · 5.508% | none | local |
 | 2026-12-05 09:09:19 | 23.97 | — | — | **0 raw** | 5.510% · 5.510% | none | GitHub Actions (manual run) |
+| — (T−18 h, due 15:08 UTC) | — | — | — | — | — | — | **missed: GitHub never started the scheduled run** |
+| 2026-12-05 22:17:02 | 10.84 | 47.149278 | 47.149278 | **0 raw** | 7.221% · 7.221% | none | GitHub Actions (the 21:08 UTC T−12 h run, started 68 min late) |
+
+Scheduled runs are best-effort on GitHub (one skipped, one 68 min late). That does not invalidate a checkpoint, since each
+compares at its own simulation clock, but it means a missed point has no measurement. From T−6 h a local keyless backup
+runs the same check at 03:09, 06:09 and 08:09 UTC.
 
 **Tier 5** (simulation, our own market and holder).

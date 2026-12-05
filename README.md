@@ -2,31 +2,105 @@
 
 **Exit liquidity for PREDICT pm-AMM markets: creators plan it, traders watch it, the chain enforces it.**
 
-Entry for the Solana Perps and Prediction Markets Hackathon (Dec 2026). Devnet only.
+Live app (devnet): **https://exitra-lahds-projects.vercel.app** · Solana Perps and Prediction Markets Hackathon, Dec 2026 · all work built during the hackathon.
 
-> Work in progress. This README will answer the four judging questions (real user and problem, end-to-end demo, why Solana, quality of execution) once the demo exists. Nothing below is claimed until a test or a real transaction shows it.
+<!-- DRAFT for Lahd's review (5 Dec night). Judge-path market below closes 14 Dec 20:00 UTC; see "Needs approval" in the morning report. -->
 
-## Layout
+## 1. The real user and the problem
+
+On PREDICT's pm-AMM, pool liquidity shrinks on a fixed schedule, `L_eff = L₀·√(T−t)`. A position that is cheap to exit
+today costs more to exit tomorrow, even if nobody else trades, and an LP can withdraw at any time.
+
+- **Market creators** (the most active pm-AMM users right now) don't know how much to seed so their traders can still
+  get out near the close. Too little traps traders; too much leaves capital idle.
+  EXITRA's **planner** answers: "With $2,056 seeded, a $100 position can exit at ≤10% loss until 6 h before close."
+- **Traders** have nothing telling them *when* a position stops being exitable. EXITRA's **Exit Clock** shows the exit
+  value now, the loss over the time left, and the crossing time, with "largest LP leaves" and "trade lands first" what-ifs.
+- **Apps** on the pm-AMM can embed the same numbers (`@exitra/sdk`, `<ExitClock/>`, `<RiskBadge/>`).
+
+What we found on real markets (**sample of 6 live devnet markets, 5 Dec**: the busiest live market of six active
+creators, read-only reports): none could take a $100 position at ≤10% loss even at the time of reading. The most each
+could take at ≤10% was $2.28 to $76.26 (**exact**). For five of them, the planner's top-up to keep $100 exitable at ≤10%
+until 6 h before close was $1,442 to $6,337 (**scenario**); the sixth closed within 6 h. These are devnet markets and
+may be thin on purpose; the point is that nobody could see it.
+
+## 2. Judge path (60 seconds)
+
+1. **Plan a market** (https://exitra-lahds-projects.vercel.app/plan?network=devnet): the defaults ($100, ≤10%, 6 h before close, 7-day market, price 0.5)
+   give **$2,056**. Set the length to 24 h: $777. Tick the price range 0.3–0.7: $4,863. The page explains the binding side.
+2. **Risk report for a live market** (https://exitra-lahds-projects.vercel.app/m/Earj3ksEXidnoehR3mNQwXGpUfCgJdanZznt3uhJHjJ8?network=devnet): position sizes exitable at ≤5/10/20% now and at
+   24 h / 6 h / 1 h before close, stamped with the slot. Paste any market address on the home page for the same report.
+3. **Exit Clock for a position** (https://exitra-lahds-projects.vercel.app/m/Earj3ksEXidnoehR3mNQwXGpUfCgJdanZznt3uhJHjJ8/position?network=devnet&usd=100&limit=0.1): when $100 stops being
+   exitable at ≤10%, and how "largest LP leaves" moves it.
+4. **The chain refuses an unsafe trade**: a new trader at a 10% limit, next 1 h. The $300 buy was refused on chain with
+   `ExitUnsafe` (1,455 bps > 1,000) and nothing moved:
+   [`2iM6REbo…`](https://solscan.io/tx/2iM6REboU3B7KcMnUuBpoqve2C7i4fi7nruisHb8syucVZbWZMF22jrBycAxEzhmU3cBax2g26xQ6X7HT1Vvy3my?cluster=devnet);
+   the $50 buy passed (584 bps):
+   [`4GhzohvX…`](https://solscan.io/tx/4GhzohvXfyYgY4Q6KbTF7d2FvsbffG1zxz5weQQ3Bp353n97cXooaGCPaQizkd1ysNUBQA4wPGjQwQ8qk7Rw4bG4?cluster=devnet)
+   (`docs/LIVE_RUNS.md` #10).
+5. **A prediction checked against the chain**: the planner sized a market so $50 exits at 10% at 6 h before close; the
+   chain-exact sell at that moment lost **9.99981%** (`LIVE_RUNS` #6). In the 24 h live run, every simulated sell so far
+   matches the clock's seed-time prediction to **0 raw units** (`LIVE_RUNS` #11).
+6. **Evidence** (https://exitra-lahds-projects.vercel.app/stats): usage from the chain, in tiers, never added together.
+
+## 3. Why Solana
+
+- The pm-AMM is Solana-native and its state is readable: EXITRA decodes the market and LP accounts directly and runs
+  PREDICT's own maths on them, so "exact" means exact (`docs/VERIFY.md`).
+- Atomic transactions make **trade + guard one unit**: `[swap, assert_exit_safe]` either lands safe or reverts whole.
+- `simulateTransaction` lets anyone check a quote against the real program without signing: the live run's checkpoints
+  (`scripts/live-run-24h.ts check`) use only a public key and run unattended in CI.
+
+## 4. Quality of execution
+
+| Check | Result |
+|---|---|
+| Engine sell quote vs devnet `simulateTransaction` (M1 gate) | **30/30 exact**, 0 raw units, 5 live markets (`docs/VERIFY.md` §1); recheck after the toolchain upgrade 12/12 (§1b) |
+| Engine vs PREDICT's Rust maths, compiled | 2,880 cases (`packages/engine/test/chain-harness.test.ts`) |
+| Engine vs the reference oracle and PREDICT's test vectors | `npm run reference`; `packages/engine/test` |
+| JS tests | `npm test`: engine 71, sdk 17, widget 6 (all passing, 5 Dec) |
+| Guard program tests | `cargo +1.98.1 test -p exitra_guard`: 23 (one failing test per check; rounding against the user on 480 cases) |
+| App preview vs guard program | 0 bp apart on 480 test cases and on every live guarded transaction compared (`LIVE_RUNS` #8–#10) |
+| Live runs on devnet, each with transaction links | `docs/LIVE_RUNS.md` (11 entries) |
+| Secrets | `scripts/secret-scan.mjs` runs before every commit |
+
+### Evidence tiers (honest counts, devnet snapshot 5 Dec 22:17 UTC)
+
+| Tier | Counts as | Others | Our own tests (not counted) |
+|---|---|---|---|
+| 1. Creator usage (main metric) | seeded a market with the planner's suggestion (memo + matching deposit, found on chain) | **0** | 3 wallets |
+| 2. Trader usage | wallets that invoked the guard or swapped through the app (memo `exitra:v1`) | **0** | 2 wallets |
+| 3. Integrations | another team's live app shows EXITRA (public link) | **0** | — |
+| 4. Feedback | named quotes, with permission | **0** | — |
+| 5. Simulations | predictions checked against real devnet transactions | — | 11 runs |
+
+**0 outside users so far.** Outreach to hackathon teams is under way; no replies yet (5 Dec). Exit Clock views are not counted
+(the app stores nothing about visitors). Live counts: https://exitra-lahds-projects.vercel.app/stats (regenerate with `npx tsx scripts/stats.ts`).
+
+## 5. Use it from your app
+
+`@exitra/sdk`: `fetchMarket`, `planSeed` / `planTopUp`, `quoteSell` (exact), `exitClock`, `riskReport`,
+`buildGuardedSwap`, `previewGuard`. `@exitra/widget`: `<ExitClock/>`, `<RiskBadge/>`. Ten lines: `docs/INTEGRATE.md`.
+
+## 6. Layout and running it
 
 ```
-packages/engine/      pure TS maths: decode Market/LpPosition, sell/buy quotes, haircut, exit clock, planner
-packages/sdk/         @exitra/sdk
+packages/engine/      maths: decode Market/LpPosition, chain-exact quotes, haircut, exit clock, planner
+packages/sdk/         @exitra/sdk (wraps the engine for apps)
 packages/widget/      <ExitClock/>, <RiskBadge/>
 programs/exitra_guard Anchor guard program (devnet)
-apps/web/             Next.js app
-scripts/              verify-quotes, seed-market, stats, secret-scan
-reference/            exitra_reference.py: the engine's test oracle
-docs/                 LIVE_RUNS, VERIFY, INTEGRATE, USERS, TOOLCHAIN
+apps/web/             Next.js app: /plan, /m/<market>, /m/<market>/position, /stats, /api/report/<market>
+scripts/              verify-quotes, seed-market, live-run-24h, stats, secret-scan
+reference/            exitra_reference.py (test oracle), chain-harness
+docs/                 VERIFY, LIVE_RUNS, INTEGRATE, USERS, TOOLCHAIN, GUARD_REVIEW
 ```
 
-## Reference engine
-
+```sh
+npm ci
+npm test                                  # engine, sdk, widget
+npm run dev --prefix apps/web             # http://localhost:3000 (devnet by default)
+pip install scipy && npm run reference    # reference oracle: expect "0 failure(s)"
 ```
-pip install scipy
-npm run reference
-```
-
-Expected: `0 failure(s)` and exit code 0.
 
 ## Guard program (devnet)
 
@@ -81,6 +155,16 @@ python3 -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read(
 Tests: `cargo +1.98.1 test -p exitra_guard` (23: one failing test per check, policy bounds, accept/refuse,
 compute budget, and rounding against the user on 480 cases from the chain-exact engine).
 
+## Disclosed limits
+
+- **Every "until X before close" is a scenario**: no LP withdrawals, no other trades, price unchanged. Each page lists
+  the assumptions; only "now" figures are exact, and only for the slot they are stamped with.
+- **Devnet.** Mainnet is read-only in the app. The guard is devnet-only; a mainnet deploy happens only if every gate in
+  `docs/BRIEF_AMENDMENTS.md` (A1) passes, with the upgrade authority on Lahd's own wallet.
+- **Unaudited**: the guard (internal review only, `docs/GUARD_REVIEW.md`) and the PREDICT pm-AMM it reads.
+- The burner wallet is for devnet only and is refused on mainnet in code; its 0.05 SOL sponsor grant is once per burner.
+- PREDICT itself: unaudited, a single-key upgrade authority, and markets resolved manually by their creator.
+
 ## Open-source components
 
 - `reference/predict_test_vectors.json` is copied from [sparkfun-labs/pm-amm](https://github.com/sparkfun-labs/pm-amm) (`oracle/test_vectors.json`), MIT License, Copyright (c) 2026 MattDgn.
@@ -91,8 +175,7 @@ compute budget, and rounding against the user on 480 cases from the chain-exact 
 
 ## Built with Claude
 
-EXITRA is built by Lahd with [Claude Code](https://claude.com/claude-code) (Anthropic) as the coding assistant. Commits it helped write carry a `Co-Authored-By: Claude` line. Claude helps write the code; it decides nothing at runtime. Every number and safety check in the app comes from deterministic code, checked by tests and by real devnet transactions (`docs/LIVE_RUNS.md`).
-
-## Disclosed limits of the underlying protocol
-
-The PREDICT pm-AMM program is unaudited, has a single-key upgrade authority, and markets are resolved manually by their creator.
+EXITRA is built by Lahd with [Claude Code](https://claude.com/claude-code) (Anthropic) as the coding assistant; commits
+it helped write carry a `Co-Authored-By: Claude` line. Claude helps write the code and the docs; it decides nothing at
+runtime. Every number and every safety check comes from deterministic code, checked by tests and by real devnet
+transactions (`docs/LIVE_RUNS.md`).

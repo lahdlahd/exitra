@@ -1,14 +1,25 @@
 {
-  "generatedAt": "2026-12-05T08:44:42Z",
+  "generatedAt": "2026-12-05T22:17:42Z",
   "network": "devnet",
-  "slot": 529687459,
+  "slot": 529890625,
   "scan": {
-    "predictNewestSignature": "EUwZ4C4MmguXBXYiAvdpfr3YDTRw7D1b7giRzWNq1YvDaLqDBRLPwRtr3FGntU291MMNcUCaMLfSpP4cQntKLzS",
-    "predictScanned": 32855,
+    "predictNewestSignature": "2f1LEr4mFBv2Gg1ofwHVeEy252NLksteFawPw4b2xpSAnSvoPVKPNTYAyYBKf5HDeYfgHkVGZ6ZCnjQZmHWcEWt9",
+    "predictScanned": 45282,
     "predictSince": "2026-12-03T00:00:00Z",
     "guardTxs": 20
   },
   "creators": [
+    {
+      "signature": "V5dQScmQTNPPJVyu2FyXCUUZWxoXjt1UZYk3mPgtjDhg9tJ8XXBsiHNUCKreg6zWWcT5re3XPHpnkYwDxjpRUeg",
+      "time": 1796461662,
+      "creator": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "market": "4sQGkjsty13fVBFopRYDFRrJvCej1MkRC1mr9vHoKfjT",
+      "seedUsd": 388.57,
+      "depositUsd": 388.57,
+      "matched": true,
+      "ours": true,
+      "funder": null
+    },
     {
       "signature": "3b1Q7bs2hTf7kEGB83LdoWiDxkXTEy2w8No4EXruaQxE7kGhqhUt2wyEd9tfTaJZf1XRsgAw5ZRMs6drksXDYVyA",
       "time": 1796385087,
@@ -301,6 +312,10 @@
     {
       "n": 10,
       "title": "Guard, realistic pair: a new trader at a 10% limit, next 1 h — oversized refused, smaller accepted — 4 Dec 2026, ~23:10 Lagos"
+    },
+    {
+      "n": 11,
+      "title": "24 h live run: Exit Clock prediction vs simulated sells — started 5 Dec 2026, 10:08 Lagos (in progress)"
     }
   ]
 }
