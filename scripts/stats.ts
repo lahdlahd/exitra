@@ -1,0 +1,195 @@
+/**
+ * Evidence snapshot for /stats (brief §8). Read-only: loads no key, signs nothing. Devnet only (genesis checked).
+ *   npx tsx scripts/stats.ts            → apps/web/data/stats.json (incremental: reuses the previous snapshot)
+ *
+ * Tier 1, creator usage: a successful PREDICT transaction carrying the planner's `exitra:plan:v1` memo, where the
+ *   signer's mUSDC fell by the memo's seed (±$0.01) and the memo's market is in the transaction. Found by scanning
+ *   PREDICT's signatures (the RPC returns each one's memo) back to 3 Dec 2026, EXITRA's first day.
+ * Tier 2, trader usage: wallets with a guarded trade (assert_exit_safe) that landed. Refusals that land are listed too.
+ *   Refusals caught at preflight never reach the chain and cannot be counted. Clock views are not measured (the app
+ *   collects no analytics).
+ * Tiers 3–5 come from docs/INTEGRATE.md, docs/USERS.md and docs/LIVE_RUNS.md (each entry there links its evidence).
+ * Each wallet is marked "ours" if it is the dev wallet or its first SOL came from the dev wallet (our scripts' throwaway
+ * keys); everything else is "others". Ours and others are never added together.
+ */
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { Connection, PublicKey, type ConfirmedSignatureInfo } from "@solana/web3.js";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = resolve(ROOT, "apps/web/data/stats.json");
+const DEVNET_GENESIS = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+const PM = new PublicKey("GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y");
+const GUARD = new PublicKey("5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ");
+const USDC = "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ";
+const DEV = "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY";
+const SINCE = Date.UTC(2026, 11, 3) / 1000; // 3 Dec 2026 00:00 UTC
+const disc = (n: string) => createHash("sha256").update(`global:${n}`).digest().subarray(0, 8);
+const ASSERT = disc("assert_exit_safe");
+
+type Owner = { ours: boolean; funder: string | null };
+type Creator = { signature: string; time: number; creator: string; market: string; seedUsd: number; depositUsd: number; matched: boolean } & Owner;
+type Guarded = { signature: string; time: number; wallet: string; market: string; result: "accepted" | "refused"; haircutBps: number | null; limitBps: number | null } & Owner;
+type Entry = { n: number | null; title: string };
+export type Snapshot = {
+  generatedAt: string;
+  network: "devnet";
+  slot: number;
+  scan: { predictNewestSignature: string | null; predictScanned: number; predictSince: string; guardTxs: number };
+  creators: Creator[];
+  guarded: Guarded[];
+  integrations: Entry[];
+  feedback: Entry[];
+  liveRuns: Entry[];
+};
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+async function retry<T>(f: () => Promise<T>): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await f();
+    } catch (e) {
+      if (i >= 6) throw e;
+      await sleep(800 * 2 ** i);
+    }
+  }
+}
+
+async function main() {
+  const rpc = process.env.SOLANA_RPC_URL || "https://api.devnet.solana.com";
+  const c = new Connection(rpc, { commitment: "confirmed", disableRetryOnRateLimit: false });
+  if ((await c.getGenesisHash()) !== DEVNET_GENESIS) throw new Error("Refusing to run: not devnet");
+  const prev: Snapshot | null = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : null;
+  const slot = await c.getSlot("confirmed");
+
+  // ---------- tier 1: scan PREDICT signatures for planner memos ----------
+  const hits: ConfirmedSignatureInfo[] = [];
+  let before: string | undefined;
+  let newest: string | null = null;
+  let scanned = 0;
+  for (;;) {
+    const page = await retry(() => c.getSignaturesForAddress(PM, { limit: 1000, before, until: prev?.scan.predictNewestSignature ?? undefined }, "confirmed"));
+    if (!page.length) break;
+    newest ??= page[0].signature;
+    scanned += page.length;
+    for (const s of page) if (!s.err && s.memo?.includes("exitra:plan:v1") && (s.blockTime ?? 0) >= SINCE) hits.push(s);
+    before = page[page.length - 1].signature;
+    process.stdout.write(`\rPREDICT signatures scanned: ${scanned} (back to ${new Date((page[page.length - 1].blockTime ?? 0) * 1000).toISOString()})`);
+    if ((page[page.length - 1].blockTime ?? 0) < SINCE || page.length < 1000) break;
+    await sleep(250);
+  }
+  console.log();
+
+  const owners = new Map<string, Owner>();
+  async function ownerOf(w: string): Promise<Owner> {
+    if (w === DEV) return { ours: true, funder: null };
+    if (owners.has(w)) return owners.get(w)!;
+    // first SOL in: walk the wallet's transactions oldest first (up to 20) to the first system transfer or account
+    // creation that credits it, inner instructions included. (A burner's oldest transaction is often the mUSDC faucet.)
+    const all: ConfirmedSignatureInfo[] = [];
+    let b: string | undefined;
+    for (let i = 0; i < 10; i++) {
+      const p = await retry(() => c.getSignaturesForAddress(new PublicKey(w), { limit: 1000, before: b }, "confirmed"));
+      all.push(...p);
+      if (p.length < 1000) break;
+      b = p[p.length - 1].signature;
+    }
+    let funder: string | null = null;
+    for (const s of all.reverse().slice(0, 20)) {
+      const t = await retry(() => c.getParsedTransaction(s.signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }));
+      const ixs = [...(t?.transaction.message.instructions ?? []), ...(t?.meta?.innerInstructions ?? []).flatMap((x) => x.instructions)];
+      for (const ix of ixs) {
+        const p = (ix as any).parsed;
+        if ((ix as any).program === "system" && p && (p.type === "transfer" || p.type === "createAccount") && (p.info.destination === w || p.info.newAccount === w)) {
+          funder = p.info.source;
+          break;
+        }
+      }
+      if (funder) break;
+    }
+    const o = { ours: funder === DEV, funder };
+    owners.set(w, o);
+    return o;
+  }
+
+  const creators: Creator[] = [...(prev?.creators ?? [])];
+  for (const h of hits) {
+    if (creators.some((x) => x.signature === h.signature)) continue;
+    const t = await retry(() => c.getTransaction(h.signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }));
+    if (!t) continue;
+    const keys = t.transaction.message.staticAccountKeys.map((k) => k.toBase58());
+    const creator = keys[0];
+    const market = /market=([1-9A-HJ-NP-Za-km-z]{32,44})/.exec(h.memo!)?.[1] ?? "";
+    const seedUsd = Number(/seed=([\d.]+)/.exec(h.memo!)?.[1] ?? NaN);
+    const bal = (arr: any[]) => Number(arr.find((x: any) => x.mint === USDC && x.owner === creator)?.uiTokenAmount.amount ?? 0);
+    const depositUsd = (bal(t.meta?.preTokenBalances ?? []) - bal(t.meta?.postTokenBalances ?? [])) / 1e6;
+    creators.push({ signature: h.signature, time: h.blockTime ?? 0, creator, market, seedUsd, depositUsd, matched: keys.includes(market) && Math.abs(depositUsd - seedUsd) <= 0.01, ...(await ownerOf(creator)) });
+  }
+  creators.sort((a, b) => b.time - a.time);
+
+  // ---------- tier 2: guarded trades ----------
+  const gsigs: ConfirmedSignatureInfo[] = [];
+  let gb: string | undefined;
+  for (;;) {
+    const p = await retry(() => c.getSignaturesForAddress(GUARD, { limit: 1000, before: gb }, "confirmed"));
+    gsigs.push(...p);
+    if (p.length < 1000) break;
+    gb = p[p.length - 1].signature;
+  }
+  const guarded: Guarded[] = [];
+  for (const s of gsigs) {
+    const cached = prev?.guarded.find((x) => x.signature === s.signature);
+    if (cached) {
+      guarded.push(cached);
+      continue;
+    }
+    const t = await retry(() => c.getTransaction(s.signature, { commitment: "confirmed", maxSupportedTransactionVersion: 0 }));
+    if (!t) continue;
+    const msg = t.transaction.message;
+    const keys = msg.staticAccountKeys.map((k) => k.toBase58());
+    const ix = msg.compiledInstructions.find((i) => keys[i.programIdIndex] === GUARD.toBase58() && Buffer.from(i.data).subarray(0, 8).equals(ASSERT));
+    if (!ix) continue; // set_policy only
+    const err = JSON.stringify(t.meta?.err ?? null);
+    const log = (t.meta?.logMessages ?? []).find((l) => l.includes("exitra: side=")) ?? "";
+    const num = (k: string) => (new RegExp(`${k}=(\\d+)`).exec(log)?.[1] ? Number(new RegExp(`${k}=(\\d+)`).exec(log)![1]) : null);
+    const accepted = t.meta?.err === null;
+    if (!accepted && !err.includes("6010")) continue; // other failures (e.g. a bad test transaction) are not guarded trades
+    const wallet = keys[ix.accountKeyIndexes[0]];
+    guarded.push({ signature: s.signature, time: s.blockTime ?? 0, wallet, market: keys[ix.accountKeyIndexes[2]], result: accepted ? "accepted" : "refused", haircutBps: num("haircut_bps"), limitBps: num("limit_bps"), ...(await ownerOf(wallet)) });
+  }
+
+  // ---------- tiers 3–5 from the docs ----------
+  const doc = (f: string) => readFileSync(resolve(ROOT, "docs", f), "utf8");
+  const heads = (md: string): Entry[] =>
+    [...md.matchAll(/^## (?:(\d+)\. )?(.+)$/gm)].map((m) => ({ n: m[1] ? Number(m[1]) : null, title: m[2].trim() }));
+  const snap: Snapshot = {
+    generatedAt: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
+    network: "devnet",
+    slot,
+    scan: { predictNewestSignature: newest ?? prev?.scan.predictNewestSignature ?? null, predictScanned: scanned + (prev?.scan.predictScanned ?? 0), predictSince: new Date(SINCE * 1000).toISOString().replace(".000Z", "Z"), guardTxs: gsigs.length },
+    creators,
+    guarded,
+    integrations: heads(doc("INTEGRATE.md")),
+    feedback: heads(doc("USERS.md")),
+    liveRuns: heads(doc("LIVE_RUNS.md")),
+  };
+  mkdirSync(dirname(OUT), { recursive: true });
+  writeFileSync(OUT, JSON.stringify(snap, null, 2) + "\n");
+
+  const tally = <T extends Owner>(xs: T[], key: (x: T) => string) => ({
+    others: new Set(xs.filter((x) => !x.ours).map(key)).size,
+    ours: new Set(xs.filter((x) => x.ours).map(key)).size,
+  });
+  const t1 = tally(creators.filter((x) => x.matched), (x) => x.creator);
+  const t2 = tally(guarded.filter((x) => x.result === "accepted"), (x) => x.wallet);
+  console.log(`snapshot ${snap.generatedAt} slot ${slot} → ${OUT.replace(ROOT + "/", "")}`);
+  console.log(`tier 1 creators (planner memo + matching deposit): others ${t1.others} · ours ${t1.ours}  [${creators.length} memo txs]`);
+  console.log(`tier 2 wallets with an accepted guarded trade:     others ${t2.others} · ours ${t2.ours}  [${guarded.length} guarded txs: ${guarded.filter((g) => g.result === "accepted").length} accepted, ${guarded.filter((g) => g.result === "refused").length} refused on chain]`);
+  console.log(`tier 3 integrations ${snap.integrations.length} · tier 4 feedback ${snap.feedback.length} · tier 5 live runs ${snap.liveRuns.length}`);
+}
+main().catch((e) => {
+  console.error(String(e?.message ?? e).replace(/https?:\/\/\S+/g, "[url]"));
+  process.exit(1);
+});

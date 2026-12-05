@@ -1,0 +1,202 @@
+{
+  "generatedAt": "2026-12-05T07:32:18Z",
+  "network": "devnet",
+  "slot": 529669548,
+  "scan": {
+    "predictNewestSignature": "5HMj9gPK6MNLH2kSbzvJ8GBpLiZErrdvEASac1ttQXU5XN7XAHrhL8CWuxJmppbgiygjXEXXY3kWhT3i5KDxcFva",
+    "predictScanned": 32062,
+    "predictSince": "2026-12-03T00:00:00Z",
+    "guardTxs": 19
+  },
+  "creators": [
+    {
+      "signature": "3b1Q7bs2hTf7kEGB83LdoWiDxkXTEy2w8No4EXruaQxE7kGhqhUt2wyEd9tfTaJZf1XRsgAw5ZRMs6drksXDYVyA",
+      "time": 1796385087,
+      "creator": "9tjVnF2MXHDAMHs8YWBK8VyW1kef41D9Ak2FULT3tWb6",
+      "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
+      "seedUsd": 269.21,
+      "depositUsd": 269.21,
+      "matched": true,
+      "ours": true,
+      "funder": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY"
+    },
+    {
+      "signature": "4n34FSHAfe53MvBz9FkpZuKTQFGM5vAtYdQmvgHzbePZTfThYvmAJf5G4wi9QYTrPofvnYnuUq4uvX5SwymE6gGC",
+      "time": 1796382747,
+      "creator": "J28t7jpCy7cUGKi6szkE3b8mqnhz7TpS1BGxzG11Tk1j",
+      "market": "9hftn8XJUVmUC6cEGkg3TitqPRcd4wtfLKZZ9itvvi85",
+      "seedUsd": 269.21,
+      "depositUsd": 269.21,
+      "matched": true,
+      "ours": true,
+      "funder": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY"
+    },
+    {
+      "signature": "skyc6u7pGB2Y7GWvnsXQ6iTZCPGnGEDUvSrkDXShVdb2S7ShBXb3xn2Md7K2K5QrWbQJAvPAHz9sjhbUYRugucz",
+      "time": 1796338160,
+      "creator": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "market": "FvSjuH7c3FG8Hi7Pa1crnRrpQnF5Gv8GFnT7fsA8e8it",
+      "seedUsd": 388.57,
+      "depositUsd": 388.57,
+      "matched": true,
+      "ours": true,
+      "funder": null
+    }
+  ],
+  "guarded": [
+    {
+      "signature": "4GhzohvXfyYgY4Q6KbTF7d2FvsbffG1zxz5weQQ3Bp353n97cXooaGCPaQizkd1ysNUBQA4wPGjQwQ8qk7Rw4bG4",
+      "time": 1796414429,
+      "wallet": "7jZWsqF1dus5t3LrkCykQ3ZDaYjxPVvErNDoy3othi4p",
+      "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
+      "result": "accepted",
+      "haircutBps": 584,
+      "limitBps": 1000,
+      "ours": true,
+      "funder": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY"
+    },
+    {
+      "signature": "2iM6REboU3B7KcMnUuBpoqve2C7i4fi7nruisHb8syucVZbWZMF22jrBycAxEzhmU3cBax2g26xQ6X7HT1Vvy3my",
+      "time": 1796414426,
+      "wallet": "7jZWsqF1dus5t3LrkCykQ3ZDaYjxPVvErNDoy3othi4p",
+      "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
+      "result": "refused",
+      "haircutBps": 1455,
+      "limitBps": 1000,
+      "ours": true,
+      "funder": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY"
+    },
+    {
+      "signature": "4HjrpZx15ZmduKpQx4buBDB5QbFqQX4P5Kxn8AfSG3C2UKFByLcQTy2uXiSw6FgvejHdgY3zHVLa3Vb6RgqXv7FW",
+      "time": 1796413944,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
+      "result": "accepted",
+      "haircutBps": 1280,
+      "limitBps": 5000,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "227Cy8XJN2vUfP6BqPZ7ZcSWrXKig7NY5z4MBMrFCvxxgDmSZ2cjJBvpA9DVSYfWpYNhyPMAxWp3SRzgHHWEQ3Yz",
+      "time": 1796413878,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
+      "result": "accepted",
+      "haircutBps": 1272,
+      "limitBps": 5000,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "4esWHJ8zzdUZ7PjkrRX52LhmantjwcU5FmUXPitG6ij4NYvRTeyxpKjX6RztSk8XmgS8a4QJqptsrGqWog1qFXg7",
+      "time": 1796413853,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
+      "result": "refused",
+      "haircutBps": 1279,
+      "limitBps": 201,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "2CxwoEz3Nf18WFtvH6Gx1qVvvp1YCozRSVKkMxvzoVzm8JTJWtqu6m8NGDud3QBGkUyKUKLNZ7f9fnzeGDpcAz7q",
+      "time": 1796413850,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
+      "result": "accepted",
+      "haircutBps": 1265,
+      "limitBps": 5000,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "wabHrRLL3F7d1bejtyQEep7hJ6iySxd1uFjfFuQpRrCtDZc8ahzprEDa7K9Db5iLFs7dnMEMMnF1Ve6sZ9dnej5",
+      "time": 1796412712,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
+      "result": "accepted",
+      "haircutBps": 1240,
+      "limitBps": 5000,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "5rb4SrxBUeMoUeVAHqVDdGZEf7cKXPV59nxJCAWBdZwArvove3yZtB3e7PbNaTGiKRydcM33Lx7kC2qhhZYvUB4D",
+      "time": 1796412648,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
+      "result": "accepted",
+      "haircutBps": 1233,
+      "limitBps": 5000,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "5EUFgcQS3RzBDBrdGv3LcftbKnEMgHqjaxhuN2224ZyY7gLMhh9p93RRZ3GbEjkwXnTLzorZvoffjcVwRDQN54dY",
+      "time": 1796412146,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
+      "result": "refused",
+      "haircutBps": 1235,
+      "limitBps": 201,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "5Tb32FRtkoCaGbNj4QJz1ncv4Nc2CCaqsgmwdbYjSZvbZDxyETupNVURVSxY8UCna6DNoun8jfXZfRz3DW8jrBjx",
+      "time": 1796412142,
+      "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "market": "G6JQJvXZyV837zvAFDBF4c8j5UmiE8bJjCqri8W7RVDx",
+      "result": "accepted",
+      "haircutBps": 1221,
+      "limitBps": 5000,
+      "ours": true,
+      "funder": null
+    }
+  ],
+  "integrations": [],
+  "feedback": [],
+  "liveRuns": [
+    {
+      "n": 1,
+      "title": "Planner → seeded market → report (M2 exit test) — 3 Dec 2026"
+    },
+    {
+      "n": 2,
+      "title": "Browser flow through the app's API, burner wallet (M3 step 2) — 4 Dec 2026"
+    },
+    {
+      "n": 3,
+      "title": "Same browser flow against the public deployment — 4 Dec 2026"
+    },
+    {
+      "n": 4,
+      "title": "Price tolerance: a drifted swap is refused, not filled — 4 Dec 2026"
+    },
+    {
+      "n": 5,
+      "title": "Deployed smoke test with production env (mainnet RPC + sponsor key) — 4 Dec 2026, 13:20 Lagos"
+    },
+    {
+      "n": 6,
+      "title": "Follow-up to #1: the planned $50 exit, checked — 4 Dec 2026, 19:47 Lagos"
+    },
+    {
+      "n": 7,
+      "title": "Guard deployed to devnet; one guarded trade accepted, one refused — 4 Dec 2026, 20:20 Lagos"
+    },
+    {
+      "n": 8,
+      "title": "Guarded swaps from the app's own API (trade panel \"Guard this trade on chain\") — 4 Dec 2026, ~21:15 Lagos"
+    },
+    {
+      "n": 9,
+      "title": "Guard upgraded on devnet (review F1: ATAs + instruction order); both live runs redone — 4 Dec 2026, ~22:40 Lagos"
+    },
+    {
+      "n": 10,
+      "title": "Guard, realistic pair: a new trader at a 10% limit, next 1 h — oversized refused, smaller accepted — 4 Dec 2026, ~23:10 Lagos"
+    }
+  ]
+}

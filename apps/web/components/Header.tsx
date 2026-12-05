@@ -23,6 +23,7 @@ export function Header() {
         <nav>
           <Link href={`/plan${q}`}>Plan liquidity</Link>
           <Link href={`/${q}#check`}>Check a market</Link>
+          <Link href={`/stats${q}`}>Evidence</Link>
         </nav>
         <div className="net" aria-label="Network">
           <Link href={withNet("devnet")} className={active === "devnet" ? "on" : ""}>devnet</Link>
