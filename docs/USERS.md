@@ -18,7 +18,7 @@ EXITRA unless a transaction says so.
 
 ## 2. Anonymous · Polymarket trader · 6 Dec 2026
 
-- **Source:** chat, 6 Dec 2026. Asked to stay anonymous, so no name, handle or other identifying detail is stored.
+- **Source:** chat, 6 Dec 2026. Asked to stay anonymous, so no name, handle or other identifying detail is stored. Quote permission confirmed, anonymous.
 - **Role:** prediction-market trader on Polymarket (confirmed in the chat).
 - **Q:** What happened, and roughly how much did getting out cost you?
   **A:** "I can't remember what happened but I know I lost $62"
