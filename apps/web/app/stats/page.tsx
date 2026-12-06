@@ -75,7 +75,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
         <Tile tier={1} name="Creators" value={t1.others} ours={t1.ours} unit="seeded a market with the planner's suggestion" />
         <Tile tier={2} name="Traders" value={t2.others} ours={t2.ours} unit="wallets on chain: invoked the guard or traded through the app" />
         <Tile tier={3} name="Integrations" value={snap.integrations.length} unit="other teams' live apps" />
-        <Tile tier={4} name="Feedback" value={snap.feedback.length} unit="named quotes, with permission" />
+        <Tile tier={4} name="Feedback" value={snap.feedback.length} unit="quotes, with permission (named or anonymous)" />
         <Tile tier={5} name="Live runs" value={snap.liveRuns.length} unit="devnet runs, each with transaction links" />
       </div>
 

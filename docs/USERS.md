@@ -15,3 +15,15 @@ EXITRA unless a transaction says so.
   **A:** "Umm ofcourse"
 - **Note:** feedback only, not a user (no EXITRA transaction). The third answer responds to a scenario we proposed, so it
   shows interest in the idea, not use of the product.
+
+## 2. Anonymous · Polymarket trader · 6 Dec 2026
+
+- **Source:** chat, 6 Dec 2026. Asked to stay anonymous, so no name, handle or other identifying detail is stored.
+- **Role:** prediction-market trader on Polymarket (confirmed in the chat).
+- **Q:** What happened, and roughly how much did getting out cost you?
+  **A:** "I can't remember what happened but I know I lost $62"
+- **Q:** Did you know beforehand how much you'd lose?
+  **A:** "No, I don't"
+- **Q (our hypothetical):** Would a timer saying "your position stops being exitable at ≤10% loss in 3 h" change what you do?
+  **A:** "Maybe 🤔"
+- **Note:** feedback only, not a user (no EXITRA transaction). The third answer responds to a scenario we proposed.
