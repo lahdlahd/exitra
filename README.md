@@ -38,8 +38,8 @@ may be thin on purpose; the point is that nobody could see it.
    [`4GhzohvX…`](https://solscan.io/tx/4GhzohvXfyYgY4Q6KbTF7d2FvsbffG1zxz5weQQ3Bp353n97cXooaGCPaQizkd1ysNUBQA4wPGjQwQ8qk7Rw4bG4?cluster=devnet)
    (`docs/LIVE_RUNS.md` #10).
 5. **A prediction checked against the chain**: the planner sized a market so $50 exits at 10% at 6 h before close; the
-   chain-exact sell at that moment lost **9.99981%** (`LIVE_RUNS` #6). In the 24 h live run, every simulated sell so far
-   matches the clock's seed-time prediction to **0 raw units** (`LIVE_RUNS` #11).
+   chain-exact sell at that moment lost **9.99981%** (`LIVE_RUNS` #6). In the 24 h live run, all 4 simulated sells taken
+   (24 h to 6.8 h before close) matched the clock's seed-time prediction to **0 raw units** (`LIVE_RUNS` #11).
 6. **Evidence** (https://exitra-lahds-projects.vercel.app/stats): usage from the chain, in tiers, never added together.
 
 ## 3. Why Solana

@@ -220,7 +220,7 @@ Run: `npx tsx scripts/guard-demo-pair.ts --base https://exitra-lahds-projects.ve
 Haircuts are **scenario** forecasts (no withdrawals, no other trades, same price for the next hour); the refusal, the
 landing and the balances are **exact**. **Tier:** a wallet we generated, on our own market: integration evidence, not a user.
 
-## 11. 24 h live run: Exit Clock prediction vs simulated sells — started 5 Dec 2026, 10:08 Lagos (in progress)
+## 11. 24 h live run: Exit Clock prediction vs simulated sells — 5–6 Dec 2026 (finished; 4 checkpoints, T−3 h and T−1 h missed)
 
 - **Plan (scenario):** a $50 position exitable at ≤10% loss until 6 h before close, 24 h market, P0 = 0.5 → **seed $388.57**.
   Seeded [`V5dQScmQ…`](https://solscan.io/tx/V5dQScmQTNPPJVyu2FyXCUUZWxoXjt1UZYk3mPgtjDhg9tJ8XXBsiHNUCKreg6zWWcT5re3XPHpnkYwDxjpRUeg?cluster=devnet)
@@ -243,10 +243,19 @@ landing and the balances are **exact**. **Tier:** a wallet we generated, on our 
 | 2026-12-05 09:09:19 | 23.97 | — | — | **0 raw** | 5.510% · 5.510% | none | GitHub Actions (manual run) |
 | — (T−18 h, due 15:08 UTC) | — | — | — | — | — | — | **missed: GitHub never started the scheduled run** |
 | 2026-12-05 22:17:02 | 10.84 | 47.149278 | 47.149278 | **0 raw** | 7.221% · 7.221% | none | GitHub Actions (the 21:08 UTC T−12 h run, started 68 min late) |
+| 2026-12-06 02:17:57 | 6.83 | 46.458342 | 46.458342 | **0 raw** | 8.581% · 8.581% | none | GitHub Actions (scheduled run that started at 02:17 UTC; none was due then, and GitHub doesn't record which entry it was) |
+| — (T−6 h, T−3 h, T−1 h; due 03:08, 06:08, 08:08 UTC) | — | — | — | — | — | — | **missed: GitHub started them only after the close; the local backup never ran** |
+| 2026-12-06 11:44, 15:33, 17:00 (after the close) | — | — | — | — | — | none | GitHub Actions: the swap is refused with `MarketExpired` (6002), as expected after 09:07:42 UTC |
 
-Scheduled runs are best-effort on GitHub (one skipped, one 68 min late). That does not invalidate a checkpoint, since each
-compares at its own simulation clock, but it means a missed point has no measurement. From T−6 h a local keyless backup
-runs the same check at 03:09, 06:09 and 08:09 UTC.
+- **Result (exact):** all 4 checkpoints taken before the close matched the clock's seed-time prediction to **0 raw units**,
+  from 23.99 h to 6.83 h before close (loss 5.508% → 8.581%). No other transaction touched the market for the whole run, so
+  the prediction's no-other-trades assumption held.
+- **Not measured:** T−6 h, T−3 h and T−1 h. Scheduled runs on GitHub are best-effort here: one never started, the others ran
+  between 68 min and 8 h late, so the last three ran after the close. The local backup (keyless checks at 03:09, 06:09 and
+  08:09 UTC) left an empty log; it did not survive the end of the working session. The predicted losses for those points
+  (9.023%, 11.931%, 19.119%) stay **untested by this run**. The closest test of the 6 h point is `LIVE_RUNS` #6
+  (10.000% planned vs 9.99981% chain-exact). The checkpoint JSONs are in `docs/live-run-24h/`.
+- The workflow `.github/workflows/live-run-24h.yml` was deleted after the run.
 
 **Tier 5** (simulation, our own market and holder).
 
