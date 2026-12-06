@@ -57,7 +57,7 @@ may be thin on purpose; the point is that nobody could see it.
 | Engine sell quote vs devnet `simulateTransaction` (M1 gate) | **30/30 exact**, 0 raw units, 5 live markets (`docs/VERIFY.md` §1); recheck after the toolchain upgrade 12/12 (§1b) |
 | Engine vs PREDICT's Rust maths, compiled | 2,880 cases (`packages/engine/test/chain-harness.test.ts`) |
 | Engine vs the reference oracle and PREDICT's test vectors | `npm run reference`; `packages/engine/test` |
-| JS tests | `npm test`: engine 71, sdk 17, widget 6 (all passing, 5 Dec) |
+| JS tests | `npm test`: engine 75, sdk 17, widget 7 (all passing, 6 Dec) |
 | Guard program tests | `cargo +1.98.1 test -p exitra_guard`: 23 (one failing test per check; rounding against the user on 480 cases) |
 | App preview vs guard program | 0 bp apart on 480 test cases and on every live guarded transaction compared (`LIVE_RUNS` #8–#10) |
 | Live runs on devnet, each with transaction links | `docs/LIVE_RUNS.md` (12 entries) |
@@ -130,8 +130,11 @@ the instruction fails and the whole transaction reverts, swap included. Nothing 
   account are not counted.
 - It can't be used on its own: the same transaction must contain a PREDICT instruction on this market before it,
   and none after.
-- **Unaudited.** So is the PREDICT pm-AMM it reads. Devnet only today. Mainnet only if every gate in
-  `docs/BRIEF_AMENDMENTS.md` (A1) passes, and then only for tiny trades.
+- **Unaudited.** So is the PREDICT pm-AMM it reads.
+
+**Mainnet: not deployed.** Guard verified on devnet; not deployed to mainnet because no funded mainnet markets exist yet (checked 6 Dec). Every A1 gate passed, but neither live mainnet market held any
+liquidity, so there was nothing a guarded trade could run on. Decision, gate results and the 2.577 SOL cost quote:
+`docs/BRIEF_AMENDMENTS.md` (A1 outcome).
 
 **Deployment (devnet)**
 
@@ -158,8 +161,8 @@ compute budget, and rounding against the user on 480 cases from the chain-exact 
 
 - **Every "until X before close" is a scenario**: no LP withdrawals, no other trades, price unchanged. Each page lists
   the assumptions; only "now" figures are exact, and only for the slot they are stamped with.
-- **Devnet.** Mainnet is read-only in the app. The guard is devnet-only; a mainnet deploy happens only if every gate in
-  `docs/BRIEF_AMENDMENTS.md` (A1) passes, with the upgrade authority on Lahd's own wallet.
+- **Devnet.** Mainnet is read-only in the app. Guard verified on devnet; not deployed to mainnet because no funded mainnet markets exist yet (checked 6 Dec).
+  A mainnet market with an empty pool gets a report that says "No liquidity: nothing can be exited." 
 - **Unaudited**: the guard (internal review only, `docs/GUARD_REVIEW.md`) and the PREDICT pm-AMM it reads.
 - The burner wallet is for devnet only and is refused on mainnet in code; its 0.05 SOL sponsor grant is once per burner.
 - PREDICT itself: unaudited, a single-key upgrade authority, and markets resolved manually by their creator.

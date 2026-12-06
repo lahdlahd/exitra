@@ -25,7 +25,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { data } = await load(market, sp);
   if (!data) return { title: "Market risk report" };
   const t = data.report.targets[0];
-  const line = t.met
+  const line = data.report.noLiquidity
+    ? `${product.NO_LIQUIDITY_MESSAGE} This market's pool is empty.`
+    : t.met
     ? `A ${usd(t.positionUsd)} position can exit at ≤${pct(t.limit, 0)} loss until ${t.windowSecs / 3600} h before close.`
     : t.windowPastClose
       ? `The ${t.windowSecs / 3600} h window reaches past this market's close.`
@@ -77,8 +79,18 @@ export default async function MarketReport({ params, searchParams }: Props) {
         Computed from chain state · slot {data.slot.toLocaleString("en-US")} · chain time {iso(data.chainTime)} · read {data.fetchedAt.replace(/\.\d+Z$/, "Z")}
       </p>
 
+      {r.noLiquidity && (
+        <div className="card err" style={{ marginTop: 18 }}>
+          <p style={{ margin: 0, fontSize: 20 }}><b>{product.NO_LIQUIDITY_MESSAGE}</b></p>
+          <p className="muted" style={{ margin: "8px 0 0" }}>
+            This market&apos;s pool is empty (no liquidity on chain), so any sell returns nothing and it has no price. It becomes exitable
+            once an LP deposits. <Basis b="exact" />
+          </p>
+        </div>
+      )}
+
       <div className="grid g4" style={{ marginTop: 18 }}>
-        <div className="card stat"><div className="k">YES price</div><div className="v">{r.price.toFixed(4)}</div><Basis b="exact" /></div>
+        <div className="card stat"><div className="k">YES price</div><div className="v">{r.price === null ? "none" : r.price.toFixed(4)}</div><Basis b="exact" /></div>
         <div className="card stat"><div className="k">Pool value now</div><div className="v">{usd(r.poolValueUsdNow)}</div><Basis b="exact" /></div>
         <div className="card stat"><div className="k">Time to close</div><div className="v">{dur(r.secsLeft)}</div><Basis b="exact" /></div>
         <div className="card stat"><div className="k">Liquidity L₀ (USD units)</div><div className="v">{r.lZeroUsd.toPrecision(4)}</div><Basis b="exact" /></div>
@@ -93,7 +105,7 @@ export default async function MarketReport({ params, searchParams }: Props) {
               <Basis b="scenario" />
             </div>
             <p className={t.met ? "met" : "unmet"} style={{ margin: "10px 0 4px", fontSize: 20 }}>
-              {t.met ? "Met" : t.windowPastClose ? "Window reaches past the close" : `Needs ${product.usdUp(t.topUpUsd ?? 0)} more`}
+              {t.met ? "Met" : t.windowPastClose ? "Window reaches past the close" : r.noLiquidity ? "No liquidity" : `Needs ${product.usdUp(t.topUpUsd ?? 0)} more`}
             </p>
             <p className="muted" style={{ margin: 0, fontSize: 14 }}>
               {t.exitableUntilTs === null

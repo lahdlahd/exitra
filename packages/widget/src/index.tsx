@@ -199,6 +199,8 @@ export interface ReportResponse {
   chainTime: number;
   endTs: number;
   report: {
+    /** true when the pool is empty: nothing can be exited */
+    noLiquidity?: boolean;
     cells: { limit: number; point: string; basis: "exact" | "scenario"; minUsd: number }[];
     targets: { positionUsd: number; limit: number; windowSecs: number; met: boolean; windowPastClose: boolean; topUpUsd: number | null }[];
   };
@@ -207,7 +209,9 @@ export interface ReportResponse {
 /** The badge's words: the most that can exit at `limit` now (exact) and the target line (scenario). */
 export function badgeText(r: ReportResponse, limit: number) {
   const cell = r.report.cells.find((c) => c.point === "now" && Math.abs(c.limit - limit) < 1e-9);
-  const now = cell ? `Up to ${usd(cell.minUsd)} can exit at ${lim(limit)} loss now` : `No figure for ${lim(limit)}`;
+  const now = r.report.noLiquidity
+    ? "No liquidity: nothing can be exited"
+    : cell ? `Up to ${usd(cell.minUsd)} can exit at ${lim(limit)} loss now` : `No figure for ${lim(limit)}`;
   const t = r.report.targets[0];
   const target = !t
     ? null

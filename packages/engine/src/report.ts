@@ -150,7 +150,10 @@ export interface ReportCell {
 }
 
 export interface Report {
-  price: number;
+  /** true when the pool holds nothing to sell into (no liquidity or a zero reserve): nothing can be exited */
+  noLiquidity: boolean;
+  /** YES spot price; null when there is no liquidity (an empty pool has no price) */
+  price: number | null;
   lZeroUsd: number;
   secsLeft: number;
   lEffUsdNow: number;
@@ -172,6 +175,47 @@ export interface Report {
   assumptions: readonly string[];
 }
 
+export const NO_LIQUIDITY_MESSAGE = "No liquidity: nothing can be exited.";
+
+/** A pool with no liquidity or an empty reserve has no price, and any sell into it returns nothing. */
+export function isEmptyPool(s: Pick<ch.CurveState, "lZero" | "reserveYes" | "reserveNo" | "totalLpShares">): boolean {
+  return !(s.lZero > 0 && s.reserveYes > 0 && s.reserveNo > 0 && s.totalLpShares > 0);
+}
+
+/** Report for an empty pool: every exitable size is $0 (exact now; later columns assume no deposits), no target is met. */
+function emptyReport(r: ReportInput, secsLeft: number): Report {
+  const cells: ReportCell[] = [];
+  for (const limit of REPORT_LIMITS)
+    for (const pt of REPORT_POINTS) {
+      const s = pt.secsBeforeClose ?? secsLeft;
+      cells.push(
+        s > secsLeft
+          ? { limit, point: pt.label, basis: "scenario", yesUsd: null, noUsd: null, minUsd: null }
+          : { limit, point: pt.label, basis: pt.secsBeforeClose === null ? "exact" : "scenario", yesUsd: 0, noUsd: 0, minUsd: 0 },
+      );
+    }
+  const targets = (r.targets ?? DEFAULT_TARGETS).map((t) => ({
+    ...t,
+    basis: "scenario" as const,
+    met: false,
+    topUpUsd: null,
+    windowPastClose: !(t.windowSecs < secsLeft),
+    exitableUntilTs: r.now, // not exitable even now
+  }));
+  return {
+    noLiquidity: true,
+    price: null,
+    lZeroUsd: 0,
+    secsLeft,
+    lEffUsdNow: 0,
+    poolValueUsdNow: 0,
+    cells,
+    targets,
+    largestLp: null,
+    assumptions: [`${NO_LIQUIDITY_MESSAGE} The pool has no liquidity, so any sell returns nothing until an LP deposits. Later columns assume no deposits.`],
+  };
+}
+
 /** Seconds before close at which a position stops being exitable at ≤limit (binding side). null = never. */
 export function exitClockUsd(positionUsd: number, P: number, lZeroUsd: number, secsLeft: number, limit: number): number | null {
   let worst: number | null = null;
@@ -188,6 +232,7 @@ export function report(r: ReportInput): Report {
   if (state.resolved) throw new Error("Market is resolved: swaps are closed.");
   const secsLeft = state.endTs - now;
   if (secsLeft <= 0) throw new Error("Market has passed end_ts: swaps are refused.");
+  if (isEmptyPool(state)) return emptyReport(r, secsLeft);
   const P = ch.spotPrice(state);
   const lZeroUsd = state.lZero / RAW_PER_USD;
   const cells: ReportCell[] = [];
@@ -230,6 +275,7 @@ export function report(r: ReportInput): Report {
     };
   }
   return {
+    noLiquidity: false,
     price: P,
     lZeroUsd,
     secsLeft,

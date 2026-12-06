@@ -39,3 +39,39 @@ Supersedes brief §2 "Devnet only" for the items below. Milestone order is uncha
      the README with the program ID and the hash.
 3. **On mainnet:** only tiny trades ($1–5 USDC) from Lahd's own wallet. Keep the upgrade key and disclose it. README states that EXITRA and the pm-AMM are unaudited.
 4. **Fallback:** if any gate fails by Monday noon, submit with read-only mainnet plus the guard working on devnet.
+
+## A1 outcome — guard not deployed to mainnet; fallback taken (decided by Lahd, 6 Dec 2026, ~22:30 Lagos)
+
+**Decision.** Skip the mainnet guard deploy and take A1 item 4's fallback: read-only mainnet, plus the guard working
+on devnet. **Reason:** no funded mainnet market exists, so no guarded trade ($1–5, item 3) could run on mainnet.
+Every gate passed, so this is a choice, not a failed gate. README wording: "Guard verified on devnet; not deployed to
+mainnet because no funded mainnet markets exist yet (checked 6 Dec)."
+
+**Read-only dry run, 6 Dec 2026, ~22:15 Lagos** (public mainnet RPC, slot 478,329,380, epoch 1107; no transactions):
+
+| Gate | Result |
+|---|---|
+| Live mainnet PREDICT markets | 19 market accounts: 15 resolved, 2 past their end time and unresolved, **2 live, both with zero liquidity** (L0 = 0, no LP shares, both reserves 0; real USDC collateral; 2 different creators). `6yi6kU8T…` "SOL -5% by Dec 11 16:00 UTC" (vault 10 USDC) and `DozPPyVJ…` "Wagenn private canary market" (vault 0.000005 USDC). |
+| F2: PREDICT unchanged | Mainnet program hash (stripped sha256) `dab7aee15bab85789f0dadafb1a477629c81f4af71f58f32080c2ecdbef8b835`, same as devnet; last deployed at slot 457,158,853. **Pass** |
+| sBPF v3 on mainnet | `5cC3foj77CWun58pC51ebHFUWavHWKarWyR5UUik7dnC` active since epoch 993 (slot 428,976,000). SIMD-0500 (`B8JJXCy5…`) still inactive on mainnet. **Pass** |
+| Same binary | `solana program dump -u devnet` of the guard → stripped hash `7b9de3475121d5206999aef90947d1316fc5621017f454c23673e5452aa61315`, equal to the record and to the local build (506,368 bytes, e_flags 3). **Pass** |
+| Program ID free on mainnet | `5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ`: account not found on mainnet. **Pass** |
+| Tests, live runs, review | 23/23; `LIVE_RUNS` #9–#10; `docs/GUARD_REVIEW.md`. **Pass** |
+| Cost approval | Quoted below; not needed after the decision. |
+
+**Cost quote (not spent).** Rent from mainnet `getMinimumBalanceForRentExemption`, 6 Dec:
+
+| Item | SOL | |
+|---|---|---|
+| Program data account (45 + 506,368 bytes) | 2.573228280 (exact) | locked while the program exists; recoverable only by `solana program close`, which retires the ID |
+| Program account (36 bytes) | 0.000833120 (exact) | locked, as above |
+| Upload buffer (37 + 506,368 bytes) | 2.573187640 (exact) | refunded within the deploy (drained to the payer, who then funds the program data) |
+| Transaction fees | ≈ 0.003 (scenario: ≈ 510 write transactions at 5,000 lamports; median loader priority fee 0 over the last 150 slots) | spent |
+| **Total** | **≈ 2.577 SOL** (2.574061400 locked + ≈ 0.003 fees); the wallet would need ≈ 2.6 SOL at the peak | |
+
+**Also found and fixed in the dry run:** the report API returned `{"error":"internal"}` for both empty mainnet markets
+(no price in an empty pool). It now returns a report saying "No liquidity: nothing can be exited." (engine and widget
+tests added).
+
+**To reverse this decision:** a funded mainnet market and Lahd's approval of a fresh cost quote. Before deploying,
+repeat the dry run, since PREDICT's hash and the rent can change.

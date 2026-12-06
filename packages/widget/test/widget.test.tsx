@@ -55,6 +55,15 @@ describe("<RiskBadge/>", () => {
     expect(badgeText(report({ met: true, topUpUsd: 0 }), 0.1)).toMatchObject({ safe: true, target: "$100.00 at ≤10% until 6 h 0 m before close: met" });
     expect(badgeText(report({ windowPastClose: true, topUpUsd: null }), 0.1).target).toContain("past that point already");
   });
+  it("an empty pool says 'no liquidity', not '$0 can exit'", () => {
+    const r = report({ topUpUsd: null });
+    r.report.noLiquidity = true;
+    r.report.cells = [{ limit: 0.1, point: "now", basis: "exact", minUsd: 0 }];
+    const b = badgeText(r, 0.1);
+    expect(b.now).toBe("No liquidity: nothing can be exited");
+    expect(b.safe).toBe(false);
+    expect(b.target).toContain("needs more liquidity");
+  });
   it("calls the report API with the target", () => {
     expect(reportApiUrl("https://x", "M", "devnet", 100, 0.1, 6)).toBe("https://x/api/report/M?network=devnet&position=100&limit=0.1&window=6");
   });

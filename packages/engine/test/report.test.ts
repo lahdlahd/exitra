@@ -64,3 +64,42 @@ describe("risk report", () => {
     expect(r.largestLp!.clockShiftSecs!).toBeGreaterThan(0);
   });
 });
+
+describe("risk report on an empty pool (mainnet 6 Dec: live markets with L0 = 0)", () => {
+  const now = 2_000_000_000;
+  const empty = { lZero: 0, reserveYes: 0, reserveNo: 0, lastAccrualTs: now - 100, endTs: now + 5 * 86400, totalLpShares: 0, resolved: false };
+
+  it("returns a 'no liquidity' report instead of throwing", () => {
+    const r = rp.report({ state: empty, now });
+    expect(r.noLiquidity).toBe(true);
+    expect(r.price).toBeNull();
+    expect([r.lZeroUsd, r.lEffUsdNow, r.poolValueUsdNow]).toEqual([0, 0, 0]);
+    expect(r.assumptions[0]).toMatch(/^No liquidity: nothing can be exited\./);
+    expect(JSON.stringify(r)).not.toMatch(/NaN|Infinity/);
+  });
+  it("every reachable cell is $0 (now exact), past points stay empty, no target is met", () => {
+    const r = rp.report({ state: empty, now });
+    const nowCells = r.cells.filter((c) => c.point === "now");
+    expect(nowCells.every((c) => c.basis === "exact" && c.minUsd === 0 && c.yesUsd === 0 && c.noUsd === 0)).toBe(true);
+    expect(r.cells.every((c) => c.minUsd === 0 || c.minUsd === null)).toBe(true);
+    for (const t of r.targets) {
+      expect(t.met).toBe(false);
+      expect(t.topUpUsd).toBeNull();
+      expect(t.exitableUntilTs).toBe(now); // "not exitable even now"
+    }
+    expect(r.largestLp).toBeNull();
+  });
+  it("one zero reserve, or zero LP shares, also counts as empty", () => {
+    expect(rp.isEmptyPool({ lZero: 5e6, reserveYes: 1e6, reserveNo: 0, totalLpShares: 1 })).toBe(true);
+    expect(rp.isEmptyPool({ lZero: 5e6, reserveYes: 1e6, reserveNo: 1e6, totalLpShares: 0 })).toBe(true);
+    expect(rp.isEmptyPool({ lZero: 5e6, reserveYes: 1e6, reserveNo: 1e6, totalLpShares: 1 })).toBe(false);
+    expect(rp.report({ state: { ...empty, lZero: 5e6, reserveYes: 1e6, totalLpShares: 1 }, now }).noLiquidity).toBe(true);
+  });
+  it("a funded pool is unchanged (noLiquidity false)", () => {
+    const T = 7 * 86400;
+    const { x, y } = ex.reserves(0.5, 1000e6 * Math.sqrt(T));
+    const r = rp.report({ state: { lZero: 1000e6, reserveYes: x, reserveNo: y, lastAccrualTs: now, endTs: now + T, totalLpShares: 1, resolved: false }, now });
+    expect(r.noLiquidity).toBe(false);
+    expect(r.price!).toBeCloseTo(0.5, 6);
+  });
+});

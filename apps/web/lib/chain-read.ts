@@ -23,7 +23,7 @@ const CLOCK = "SysvarC1ock11111111111111111111111111111111";
 const B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export class ReadError extends Error {
-  constructor(public code: "not-configured" | "bad-address" | "not-found" | "not-a-market" | "resolved" | "expired" | "rpc", message: string) {
+  constructor(public code: "not-configured" | "bad-address" | "not-found" | "not-a-market" | "resolved" | "expired" | "no-liquidity" | "rpc", message: string) {
     super(scrub(message));
   }
 }
@@ -206,6 +206,8 @@ export async function buildPosition(cfg: NetworkConfig, address: string, p: Posi
   if (m.resolved) throw new ReadError("resolved", "This market is resolved; swaps are closed.");
   if (m.endTs - snap.now <= 0) throw new ReadError("expired", "This market has passed its end time; swaps are refused.");
   const state = curveState(m);
+  if (product.isEmptyPool(state))
+    throw new ReadError("no-liquidity", `${product.NO_LIQUIDITY_MESSAGE} This market's pool is empty, so any sell returns nothing; it becomes exitable once an LP deposits.`);
   const P = chainMod.spotPrice(state);
   const sidePrice = p.side === "yes" ? P : 1 - P;
   const tokens = p.tokens ?? (p.usd ?? 100) / sidePrice;

@@ -12,6 +12,7 @@ const STATUS: Record<ReadError["code"], number> = {
   "not-a-market": 422,
   resolved: 409,
   expired: 409,
+  "no-liquidity": 409, // the report itself returns 200 with noLiquidity: true; the position view uses this code
   rpc: 502,
 };
 
