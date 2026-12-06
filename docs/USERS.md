@@ -3,7 +3,7 @@
 Every entry links a transaction or a named, permissioned source. Feedback (tier 4) is not usage: nobody below has used
 EXITRA unless a transaction says so.
 
-## 1. @neopandra (X) · Polymarket trader, trades with a bot · 6 Dec 2026
+## 1. @neopandora_eth (X) · Polymarket trader, trades with a bot · 6 Dec 2026
 
 - **Source:** DM on X, 6 Dec 2026. Quote permission given: "You can quote anyone is fine".
 - **Role:** prediction-market trader on Polymarket (confirmed in the DM: "Polymarket"), trades with a bot.
