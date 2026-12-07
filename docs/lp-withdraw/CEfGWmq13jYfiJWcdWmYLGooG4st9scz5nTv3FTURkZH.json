@@ -1,0 +1,84 @@
+{
+  "market": "CEfGWmq13jYfiJWcdWmYLGooG4st9scz5nTv3FTURkZH",
+  "lp": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+  "position": {
+    "side": "yes",
+    "tokensRaw": "9703583"
+  },
+  "fraction": 0.5,
+  "before": {
+    "chainTime": "2026-12-07T09:25:10Z",
+    "whatIf": {
+      "label": "50.00% of liquidity withdraws now",
+      "exitNowUsd": 4.754756,
+      "crossingSecsBeforeClose": 4900.853926083713
+    },
+    "asIs": {
+      "exitNowUsd": 4.802,
+      "crossingSecsBeforeClose": 1225.2134815209283
+    }
+  },
+  "withdrawalClock": "2026-12-07T09:25:12Z",
+  "state": [
+    {
+      "field": "lZero",
+      "predicted": 662728.1229717232,
+      "actual": 662728.1229717232,
+      "diff": 0,
+      "relDiff": 0
+    },
+    {
+      "field": "reserveYes",
+      "predicted": 75307403.27298027,
+      "actual": 75307403.27297853,
+      "diff": -0.0000017434358596801758,
+      "relDiff": -2.3150922537594753e-14
+    },
+    {
+      "field": "reserveNo",
+      "predicted": 80159110.92325594,
+      "actual": 80159110.92325518,
+      "diff": -7.599592208862305e-7,
+      "relDiff": -9.480634355011907e-15
+    },
+    {
+      "field": "totalLpShares",
+      "predicted": 77715000,
+      "actual": 77715000,
+      "diff": 0,
+      "relDiff": 0
+    }
+  ],
+  "sell": {
+    "measurement": "simulated holder: a fresh public key (not the creator), YES moved to it inside the simulation",
+    "simClockUtc": "2026-12-07T09:26:17Z",
+    "slot": 530416772,
+    "simulatedProceedsRaw": "4754718",
+    "whatIfReplayedRaw": "4754718",
+    "diffVsWhatIfRaw": "0",
+    "fromActualStateRaw": "4754718",
+    "diffVsActualStateRaw": "0",
+    "swapFeeRaw": "97035",
+    "marketTransactionsSinceWithdrawal": 0
+  },
+  "transactions": [
+    {
+      "step": "buy $5 YES",
+      "signature": "5wByELRCbB5N3pRudnM8ZTT3h6qCRrL9aue1FomCAFLeZkU35o6bPWtiyTFvM6UWt78sytPF45SiQ1ByxVZ3SGiS"
+    },
+    {
+      "step": "withdraw 50.00% of the pool",
+      "signature": "5vD5jmHtBVU9h4SZaosfUkLbhvh6AvuorvoSE7AqNdNC9ighFtxZPm51MFyMLSCfvAoPkDWJbdad6GMPjomJrVs5"
+    }
+  ],
+  "sellFirstAttempt": {
+    "simClockUtc": "2026-12-07T09:25:14Z",
+    "slot": 530416509,
+    "simulatedProceedsRaw": "4803271",
+    "whatIfReplayedRaw": "4754753",
+    "diffVsWhatIfRaw": "48518",
+    "fromActualStateRaw": "4754753",
+    "diffVsActualStateRaw": "48518",
+    "note": "holder = the dev wallet, which is also the market's creator: its USDC delta includes the creator's half of the 2% fee, so it overstates the sale"
+  }
+}

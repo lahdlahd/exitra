@@ -271,3 +271,38 @@ landing and the balances are **exact**. **Tier:** a wallet we generated, on our 
   (6.00 h before close). The public Exit Clock page shows the same crossing (6 h 0 m before close).
 - **Purpose:** the README's judge path and the demo's fallback, open through judging (ends 15 Dec).
 - **Tier:** our own market, not a creator user.
+
+
+## 13. LP withdrawal vs the Exit Clock's withdrawal what-if — 7 Dec 2026, ~10:25 Lagos
+
+`npx tsx scripts/lp-withdraw-check.ts --market CEfGWmq13jYfiJWcdWmYLGooG4st9scz5nTv3FTURkZH --fraction 0.5` (then `--recheck`).
+Our own market, the dev wallet its only LP. Output: `docs/lp-withdraw/CEfGWmq13jYfiJWcdWmYLGooG4st9scz5nTv3FTURkZH.json`.
+
+- **Market:** planner seed $155.43 ($20 at ≤10% until 6 h before close, 24 h, P 0.5), plan memo in the same transaction
+  [`4epm4Xzo…`](https://solscan.io/tx/4epm4XzoVCnxHXthaYcMkc8WYGAEZUNkDwgdgsXH8X55pzysZsX2TCpNdAXHbFDvA1KrxGpgPDEwKhhKM3hGdzXm?cluster=devnet) → market
+  [`CEfGWmq1…`](https://solscan.io/account/CEfGWmq13jYfiJWcdWmYLGooG4st9scz5nTv3FTURkZH?cluster=devnet).
+- **Position:** $5 of YES bought [`5wByELRC…`](https://solscan.io/tx/5wByELRCbB5N3pRudnM8ZTT3h6qCRrL9aue1FomCAFLeZkU35o6bPWtiyTFvM6UWt78sytPF45SiQ1ByxVZ3SGiS?cluster=devnet): **9.703583 YES**.
+- **What-if before (scenario, the app's own computation, chain time 09:25:10Z):** "50.00% of liquidity withdraws now":
+  selling the 9.703583 YES pays $4.802000 as the pool is → $4.754756 after the withdrawal; the ≤10% crossing moves from
+  0.340 h to 1.361 h before close.
+- **Real withdrawal:** 50% of the LP shares (77,715,000 of 155,430,000)
+  [`5vD5jmHt…`](https://solscan.io/tx/5vD5jmHtBVU9h4SZaosfUkLbhvh6AvuorvoSE7AqNdNC9ighFtxZPm51MFyMLSCfvAoPkDWJbdad6GMPjomJrVs5?cluster=devnet).
+
+| After the withdrawal (exact) | What-if, replayed at the withdrawal's clock | Chain | Diff |
+|---|---|---|---|
+| L₀ (I80F48) | 662,728.1229717 | 662,728.1229717 | **0** |
+| YES reserve (raw) | 75,307,403.27298 | 75,307,403.27298 | 1.7e-6 raw (float rounding) |
+| NO reserve (raw) | 80,159,110.92326 | 80,159,110.92326 | 7.6e-7 raw |
+| LP shares | 77,715,000 | 77,715,000 | **0** |
+| Sell 9.703583 YES, simulated at 09:26:17Z (slot 530,416,772) | 4.754718 mUSDC | 4.754718 mUSDC | **0 raw units** |
+
+- The sell was a keyless `simulateTransaction` (sigVerify off): inside the simulation the YES moved to a fresh public
+  key, which then sold. No market transaction happened between the withdrawal and the simulation.
+- **First attempt, kept for the record:** simulating the sell from the dev wallet itself showed 4.803271, 48,518 raw
+  units more. The dev wallet is also the market's creator, and PREDICT pays the creator half of the 2% swap fee
+  (97,035 / 2, rounded up = 48,518). The extra was the creator's fee, not the sale, so the measurement was moved to a
+  non-creator holder.
+- **Conclusion:** the "X% of liquidity withdraws" what-if is now verified on chain for one real withdrawal (50%), to
+  0 raw units on the sell. Not tested: several LPs, or a withdrawal with residuals owed (`excessYes/No`).
+
+**Tier 5** (simulation; our own market, LP and holder).
