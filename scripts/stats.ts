@@ -52,6 +52,8 @@ const INVITED_TESTERS: Record<string, string> = {
   "3ahzPGaxATmQYCPc6Krbsiv2NFgB4n3RJeJVxkCZh6N3": "invited tester, 7 Dec 2026 (confirmed by Lahd)",
   GzqYn882JRZieuSGoVBZHFh6EzvqEbZurDcHn3v927z2: "invited tester, 7 Dec 2026 (confirmed by Lahd)",
   "8RWfEzZv9N5cM36EWak6VxAGjrrhSWXK1wq1D9RoFbXj": "invited tester, 7 Dec 2026 (confirmed by Lahd)",
+  J5GbcVDcxy2KjeynYoWmvmvNrwYiKKQFZEFWvEpWhfFy: "invited tester, 7 Dec 2026 (confirmed by Lahd)",
+  "7zd8pyAqLJWQbZHCvMAy5eXjLout1xk9AB79NL7AbyYL": "invited tester @_iamfaramade, 7 Dec 2026 (docs/USERS.md, Invited testers)",
 };
 type Creator = { signature: string; time: number; creator: string; market: string; seedUsd: number; depositUsd: number; matched: boolean } & Owner;
 type Guarded = { signature: string; time: number; wallet: string; kind: "guarded swap" | "set_policy"; market: string | null; result: "accepted" | "refused" | "failed" | "ok"; haircutBps: number | null; limitBps: number | null } & Owner;

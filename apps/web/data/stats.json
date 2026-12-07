@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-07T20:22:31Z",
+  "generatedAt": "2026-12-07T20:25:57Z",
   "network": "devnet",
-  "slot": 530580973,
+  "slot": 530581841,
   "scan": {
-    "predictNewestSignature": "4fGNa5depeomvmi1P4c1J498Q6v41hoAQ3SkbGQDh39UAvjJShFNbVYKwa3wWwMcjtn1EC1vWDjbbFhHCDw7Rvhk",
-    "predictScanned": 105354,
+    "predictNewestSignature": "fk1gCAUxxsTsbEgCJazwjVmkRau7DZU89uLv26R6WQnq6pRZpYkCPHTDYk6MBr8fYZfxoNVHhx8xa3BNoD7nUwS",
+    "predictScanned": 105448,
     "predictSince": "2026-12-03T00:00:00Z",
     "guardTxs": 26
   },
@@ -111,7 +111,8 @@
       "depositUsd": 466.28,
       "matched": true,
       "ours": false,
-      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE"
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "invited": true
     },
     {
       "signature": "44XXnEQsEQ19VyR89khoiMLHYiC3ZmKTf5Saa9wVXDzb1Hx8FxNCQXjv4gYGGzstaM5Y8hNGapFkhHiKdvEVGozf",
@@ -122,7 +123,8 @@
       "depositUsd": 411.22,
       "matched": true,
       "ours": false,
-      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE"
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "invited": true
     },
     {
       "signature": "4YxodQ5i5WShAKCQJWCEq4hibESSTY4BJMZyqsMxgP5LZC2sBe3rcCoBqeiFDKxMqwAWzsfJ9251dDpmv8XSVNU7",
@@ -553,6 +555,10 @@
     {
       "n": null,
       "title": "Anonymous · invited tester · 7 Dec 2026"
+    },
+    {
+      "n": null,
+      "title": "@_iamfaramade (X) · invited tester · 7 Dec 2026"
     }
   ],
   "liveRuns": [
