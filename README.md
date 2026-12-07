@@ -59,7 +59,7 @@ may be thin on purpose; the point is that nobody could see it.
 | Engine sell quote vs devnet `simulateTransaction` (M1 gate) | **30/30 exact**, 0 raw units, 5 live markets (`docs/VERIFY.md` §1); recheck after the toolchain upgrade 12/12 (§1b) |
 | Engine vs PREDICT's Rust maths, compiled | 2,880 cases: 2,376 exact (0 raw units), 504 refused by both (`packages/engine/test/chain-harness.test.ts`) |
 | Engine vs the reference oracle and PREDICT's test vectors | `npm run reference`; `packages/engine/test` |
-| JS tests | `npm test`: engine 75, sdk 17, widget 7 (all passing, 6 Dec) |
+| JS tests | `npm test`: engine 77, sdk 17, widget 7 (all passing, 7 Dec) |
 | Guard program tests | `cargo +1.98.1 test -p exitra_guard`: 23 (one failing test per check; rounding against the user on 480 cases) |
 | App preview vs guard program | 0 bp apart on 480 test cases and on every live guarded transaction compared (`LIVE_RUNS` #8–#10) |
 | "X% of liquidity withdraws" what-if vs a real LP withdrawal (50%) | resulting pool state matches; the sell afterwards 0 raw units apart (`LIVE_RUNS` #13) |
