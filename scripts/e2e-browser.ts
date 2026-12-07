@@ -135,7 +135,7 @@ async function main() {
     const name = `EXITRA browser E2E ${new Date().toISOString().slice(0, 16)}Z`;
     await page.getByLabel("Market question").fill(name);
     await page.locator("button", { hasText: "Create market with this seed" }).click();
-    const created = page.locator("p.met, p.unmet").filter({ hasText: /Created and seeded|Failed|rror/ });
+    const created = page.locator("p.met, p.unmet").filter({ hasText: /Created and seeded|Failed|rror|not enough|Not enough|Nothing was sent|nothing moved|expired|cancel/ });
     await created.waitFor({ timeout: 120_000 });
     createdText = await created.innerText();
     log("create:", createdText.replace(/\s+/g, " "));

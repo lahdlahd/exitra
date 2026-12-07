@@ -65,18 +65,18 @@ may be thin on purpose; the point is that nobody could see it.
 | App preview vs guard program | 0 bp apart on 480 test cases and on every live guarded transaction compared (`LIVE_RUNS` #8–#10) |
 | "X% of liquidity withdraws" what-if vs a real LP withdrawal (50%) | resulting pool state matches; the sell afterwards 0 raw units apart (`LIVE_RUNS` #13) |
 | Real-browser E2E on the deployed app (Playwright, burner): plan → create → guarded buy refused → guarded buy lands → Exit Clock | pass (`LIVE_RUNS` #14; `scripts/e2e-browser.ts`) |
-| Live runs on devnet, each with transaction links | `docs/LIVE_RUNS.md` (15 entries) |
+| Live runs on devnet, each with transaction links | `docs/LIVE_RUNS.md` (16 entries) |
 | Secrets | `scripts/secret-scan.mjs` runs before every commit |
 
-### Evidence tiers (honest counts, devnet snapshot 7 Dec 20:12 UTC)
+### Evidence tiers (honest counts, devnet snapshot 7 Dec 20:22 UTC)
 
 | Tier | Counts as | Others | Invited testers (shown apart) | Our own tests (not counted) |
 |---|---|---|---|---|
-| 1. Creator usage (main metric) | seeded a market with the planner's suggestion (memo + matching deposit, found on chain) | **2** | 5 wallets | 5 wallets |
-| 2. Trader usage | wallets that invoked the guard or swapped through the app (memo `exitra:v1`) | **0** | 0 | 5 wallets |
+| 1. Creator usage (main metric) | seeded a market with the planner's suggestion (memo + matching deposit, found on chain) | **2** | 5 wallets | 6 wallets |
+| 2. Trader usage | wallets that invoked the guard or swapped through the app (memo `exitra:v1`) | **0** | 0 | 6 wallets |
 | 3. Integrations | another team's live app shows EXITRA (public link) | **0** | — | — |
 | 4. Feedback | quotes, with permission, named or anonymous (`docs/USERS.md`) | **2** | 1 comment (not counted) | — |
-| 5. Simulations | predictions checked against real devnet transactions | — | — | 15 runs |
+| 5. Simulations | predictions checked against real devnet transactions | — | — | 16 runs |
 
 **2 outside creators so far, 0 outside traders.** On 7 Dec two wallets that are not ours and that Lahd did not invite each
 created a devnet market with the planner's exact seed (first SOL from the app's public sponsor, then the faucet, then one

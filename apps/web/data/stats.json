@@ -1,14 +1,36 @@
 {
-  "generatedAt": "2026-12-07T20:12:09Z",
+  "generatedAt": "2026-12-07T20:22:31Z",
   "network": "devnet",
-  "slot": 530578387,
+  "slot": 530580973,
   "scan": {
-    "predictNewestSignature": "2tzFTJmJpLkVe5A9wuqdahqjWhPzoJSuLdt1NWyxDSFabduPWrXzAktcciKKGbwLsCGnbCdoTD7ujrWuc2Uf9X3U",
-    "predictScanned": 104970,
+    "predictNewestSignature": "4fGNa5depeomvmi1P4c1J498Q6v41hoAQ3SkbGQDh39UAvjJShFNbVYKwa3wWwMcjtn1EC1vWDjbbFhHCDw7Rvhk",
+    "predictScanned": 105354,
     "predictSince": "2026-12-03T00:00:00Z",
-    "guardTxs": 25
+    "guardTxs": 26
   },
   "creators": [
+    {
+      "signature": "2zDJ4oW3iCMpfViUgNfv5S9ZjLXHjWwBjNSff7n8iUiUfr69Lopce1gn34D5xCKCgeB8MXWUqe69b52BgZXTAsHL",
+      "time": 1796674872,
+      "creator": "5vsg6PFakVhnJRZVp7EbQcmX5kPsF8aacPT8MdspNN61",
+      "market": "AqKS1K3oVaZ4axGR6EefY1puEXTQUea7xL8bzximoepC",
+      "seedUsd": 388.57,
+      "depositUsd": 388.57,
+      "matched": true,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "5XNsFrzzFm7rEKq2avUYWbHtzM1HanTcxUFd4EjeNQBkqf8yFNYNYDtW4PoB3cb4EPyyecDgcjLMN29st64vR3Y9",
+      "time": 1796674525,
+      "creator": "5vsg6PFakVhnJRZVp7EbQcmX5kPsF8aacPT8MdspNN61",
+      "market": "ASXmh3W6w8owzw6ey4Hv2hqtDhTupqwnQuj5AYqGKZrM",
+      "seedUsd": 388.57,
+      "depositUsd": 388.57,
+      "matched": true,
+      "ours": true,
+      "funder": null
+    },
     {
       "signature": "sNfsVkvnzPh5bYNt9T2PQj9wmQnCysdXYvVKvNUN144pNoi2XXyozCuYxg11Gbc8CXLxJAagoqSejDiWLZahZXk",
       "time": 1796672968,
@@ -181,6 +203,18 @@
     }
   ],
   "guarded": [
+    {
+      "signature": "2NriAoexfh1f8ADTeirRXxUtXUmhKHaANyuAn7stnGyeG7YNDfJZbY1WptcgzPHEJX1WN5u4vU9SEhtTziCKoSaV",
+      "time": 1796674881,
+      "wallet": "5vsg6PFakVhnJRZVp7EbQcmX5kPsF8aacPT8MdspNN61",
+      "kind": "guarded swap",
+      "market": "AqKS1K3oVaZ4axGR6EefY1puEXTQUea7xL8bzximoepC",
+      "result": "accepted",
+      "haircutBps": 561,
+      "limitBps": 1000,
+      "ours": true,
+      "funder": null
+    },
     {
       "signature": "3qdvoQEstZfAiGEY53Q4VjVTyPG5GZzLE3r5MfeuMcCYY82NiseRKThXkNez8Zxoeka8gAgkWvuAm9kqUzks8uDj",
       "time": 1796643165,
@@ -448,6 +482,14 @@
   ],
   "appSwaps": [
     {
+      "signature": "2NriAoexfh1f8ADTeirRXxUtXUmhKHaANyuAn7stnGyeG7YNDfJZbY1WptcgzPHEJX1WN5u4vU9SEhtTziCKoSaV",
+      "time": 1796674881,
+      "wallet": "5vsg6PFakVhnJRZVp7EbQcmX5kPsF8aacPT8MdspNN61",
+      "guarded": true,
+      "ours": true,
+      "funder": null
+    },
+    {
       "signature": "3qdvoQEstZfAiGEY53Q4VjVTyPG5GZzLE3r5MfeuMcCYY82NiseRKThXkNez8Zxoeka8gAgkWvuAm9kqUzks8uDj",
       "time": 1796643165,
       "wallet": "HhC2d7tVP3mQLMM5XXv8Wod9UXveFoEYgBKJSgFSVVDE",
@@ -573,6 +615,10 @@
     {
       "n": 15,
       "title": "Slow signer and plain-language errors: fix after Lahd's Phantom test — 7 Dec 2026, ~11:30 Lagos"
+    },
+    {
+      "n": 16,
+      "title": "Browser E2E after the navigation and help release — 7 Dec 2026, ~21:20 Lagos"
     }
   ]
 }

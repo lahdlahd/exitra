@@ -431,3 +431,33 @@ Correction (7 Dec): this record first said $40 for the refused buy. The screen r
   The Exit Clock then showed "Stops being exitable at ≤10% in 20 h 11 m (2 h 45 m before close)" (scenario). The
   burner held 62.39 mUSDC, not #14's 62.33: it created this market, so it received 0.05 in creator fees from Lahd's
   $5 buy (#14b).
+
+## 16. Browser E2E after the navigation and help release — 7 Dec 2026, ~21:20 Lagos
+
+**What changed:** testers found the app hard to navigate. This release adds "Trade on it →" after create, "Trade" buttons to the
+Exit Clock's `#trade` panel (which now shows "Connect a wallet to trade" with the connect choices instead of hiding),
+"?" help on `/plan`, the market pages and `/stats`, a Phantom "unknown site" note, and three numbered steps on the home page.
+No maths changed.
+
+**Run 1** (deployment of `9979d8f`): burner `5vsg6P…` (ours, listed in `scripts/stats.ts`), funded by the app's sponsor and the faucet.
+It created market `ASXmh3W6…` ([`5XNsFrzz…`](https://solscan.io/tx/5XNsFrzzFm7rEKq2avUYWbHtzM1HanTcxUFd4EjeNQBkqf8yFNYNYDtW4PoB3cb4EPyyecDgcjLMN29st64vR3Y9?cluster=devnet)),
+then **failed**: clicking "Trade on it →" opened the Exit Clock **without** `#trade`, because a client-side `<Link>` dropped the hash.
+Fixed in `cc8717b` (plain `<a>` for cross-page hash links) and redeployed.
+
+**Run 2** (deployment of `cc8717b`), the same burner, with 0.05 SOL for fees from the dev wallet
+([`5FdvwBae…`](https://solscan.io/tx/5FdvwBaeXL38p6Cxzv7zniGx2sLxTpDfFcSM4sixi9msKGX1Tg1MMEP58MGvEWwQF3YyniaRNgNxRekSuaDkE1ok?cluster=devnet))
+because the faucet answered 429:
+- **Create** (planner defaults $50 / 10% / 6 h / 24 h → seed $388.57): market `AqKS1K3o…`
+  ([`2zDJ4oW3…`](https://solscan.io/tx/2zDJ4oW3iCMpfViUgNfv5S9ZjLXHjWwBjNSff7n8iUiUfr69Lopce1gn34D5xCKCgeB8MXWUqe69b52BgZXTAsHL?cluster=devnet)).
+- **"Trade on it →"** went to `/m/AqKS1K3o…/position?network=devnet&usd=50&limit=0.1&window=6#trade`.
+
+| Guarded buy, limit 10%, next 1 h | Preview (scenario) | Result | Balances (exact) |
+|---|---|---|---|
+| $200 | fails, 12.75% | **Refused by the guard** (12.75% vs 10.00%), nothing moved | 222.86 → 222.86 mUSDC, 0 → 0 YES |
+| $50 | passes, 5.61% | **Landed** [`2NriAoex…`](https://solscan.io/tx/2NriAoexfh1f8ADTeirRXxUtXUmhKHaANyuAn7stnGyeG7YNDfJZbY1WptcgzPHEJX1WN5u4vU9SEhtTziCKoSaV?cluster=devnet) | 222.86 → 173.36 mUSDC, 0 → 94.356041 YES |
+
+The Exit Clock then showed "Stops being exitable at ≤10% in 19 h 23 m (4 h 37 m before close)" (scenario).
+
+**390 px check (production, iPhone 13 profile):** home, `/plan`, risk report, Exit Clock and `/stats` have no horizontal
+overflow and no page errors; each "?" opens its panel; "Trade ↓" scrolls `#trade` into view below the header; a `#trade`
+link with no wallet shows "Connect a wallet to trade"; `/stats` shows 5 "invited tester" badges.
