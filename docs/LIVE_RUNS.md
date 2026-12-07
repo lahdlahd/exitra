@@ -350,7 +350,25 @@ generated and kept in the browser; the script never read its secret key.
      from #13's market [`3UqvPBPS…`](https://solscan.io/tx/3UqvPBPSy1fx8UDj6awYjXKij5pxPqk8pgDxvB1ZVsiEddWMtshrwhrQ8GWd9Lsebv5jCkawRd1a5jod2bfAAiaP?cluster=devnet)
      and redeemed 160.33 YES+NO pairs [`AwAAvFE8…`](https://solscan.io/tx/AwAAvFE8fvdSRmZrYB3T86yAbmKrnvK9uirD5csK1ABZnUREYg6b3ZhfmShLjNzy4hCuADXtx6gWwntSCwJHYhH?cluster=devnet).
 
-**Tier 5** (our own burner, market and trades). Phantom was not tested here; that is a manual check.
+**Tier 5** (our own burner, market and trades).
+
+### 14b. Manual Phantom check on the same market — 7 Dec 2026, ~11:40 Lagos
+
+Lahd, by hand, with **our own Phantom wallet** `HhC2d7tVP3mQLMM5XXv8Wod9UXveFoEYgBKJSgFSVVDE` (tier 5: our own wallet, not
+a user). Production was `38a5fce`, before the #15 fixes. Funding: 50 mUSDC from the dev wallet
+[`2iBWTb4W…`](https://solscan.io/tx/2iBWTb4WLex2veDZF4P1BmK1U2jrpe6rZWNxcR74TaF73C64LQW1eiRGf5rMQFzC4uEdZzH3mG3hUvNBogL7oeRq?cluster=devnet);
+0.05 SOL from the app's sponsor [`2Tc88FrT…`](https://solscan.io/tx/2Tc88FrT6ZJ5xmUYQHAfuuNFhMt7MnSC3k13bvZSQsAbCSUzVujNgGoysY7xrzusW9YXc33QZ8fFGLJagESHdmpt?cluster=devnet).
+Guarded buys, 10% for the next 1 h:
+
+| Guarded buy | Preview (scenario) | Result |
+|---|---|---|
+| $40 YES | fails, 12.09% | **Refused by the guard**; nothing landed (no transaction in Phantom's history); 50 mUSDC unchanged |
+| $5 YES | passes | **Landed** [`3Kqh8b8k…`](https://solscan.io/tx/3Kqh8b8kDdAEDbGrTWXhrh24rCZTxqpoLAydjBFFNJaPTafo5MXchpwNAPPzYkQnrPU3JFQNodZZuduzmjjdCkrr?cluster=devnet) (10:40:12Z, memo `exitra:v1`). The guard's log: `haircut_bps=379 limit_bps=1000`; mUSDC 50 → 45, YES 0 → 9.190831 |
+
+- **Exit Clock afterwards:** 9.190831 YES, exit loss now 3.73% (exact). "Stops being exitable … 1 h 5 m before close"
+  (scenario).
+- **Two bugs found.** The first attempt was signed more than 60 s after Preview and failed with "Blockhash not found".
+  The app showed raw developer text ("Simulation failed… call `getLogs()`"). Both are fixed in #15.
 
 ## 15. Slow signer and plain-language errors: fix after Lahd's Phantom test — 7 Dec 2026, ~11:30 Lagos
 
