@@ -370,6 +370,18 @@ Guarded buys, 10% for the next 1 h:
 - **Two bugs found.** The first attempt was signed more than 60 s after Preview and failed with "Blockhash not found".
   The app showed raw developer text ("Simulation failed… call `getLogs()`"). Both are fixed in #15.
 
+### 14c. Manual Phantom check, repeated on the fixed build — 7 Dec 2026, 12:32 Lagos
+
+Lahd, with the same wallet (our own; tier 5), on production after #15 (`574eed2`), recorded on screen for the demo
+video. Guarded buys, 10% for the next 1 h, holding 9.190831 YES from #14b:
+
+| Guarded buy | Preview (scenario) | Result |
+|---|---|---|
+| $40 YES (70.443236 YES quoted) | fails: 79.63 YES would lose **13.40%** | "Refused by the guard: … would lose 13.40% … (limit 10.00%) … nothing moved", in plain language; no transaction |
+| $5 YES (8.703340 YES quoted) | passes: 17.89 YES would lose **5.32%** | **Landed** [`3qdvoQEs…`](https://solscan.io/tx/3qdvoQEstZfAiGEY53Q4VjVTyPG5GZzLE3r5MfeuMcCYY82NiseRKThXkNez8Zxoeka8gAgkWvuAm9kqUzks8uDj?cluster=devnet) (11:32:45Z): guard log `haircut_bps=533 limit_bps=1000`; mUSDC 45 → 40, YES 9.190831 → 17.894165 |
+
+The preview (5.32%) and the program (533 bps) differ by 1 bp; the program rounds against the user (+2 bps).
+
 ## 15. Slow signer and plain-language errors: fix after Lahd's Phantom test — 7 Dec 2026, ~11:30 Lagos
 
 **What Lahd's Phantom test found** (production, `38a5fce`):

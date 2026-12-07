@@ -25,7 +25,7 @@ may be thin on purpose; the point is that nobody could see it.
 ## 2. Judge path (60 seconds)
 
 1. **Plan a market** (https://exitra-lahds-projects.vercel.app/plan?network=devnet): the defaults ($100, ≤10%, 6 h before close, 7-day market, price 0.5)
-   give **$2,056.10**. Set the length to 24 h: $777.13. Tick the price range 0.3–0.7: $4,862.85. The page explains the binding side.
+   give **$2,056.10**. Set the length to 24 h: $777.14. Tick the price range 0.3–0.7: $4,862.85. The page explains the binding side.
 2. **Risk report for our demo market** (https://exitra-lahds-projects.vercel.app/m/D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR?network=devnet&position=25&limit=0.1&window=6):
    seeded with the planner's $673.02 so $25 exits at ≤10% until 6 h before close (`LIVE_RUNS` #12; open until 17 Dec). Position sizes exitable at ≤5/10/20% now and at
    24 h / 6 h / 1 h before close, stamped with the slot. Paste any market address on the home page for the same report; mainnet markets work too,
