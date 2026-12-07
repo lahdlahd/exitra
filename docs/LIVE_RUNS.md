@@ -306,3 +306,48 @@ Our own market, the dev wallet its only LP. Output: `docs/lp-withdraw/CEfGWmq13j
   0 raw units on the sell. Not tested: several LPs, or a withdrawal with residuals owed (`excessYes/No`).
 
 **Tier 5** (simulation; our own market, LP and holder).
+
+## 14. Real-browser E2E on the deployed app: planner → create market → guarded buy refused → guarded buy lands → Exit Clock — 7 Dec 2026, ~10:45 Lagos
+
+`npx tsx scripts/e2e-browser.ts --fund-from-dev 145 --plan-position 10 --plan-hours 24 --refuse-usd 60 --accept-usd 5 --profile <dir>`.
+Playwright (Chromium 1.65.2, headless) clicked through https://exitra-lahds-projects.vercel.app (deployment
+`dpl_HRadEz6stLEP3TDxwM6UH5KCnLv6`, commit `ca651da`) with the app's own **devnet burner wallet**. The burner was
+generated and kept in the browser; the script never read its secret key.
+
+- **Burner** `gpyX1Fdtuv6NaQt9Sn51Zx7e5fAaFgmEb8MKVVojxEF`. "Get devnet SOL + mUSDC" gave 0.05 SOL from the sponsor;
+  PREDICT's faucet answered HTTP 429 (it had hit its daily cap: "try again in 9 h"), so the dev wallet sent the
+  burner 145 mUSDC [`E6noDxRD…`](https://solscan.io/tx/E6noDxRDgVUoMGf8K5yG3hnBVW9X1fAZYkrg1Dd3UAQ77qtndR9BYk1cp67bNnpHPveEZsLH8RQT9KDqXX3H2qY?cluster=devnet).
+- **Planner** (/plan): $10 at ≤10% until 6 h before close, 24 h market, P 0.5 → **$77.72** (scenario).
+  "Create market with this seed", signed by the burner in the page:
+  [`4YxodQ5i…`](https://solscan.io/tx/4YxodQ5i5WShAKCQJWCEq4hibESSTY4BJMZyqsMxgP5LZC2sBe3rcCoBqeiFDKxMqwAWzsfJ9251dDpmv8XSVNU7?cluster=devnet) → market
+  [`5PHyp7Ey…`](https://solscan.io/account/5PHyp7EyZb43do4QAVSKTVEMGA2ek2nB4qbVXHPSBam1?cluster=devnet), memo
+  `exitra:plan:v1 … pos=10 lim=0.1 win=21600 len=86400 p0=0.5 band=0.5 seed=77.72`.
+- **Trade panel** on the Exit Clock page, "Guard this trade on chain" ticked, 10% for the next 1 h. Amounts chosen from
+  the engine before the run so the outcome is clear-cut ($60 → 15.68%, $5 → 3.92%; $30 would have been 10.82%):
+
+| Guarded buy | Preview in the app (scenario) | Result | Burner balances |
+|---|---|---|---|
+| $60 of YES | fails: 98.24 YES would lose **15.68%** to exit 1 h from now | **Refused by the guard** at preflight: "after this trade your position would lose 15.68% … (limit 10.00%). The transaction was rejected before it landed; nothing moved." No signature exists. | 67.28 mUSDC → 67.28 · 0 YES → 0 |
+| $5 of YES | passes: 9.61 YES would lose **3.92%** to exit 1 h from now | **Landed** [`2wc5igB8…`](https://solscan.io/tx/2wc5igB87adUtK2jnDBN7Ec9hxuUSGeNnxb5YE4r1wbbUAgrgDU7vsKZJQLpKXH82TbZbVBKSuHR645f3pwqd1Xb?cluster=devnet) | 67.28 → 62.33 mUSDC · 0 → 9.610842 YES |
+
+- The $5 buy cost 4.95 mUSDC, not 5.00: the burner created this market, and PREDICT pays the creator half of the 2% fee
+  (the same effect as in #13).
+- **Exit Clock** then re-rendered for the position held (`?tokens=9.610842`): "Stops being exitable at ≤10% in
+  22 h 42 m (2026-12-08T08:28:23Z, 1 h 17 m before close)" (scenario). The chart rendered. The largest-LP what-if
+  (the burner holds 100% of the pool) read "pool would be empty: nothing can be exited".
+- **Unlike #10**, the refusal happened at preflight: the app sends with preflight on, so the guard's `ExitUnsafe`
+  stops the transaction before it reaches the chain. #10 recorded the on-chain refusal.
+- **Found and fixed during the run:** React hydration error #418 on every page once a burner was stored. The header's
+  wallet button hydrated after the wallet was restored, so it rendered "burner …" where the server had rendered
+  "Connect wallet". The button now waits until mounted (`components/Wallet.tsx`); recheck: no errors. Fixed after this run, in a later commit.
+- **Earlier attempts, for the record:**
+  1. 09:05Z: stopped when the faucet refused (HTTP 429); the burner held only the sponsor's 0.05 SOL.
+  2. 09:39Z: the dev wallet sent a burner 145 mUSDC
+     [`ufWUcw9U…`](https://solscan.io/tx/ufWUcw9UJGg6BA2qCpKuP8Nk574wpYaDv9R4D2S96XnrhoY1p37FC4fjeL4pHDLBPF8fZbTpawgXiGhKp9WPhQz?cluster=devnet). The script then
+     timed out finding the Create button (Playwright's role lookup misses buttons inside a `<label>`; fixed with a
+     text locator). That burner (`7GwCBbZa…`) lived in a throwaway browser profile, so its 145 mUSDC is unrecoverable.
+     The script now keeps a profile (`--profile`). To fund the third run, the dev wallet withdrew its remaining LP
+     from #13's market [`3UqvPBPS…`](https://solscan.io/tx/3UqvPBPSy1fx8UDj6awYjXKij5pxPqk8pgDxvB1ZVsiEddWMtshrwhrQ8GWd9Lsebv5jCkawRd1a5jod2bfAAiaP?cluster=devnet)
+     and redeemed 160.33 YES+NO pairs [`AwAAvFE8…`](https://solscan.io/tx/AwAAvFE8fvdSRmZrYB3T86yAbmKrnvK9uirD5csK1ABZnUREYg6b3ZhfmShLjNzy4hCuADXtx6gWwntSCwJHYhH?cluster=devnet).
+
+**Tier 5** (our own burner, market and trades). Phantom was not tested here; that is a manual check.

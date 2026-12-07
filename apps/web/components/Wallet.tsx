@@ -168,13 +168,18 @@ export function WalletButton() {
   const sp = useSearchParams();
   const network = sp.get("network") === "mainnet" ? "mainnet" : sp.get("network") === "devnet" ? "devnet" : process.env.NEXT_PUBLIC_DEFAULT_NETWORK === "mainnet" ? "mainnet" : "devnet";
   const [open, setOpen] = useState(false);
+  // The header hydrates inside a Suspense boundary, after WalletProvider may already have restored a wallet from
+  // localStorage; render the server's "Connect wallet" until mounted so hydration matches (React error #418).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   if (network !== "devnet") return null; // mainnet is read-only: no wallet UI at all
+  const address = mounted ? w.address : null;
   return (
     <div className="wallet">
-      {w.address ? (
+      {address ? (
         <button className="ghost small" onClick={() => setOpen(!open)}>
           {w.kind === "burner" ? "burner " : "phantom "}
-          {w.address.slice(0, 4)}…{w.address.slice(-4)}
+          {address.slice(0, 4)}…{address.slice(-4)}
         </button>
       ) : (
         <button className="small" onClick={() => setOpen(!open)}>Connect wallet</button>

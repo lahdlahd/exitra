@@ -17,6 +17,14 @@ const arg = (k: string, d: string) => (argv.includes(k) ? argv[argv.indexOf(k) +
 const base = arg("--base", "https://exitra-lahds-projects.vercel.app").replace(/\/$/, "");
 const shots = arg("--shots", "./e2e-shots");
 const headed = argv.includes("--headed");
+const planPosition = arg("--plan-position", "50");
+const planHours = arg("--plan-hours", "24");
+const refuseUsd = arg("--refuse-usd", "300");
+const acceptUsd = arg("--accept-usd", "50");
+/** --fund-from-dev <usd>: devnet's faucet can hit a global daily cap; send the burner mUSDC from the devnet dev wallet
+ *  instead (scripts/lib/devnet.ts loads that key itself; it is never printed). */
+const fundFromDev = argv.includes("--fund-from-dev") ? Number(arg("--fund-from-dev", "0")) : 0;
+const needUsdc = Number(arg("--need-usdc", fundFromDev ? String(fundFromDev) : "500"));
 mkdirSync(shots, { recursive: true });
 
 const t0 = Date.now();
@@ -29,13 +37,34 @@ async function balances(wallet: string, market?: string) {
   return r.json();
 }
 
+let fundSig: string | null = null;
+async function sendUsdcFromDev(to: string, usd: number) {
+  const { devnet, COLLATERAL_MINT } = await import("./lib/devnet.ts");
+  const { PublicKey, Transaction, sendAndConfirmTransaction } = await import("@solana/web3.js");
+  const spl = await import("@solana/spl-token");
+  const { connection, payer } = await devnet();
+  const owner = new PublicKey(to);
+  const dst = spl.getAssociatedTokenAddressSync(COLLATERAL_MINT, owner, true);
+  const src = spl.getAssociatedTokenAddressSync(COLLATERAL_MINT, payer.publicKey, true);
+  const tx = new Transaction().add(
+    spl.createAssociatedTokenAccountIdempotentInstruction(payer.publicKey, dst, owner, COLLATERAL_MINT),
+    spl.createTransferInstruction(src, dst, payer.publicKey, BigInt(Math.round(usd * 1e6))),
+  );
+  return sendAndConfirmTransaction(connection, tx, [payer], { commitment: "confirmed" });
+}
+
 async function shot(page: Page, name: string) {
   await page.screenshot({ path: `${shots}/${name}.png`, fullPage: true });
 }
 
 async function main() {
-  const browser = await chromium.launch({ headless: !headed });
-  const page = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  // a saved profile keeps the burner (localStorage) across runs, so a failed run does not strand its funds
+  const profile = arg("--profile", "");
+  const ctx = profile
+    ? await chromium.launchPersistentContext(profile, { headless: !headed, viewport: { width: 1280, height: 900 } })
+    : await (await chromium.launch({ headless: !headed })).newContext({ viewport: { width: 1280, height: 900 } });
+  const browser = { close: () => ctx.close() };
+  const page = ctx.pages()[0] ?? (await ctx.newPage());
   page.on("pageerror", (e) => log("PAGE ERROR:", e.message.slice(0, 200)));
 
   // 1. planner + burner
@@ -49,22 +78,27 @@ async function main() {
   const fundMsg = page.locator(".wallet-pop p.muted").filter({ hasText: /SOL|faucet|mUSDC/ }).last();
   await fundMsg.waitFor({ timeout: 60_000 });
   log("fund:", await fundMsg.innerText());
+  if (fundFromDev > 0) {
+    const sig = await sendUsdcFromDev(wallet, fundFromDev);
+    log(`dev wallet → burner: ${fundFromDev} mUSDC · signature: ${sig}`);
+    fundSig = sig;
+  }
   let b: any;
   for (let i = 0; i < 40; i++) {
     b = await balances(wallet);
-    if (b.sol > 0 && Number(b.usdcRaw) >= 500e6) break;
+    if (b.sol > 0 && Number(b.usdcRaw) >= needUsdc * 1e6) break;
     await sleep(3000);
   }
   log(`balances: ${b.sol} SOL · ${Number(b.usdcRaw) / 1e6} mUSDC`);
-  if (!(Number(b.usdcRaw) >= 500e6)) throw new Error("burner not funded with mUSDC");
+  if (!(Number(b.usdcRaw) >= needUsdc * 1e6)) throw new Error("burner not funded with mUSDC");
   await page.keyboard.press("Escape");
   await page.locator(".wallet button").first().click(); // close the popover
 
   const fill = async (label: string, v: string) => page.getByLabel(label, { exact: false }).fill(v);
-  await fill("Target position (USD)", "50");
+  await fill("Target position (USD)", planPosition);
   await fill("Max exit loss (%)", "10");
   await fill("Stay exitable until (h before close)", "6");
-  await fill("Market length (h)", "24");
+  await fill("Market length (h)", planHours);
   await fill("Seed price (YES)", "0.5");
   await sleep(500);
   const seedLine = (await page.locator("text=Minimum seed").locator("xpath=..").innerText()).replace(/\s+/g, " ");
@@ -73,7 +107,7 @@ async function main() {
 
   const name = `EXITRA browser E2E ${new Date().toISOString().slice(0, 16)}Z`;
   await page.getByLabel("Market question").fill(name);
-  await page.getByRole("button", { name: "Create market with this seed" }).click();
+  await page.locator("button", { hasText: "Create market with this seed" }).click();
   const created = page.locator("p.met, p.unmet").filter({ hasText: /Created and seeded|Failed|rror/ });
   await created.waitFor({ timeout: 120_000 });
   const createdText = await created.innerText();
@@ -88,19 +122,19 @@ async function main() {
   // 2. Exit Clock page of the new market, trade panel
   await page.goto(`${base}/m/${market}/position?network=devnet&usd=50&limit=0.1`);
   await page.getByRole("heading", { name: /Exit Clock/ }).waitFor();
-  await page.getByRole("button", { name: "Preview" }).waitFor({ timeout: 30_000 });
-  const panel = page.locator(".card").filter({ has: page.getByRole("button", { name: "Preview" }) });
+  await page.locator("button", { hasText: "Preview" }).waitFor({ timeout: 30_000 });
+  const panel = page.locator(".card").filter({ has: page.locator("button", { hasText: "Preview" }) });
   await panel.getByLabel("Exitable for at least the next (h)").fill("1");
   await panel.getByRole("checkbox").check();
 
   async function guardedBuy(usd: string) {
     await panel.getByLabel("mUSDC to spend").fill(usd);
-    await panel.getByRole("button", { name: "Preview" }).click();
+    await panel.locator("button", { hasText: "Preview" }).click();
     const check = panel.locator("p.met, p.unmet").filter({ hasText: "the same check the guard enforces" });
     await check.waitFor({ timeout: 60_000 });
     const checkText = (await check.innerText()).replace(/\s+/g, " ");
     const before = await balances(wallet, market);
-    await panel.getByRole("button", { name: /Sign anyway|Sign and send/ }).click();
+    await panel.locator("button", { hasText: /Sign anyway|Sign and send/ }).click();
     const status = panel.locator("p.met, p.unmet").filter({ hasText: /Refused by the guard|Confirmed on devnet|Failed|rror|reject/ }).last();
     await status.waitFor({ timeout: 120_000 });
     await sleep(2500);
@@ -110,16 +144,16 @@ async function main() {
     return { checkText, statusText, sig, before, after };
   }
 
-  const refused = await guardedBuy("300");
-  log("$300 preview:", refused.checkText);
-  log("$300 result:", refused.statusText, "· signature:", refused.sig ?? "none (rejected before landing)");
-  log(`$300 balances: mUSDC ${Number(refused.before.usdcRaw) / 1e6} → ${Number(refused.after.usdcRaw) / 1e6} · YES ${Number(refused.before.yesRaw ?? 0) / 1e6} → ${Number(refused.after.yesRaw ?? 0) / 1e6}`);
+  const refused = await guardedBuy(refuseUsd);
+  log(`$${refuseUsd} preview:`, refused.checkText);
+  log(`$${refuseUsd} result:`, refused.statusText, "· signature:", refused.sig ?? "none (rejected before landing)");
+  log(`$${refuseUsd} balances: mUSDC ${Number(refused.before.usdcRaw) / 1e6} → ${Number(refused.after.usdcRaw) / 1e6} · YES ${Number(refused.before.yesRaw ?? 0) / 1e6} → ${Number(refused.after.yesRaw ?? 0) / 1e6}`);
   await shot(page, "3-refused");
 
-  const accepted = await guardedBuy("50");
-  log("$50 preview:", accepted.checkText);
-  log("$50 result:", accepted.statusText, "· signature:", accepted.sig);
-  log(`$50 balances: mUSDC ${Number(accepted.before.usdcRaw) / 1e6} → ${Number(accepted.after.usdcRaw) / 1e6} · YES ${Number(accepted.before.yesRaw ?? 0) / 1e6} → ${Number(accepted.after.yesRaw ?? 0) / 1e6}`);
+  const accepted = await guardedBuy(acceptUsd);
+  log(`$${acceptUsd} preview:`, accepted.checkText);
+  log(`$${acceptUsd} result:`, accepted.statusText, "· signature:", accepted.sig);
+  log(`$${acceptUsd} balances: mUSDC ${Number(accepted.before.usdcRaw) / 1e6} → ${Number(accepted.after.usdcRaw) / 1e6} · YES ${Number(accepted.before.yesRaw ?? 0) / 1e6} → ${Number(accepted.after.yesRaw ?? 0) / 1e6}`);
 
   // 3. the Exit Clock re-renders for the position held
   await page.waitForURL(/tokens=/, { timeout: 30_000 });

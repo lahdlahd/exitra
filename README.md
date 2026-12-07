@@ -63,7 +63,8 @@ may be thin on purpose; the point is that nobody could see it.
 | Guard program tests | `cargo +1.98.1 test -p exitra_guard`: 23 (one failing test per check; rounding against the user on 480 cases) |
 | App preview vs guard program | 0 bp apart on 480 test cases and on every live guarded transaction compared (`LIVE_RUNS` #8–#10) |
 | "X% of liquidity withdraws" what-if vs a real LP withdrawal (50%) | resulting pool state matches; the sell afterwards 0 raw units apart (`LIVE_RUNS` #13) |
-| Live runs on devnet, each with transaction links | `docs/LIVE_RUNS.md` (13 entries) |
+| Real-browser E2E on the deployed app (Playwright, burner): plan → create → guarded buy refused → guarded buy lands → Exit Clock | pass (`LIVE_RUNS` #14; `scripts/e2e-browser.ts`) |
+| Live runs on devnet, each with transaction links | `docs/LIVE_RUNS.md` (14 entries) |
 | Secrets | `scripts/secret-scan.mjs` runs before every commit |
 
 ### Evidence tiers (honest counts, devnet snapshot 6 Dec 20:41 UTC)
@@ -74,7 +75,7 @@ may be thin on purpose; the point is that nobody could see it.
 | 2. Trader usage | wallets that invoked the guard or swapped through the app (memo `exitra:v1`) | **0** | 2 wallets |
 | 3. Integrations | another team's live app shows EXITRA (public link) | **0** | — |
 | 4. Feedback | quotes, with permission, named or anonymous (`docs/USERS.md`) | **2** | — |
-| 5. Simulations | predictions checked against real devnet transactions | — | 13 runs |
+| 5. Simulations | predictions checked against real devnet transactions | — | 14 runs |
 
 **0 outside users so far.** The two tier-4 entries are feedback from Polymarket traders, not usage.
 Outreach: we messaged PREDICT's maintainer and prediction-market traders privately; two traders replied with
