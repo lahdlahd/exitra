@@ -2,7 +2,7 @@
 
 **Exit liquidity for PREDICT pm-AMM markets: creators plan it, traders watch it, the chain enforces it.**
 
-Live app (devnet): **https://exitra-lahds-projects.vercel.app** · Solana Perps and Prediction Markets Hackathon, Dec 2026 · all work built during the hackathon.
+Live app (devnet; mainnet read-only): **https://exitra-lahds-projects.vercel.app** · Solana Perps and Prediction Markets Hackathon, Dec 2026 · all work built during the hackathon.
 
 ## 1. The real user and the problem
 
@@ -25,10 +25,11 @@ may be thin on purpose; the point is that nobody could see it.
 ## 2. Judge path (60 seconds)
 
 1. **Plan a market** (https://exitra-lahds-projects.vercel.app/plan?network=devnet): the defaults ($100, ≤10%, 6 h before close, 7-day market, price 0.5)
-   give **$2,056**. Set the length to 24 h: $777. Tick the price range 0.3–0.7: $4,863. The page explains the binding side.
+   give **$2,056.10**. Set the length to 24 h: $777.13. Tick the price range 0.3–0.7: $4,862.85. The page explains the binding side.
 2. **Risk report for our demo market** (https://exitra-lahds-projects.vercel.app/m/D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR?network=devnet&position=25&limit=0.1&window=6):
    seeded with the planner's $673.02 so $25 exits at ≤10% until 6 h before close (`LIVE_RUNS` #12; open until 17 Dec). Position sizes exitable at ≤5/10/20% now and at
-   24 h / 6 h / 1 h before close, stamped with the slot. Paste any market address on the home page for the same report.
+   24 h / 6 h / 1 h before close, stamped with the slot. Paste any market address on the home page for the same report; mainnet markets work too,
+   read-only (`?network=mainnet`).
 3. **Exit Clock for a position** (https://exitra-lahds-projects.vercel.app/m/D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR/position?network=devnet&usd=25&limit=0.1): $25 stops being
    exitable at ≤10% 6 h before close, as planned; "largest LP leaves" shows how fast that moves.
 4. **The chain refuses an unsafe trade**: a new trader at a 10% limit, next 1 h. The $300 buy was refused on chain with
@@ -38,7 +39,8 @@ may be thin on purpose; the point is that nobody could see it.
    [`4GhzohvX…`](https://solscan.io/tx/4GhzohvXfyYgY4Q6KbTF7d2FvsbffG1zxz5weQQ3Bp353n97cXooaGCPaQizkd1ysNUBQA4wPGjQwQ8qk7Rw4bG4?cluster=devnet)
    (`docs/LIVE_RUNS.md` #10).
 5. **A prediction checked against the chain**: the planner sized a market so $50 exits at 10% at 6 h before close; the
-   chain-exact sell at that moment lost **9.99981%** (`LIVE_RUNS` #6). In the 24 h live run, all 4 simulated sells taken
+   chain-exact sell at 6 h before close lost **9.99981%**, computed after the fact from the unchanged market state (no
+   trades in between) (`LIVE_RUNS` #6). In the 24 h live run, all 4 simulated sells taken
    (24 h to 6.8 h before close) matched the clock's seed-time prediction to **0 raw units** (`LIVE_RUNS` #11).
 6. **Evidence** (https://exitra-lahds-projects.vercel.app/stats): usage from the chain, in tiers, never added together.
 
@@ -48,14 +50,14 @@ may be thin on purpose; the point is that nobody could see it.
   PREDICT's own maths on them, so "exact" means exact (`docs/VERIFY.md`).
 - Atomic transactions make **trade + guard one unit**: `[swap, assert_exit_safe]` either lands safe or reverts whole.
 - `simulateTransaction` lets anyone check a quote against the real program without signing: the live run's checkpoints
-  (`scripts/live-run-24h.ts check`) use only a public key and run unattended in CI.
+  (`scripts/live-run-24h.ts check`) use only a public key and ran unattended in CI during the 24 h live run.
 
 ## 4. Quality of execution
 
 | Check | Result |
 |---|---|
 | Engine sell quote vs devnet `simulateTransaction` (M1 gate) | **30/30 exact**, 0 raw units, 5 live markets (`docs/VERIFY.md` §1); recheck after the toolchain upgrade 12/12 (§1b) |
-| Engine vs PREDICT's Rust maths, compiled | 2,880 cases (`packages/engine/test/chain-harness.test.ts`) |
+| Engine vs PREDICT's Rust maths, compiled | 2,880 cases: 2,376 exact (0 raw units), 504 refused by both (`packages/engine/test/chain-harness.test.ts`) |
 | Engine vs the reference oracle and PREDICT's test vectors | `npm run reference`; `packages/engine/test` |
 | JS tests | `npm test`: engine 75, sdk 17, widget 7 (all passing, 6 Dec) |
 | Guard program tests | `cargo +1.98.1 test -p exitra_guard`: 23 (one failing test per check; rounding against the user on 480 cases) |
@@ -73,8 +75,10 @@ may be thin on purpose; the point is that nobody could see it.
 | 4. Feedback | quotes, with permission, named or anonymous (`docs/USERS.md`) | **2** | — |
 | 5. Simulations | predictions checked against real devnet transactions | — | 12 runs |
 
-**0 outside users so far.** The two tier-4 entries are feedback from Polymarket traders, not usage. Outreach to hackathon teams is under way; no replies yet (5 Dec). Exit Clock views are not counted
-(the app stores nothing about visitors). Live counts: https://exitra-lahds-projects.vercel.app/stats (regenerate with `npx tsx scripts/stats.ts`).
+**0 outside users so far.** The two tier-4 entries are feedback from Polymarket traders, not usage.
+Outreach: we messaged PREDICT's maintainer and prediction-market traders privately; two traders replied with
+permissioned feedback (tier 4); no hackathon team has replied yet. Exit Clock views are not counted (the app stores
+nothing about visitors). Live counts: https://exitra-lahds-projects.vercel.app/stats (regenerate with `npx tsx scripts/stats.ts`).
 
 ## 5. Use it from your app
 
@@ -91,7 +95,7 @@ programs/exitra_guard Anchor guard program (devnet)
 apps/web/             Next.js app: /plan, /m/<market>, /m/<market>/position, /stats, /api/report/<market>
 scripts/              verify-quotes, seed-market, live-run-24h, stats, secret-scan
 reference/            exitra_reference.py (test oracle), chain-harness
-docs/                 VERIFY, LIVE_RUNS, INTEGRATE, USERS, TOOLCHAIN, GUARD_REVIEW
+docs/                 VERIFY, LIVE_RUNS, INTEGRATE, USERS, TOOLCHAIN, GUARD_REVIEW, BRIEF_AMENDMENTS, DEMO_SCRIPT
 ```
 
 ```sh
@@ -162,7 +166,7 @@ compute budget, and rounding against the user on 480 cases from the chain-exact 
 - **Every "until X before close" is a scenario**: no LP withdrawals, no other trades, price unchanged. Each page lists
   the assumptions; only "now" figures are exact, and only for the slot they are stamped with.
 - **Devnet.** Mainnet is read-only in the app. Guard verified on devnet; not deployed to mainnet because no funded mainnet markets exist yet (checked 6 Dec).
-  A mainnet market with an empty pool gets a report that says "No liquidity: nothing can be exited." 
+  A mainnet market with an empty pool gets a report that says "No liquidity: nothing can be exited."
 - **Unaudited**: the guard (internal review only, `docs/GUARD_REVIEW.md`) and the PREDICT pm-AMM it reads.
 - The burner wallet is for devnet only and is refused on mainnet in code; its 0.05 SOL sponsor grant is once per burner.
 - PREDICT itself: unaudited, a single-key upgrade authority, and markets resolved manually by their creator.
