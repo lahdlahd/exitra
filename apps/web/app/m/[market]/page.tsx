@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TitleWithHelp } from "@/components/Help";
+import { MarketHelp } from "@/components/MarketHelp";
 import { ReadError, buildReport, targetFromParams, type ReportPayload } from "@/lib/chain-read";
 import { headline, ogQuery } from "@/lib/headline";
 import { explorerAddress, networkConfig, parseNetwork } from "@/lib/network";
@@ -69,7 +71,12 @@ export default async function MarketReport({ params, searchParams }: Props) {
         <span className="badge">{cfg.label}</span>
         <a className="stamp" href={explorerAddress(cfg, data.address)} target="_blank" rel="noreferrer">{short(data.address)} ↗</a>
       </div>
-      <h1>{data.name}</h1>
+      <TitleWithHelp title={data.name} label="Market risk report"><MarketHelp /></TitleWithHelp>
+      {!cfg.readOnly && (
+        <p style={{ margin: "4px 0 10px" }}>
+          <Link href={`/m/${data.address}/position?network=${cfg.network}${sp.position ? `&usd=${encodeURIComponent(sp.position)}` : ""}${sp.limit ? `&limit=${encodeURIComponent(sp.limit)}` : ""}${sp.window ? `&window=${encodeURIComponent(sp.window)}` : ""}#trade`} className="btn">Trade →</Link>
+        </p>
+      )}
       <p className="stamp">
         Computed from chain state · slot {data.slot.toLocaleString("en-US")} · chain time {iso(data.chainTime)} · read {data.fetchedAt.replace(/\.\d+Z$/, "Z")}
       </p>

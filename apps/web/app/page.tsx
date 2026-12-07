@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { parseNetwork } from "@/lib/network";
 
+/** Our demo market on devnet (LIVE_RUNS #12), open until 17 Dec 2026: step 3 lands on its Trade panel. */
+const DEMO = "D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR";
+
 export default async function Home({ searchParams }: { searchParams: Promise<{ network?: string }> }) {
   const net = parseNetwork((await searchParams).network);
   return (
@@ -12,6 +15,14 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
           tomorrow, even if nobody else trades. EXITRA computes that, from the chain, before you are trapped.
         </p>
       </section>
+
+      <ol className="steps" aria-label="How to use EXITRA">
+        <li><Link href={`/plan?network=devnet`}><b>1</b> Plan</Link></li>
+        <li aria-hidden="true" className="arrow">→</li>
+        <li><Link href={`/plan?network=devnet#create`}><b>2</b> Create on devnet</Link></li>
+        <li aria-hidden="true" className="arrow">→</li>
+        <li><Link href={`/m/${DEMO}/position?network=devnet&usd=25&limit=0.1&window=6#trade`}><b>3</b> Trade &amp; watch the clock</Link></li>
+      </ol>
 
       <div className="grid g2" style={{ marginTop: 22 }}>
         <div className="card">

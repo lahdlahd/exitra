@@ -3,10 +3,11 @@ import Link from "next/link";
 import data from "@/data/stats.json";
 import { parseNetwork } from "@/lib/network";
 import { iso, short } from "@/lib/format";
+import { TitleWithHelp } from "@/components/Help";
 
 export const metadata: Metadata = { title: "Evidence" };
 
-type Owner = { ours: boolean; funder: string | null };
+type Owner = { ours: boolean; funder: string | null; invited?: boolean };
 type Entry = { n: number | null; title: string };
 /** Written by scripts/stats.ts. */
 type Snapshot = {
@@ -18,29 +19,42 @@ type Snapshot = {
   appSwaps: ({ signature: string; time: number; wallet: string; guarded: boolean } & Owner)[];
   integrations: Entry[];
   feedback: Entry[];
+  invitedFeedback?: Entry[];
   liveRuns: Entry[];
 };
 const snap = data as Snapshot;
 const tx = (sig: string) => `https://solscan.io/tx/${sig}?cluster=devnet`;
 const acct = (a: string) => `https://solscan.io/account/${a}?cluster=devnet`;
 const uniq = <T,>(xs: T[], k: (x: T) => string) => new Set(xs.map(k)).size;
-const split = <T extends Owner>(xs: T[], k: (x: T) => string) => ({ others: uniq(xs.filter((x) => !x.ours), k), ours: uniq(xs.filter((x) => x.ours), k) });
+/** others never include invited testers; the three groups are never added together */
+const split = <T extends Owner>(xs: T[], k: (x: T) => string) => ({
+  others: uniq(xs.filter((x) => !x.ours && !x.invited), k),
+  invited: uniq(xs.filter((x) => !x.ours && x.invited), k),
+  ours: uniq(xs.filter((x) => x.ours), k),
+});
 
 function Who({ o, w }: { o: Owner; w: string }) {
   return (
     <>
       <a href={acct(w)} target="_blank" rel="noreferrer" className="mono">{short(w)}</a>{" "}
-      {o.ours ? <span className="badge" title={o.funder ? `first SOL from our dev wallet` : "our dev wallet"}>ours</span> : <span className="badge exact">other</span>}
+      {o.ours ? (
+        <span className="badge" title={o.funder ? `first SOL from our dev wallet` : "our dev wallet"}>ours</span>
+      ) : o.invited ? (
+        <span className="badge scenario" title="not ours, but asked by us to try the app: shown apart, not in the headline count">invited tester</span>
+      ) : (
+        <span className="badge exact">other</span>
+      )}
     </>
   );
 }
 
-function Tile({ tier, name, value, ours, unit }: { tier: number; name: string; value: number; ours?: number; unit: string }) {
+function Tile({ tier, name, value, ours, invited, unit }: { tier: number; name: string; value: number; ours?: number; invited?: number; unit: string }) {
   return (
     <div className="card stat">
       <div className="k">Tier {tier} · {name}</div>
       <div className="v">{value}</div>
       <div className="muted" style={{ fontSize: 13 }}>{unit}</div>
+      {invited !== undefined && invited > 0 && <div className="stamp" style={{ marginTop: 6 }}>invited testers: {invited} (shown apart)</div>}
       {ours !== undefined && <div className="stamp" style={{ marginTop: 6 }}>our own tests: {ours} (not counted)</div>}
     </div>
   );
@@ -55,7 +69,14 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
   const appWallets = split(snap.appSwaps, (g) => g.wallet);
   return (
     <>
-      <h1>Evidence</h1>
+      <TitleWithHelp title="Evidence" label="Evidence tiers">
+        <ul className="plain help-list">
+          <li><b>Tier 1, creators:</b> wallets that created a market with the planner&apos;s exact seed, found on chain. <b>Tier 2, traders:</b> wallets that used the guard or swapped through the app.</li>
+          <li><b>Tier 3, integrations:</b> other teams&apos; live apps. <b>Tier 4, feedback:</b> quotes given with permission. <b>Tier 5, live runs:</b> our own test runs, each with transaction links.</li>
+          <li>Tiers are never added together, and our own test wallets are shown but never counted.</li>
+          <li><b>Invited testers</b> are people we asked to try the app. Their wallets are real and not ours, but they did not find EXITRA on their own, so they are labelled and shown apart from the headline numbers.</li>
+        </ul>
+      </TitleWithHelp>
       <p className="muted" style={{ maxWidth: 680 }}>
         Who has actually used EXITRA, read from the chain. Five tiers, never added together. An integration is not a user, and our own
         test wallets are shown but never counted.
@@ -72,8 +93,8 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
       )}
 
       <div className="grid g4" style={{ marginTop: 18 }}>
-        <Tile tier={1} name="Creators" value={t1.others} ours={t1.ours} unit="seeded a market with the planner's suggestion" />
-        <Tile tier={2} name="Traders" value={t2.others} ours={t2.ours} unit="wallets on chain: invoked the guard or traded through the app" />
+        <Tile tier={1} name="Creators" value={t1.others} invited={t1.invited} ours={t1.ours} unit="seeded a market with the planner's suggestion" />
+        <Tile tier={2} name="Traders" value={t2.others} invited={t2.invited} ours={t2.ours} unit="wallets on chain: invoked the guard or traded through the app" />
         <Tile tier={3} name="Integrations" value={snap.integrations.length} unit="other teams' live apps" />
         <Tile tier={4} name="Feedback" value={snap.feedback.length} unit="quotes, with permission (named or anonymous)" />
         <Tile tier={5} name="Live runs" value={snap.liveRuns.length} unit="devnet runs, each with transaction links" />
@@ -111,11 +132,11 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
       <ul className="plain" style={{ marginBottom: 12 }}>
         <li>
           <b>It invoked the guard program</b> (<code>set_policy</code>, or a guarded swap that was accepted or refused):{" "}
-          {guardWallets.others} other, {guardWallets.ours} ours.
+          {guardWallets.others} other, {guardWallets.invited} invited tester, {guardWallets.ours} ours.
         </li>
         <li>
           <b>It swapped through the EXITRA app</b>: every swap the app builds carries the memo <code>exitra:v1</code>, so it can be found on
-          chain: {appWallets.others} other, {appWallets.ours} ours. The memo was added on 5 Dec 2026; app swaps before that cannot be counted.
+          chain: {appWallets.others} other, {appWallets.invited} invited tester, {appWallets.ours} ours. The memo was added on 5 Dec 2026; app swaps before that cannot be counted.
         </li>
       </ul>
       <p className="muted">
@@ -179,6 +200,12 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
         <ul className="plain">{snap.feedback.map((e) => <li key={e.title}>{e.title}</li>)}</ul>
       ) : (
         <p className="muted">None yet. Quotes appear only with the person&apos;s permission (docs/USERS.md).</p>
+      )}
+      {!!snap.invitedFeedback?.length && (
+        <p className="muted" style={{ marginTop: 10 }}>
+          Also {snap.invitedFeedback.length} comment{snap.invitedFeedback.length > 1 ? "s" : ""} from invited testers, listed in docs/USERS.md and not
+          counted here: {snap.invitedFeedback.map((e) => e.title).join("; ")}.
+        </p>
       )}
 
       <h2>Tier 5 · Live runs</h2>

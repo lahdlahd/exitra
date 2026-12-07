@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useWallet, BurnerWarning } from "./Wallet";
+import { useWallet, ConnectChoices } from "./Wallet";
 import { PlainTxError, classifyTxFailure } from "@/lib/tx-errors";
 
 type Quote = { amountIn: string; userReceives: string; minOutput: string; slippage: number; priceNew: number; basis: "exact" };
@@ -53,8 +53,8 @@ export function TradePanel({ network, market, side, limit }: { network: string; 
   if (!w.address) {
     return (
       <div className="card">
-        <p style={{ margin: 0 }}>Connect a devnet wallet (top right) to trade this market and watch your own position&apos;s clock.</p>
-        <div style={{ marginTop: 8 }}><BurnerWarning /></div>
+        <p style={{ margin: "0 0 10px" }}><b>Connect a wallet to trade</b> this market and watch your own position&apos;s clock.</p>
+        <ConnectChoices network={network} />
       </div>
     );
   }

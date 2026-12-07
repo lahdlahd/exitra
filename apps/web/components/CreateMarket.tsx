@@ -2,7 +2,7 @@
 /** Planner hand-off: create a devnet market seeded with the planner's figure, plan recorded in a Memo of the same transaction. */
 import { useState } from "react";
 import Link from "next/link";
-import { useWallet, BurnerWarning } from "./Wallet";
+import { useWallet, ConnectChoices } from "./Wallet";
 import { PlainTxError, classifyTxFailure } from "@/lib/tx-errors";
 
 export function CreateMarket(p: { network: string; hours: number; positionUsd: number; limit: number; windowHours: number; seedPrice: number; band?: [number, number] }) {
@@ -13,9 +13,9 @@ export function CreateMarket(p: { network: string; hours: number; positionUsd: n
   if (p.network !== "devnet") return null;
   if (!w.address)
     return (
-      <div>
-        <p className="muted">Connect a devnet wallet (top right) to create this market with the planned seed in one transaction.</p>
-        <BurnerWarning />
+      <div className="card">
+        <p style={{ margin: "0 0 10px" }}><b>Connect a wallet</b> to create this market with the planned seed in one transaction.</p>
+        <ConnectChoices network={p.network} />
       </div>
     );
   async function go() {
@@ -51,7 +51,12 @@ export function CreateMarket(p: { network: string; hours: number; positionUsd: n
         <p className={out.kind === "err" ? "unmet" : out.kind === "ok" ? "met" : "muted"} style={{ marginTop: 10, fontSize: 14, wordBreak: "break-word" }}>
           {out.text}{" "}
           {out.sig && <a href={`https://solscan.io/tx/${out.sig}?cluster=devnet`} target="_blank" rel="noreferrer">transaction ↗</a>}
-          {out.market && <> · <Link href={`/m/${out.market}?${q}`}>its risk report →</Link></>}
+          {out.market && (
+            <>
+              {" "}· <Link href={`/m/${out.market}/position?network=devnet&usd=${p.positionUsd}&limit=${p.limit}&window=${p.windowHours}#trade`}><b>Trade on it →</b></Link>
+              {" "}· <Link href={`/m/${out.market}?${q}`}>its risk report →</Link>
+            </>
+          )}
         </p>
       )}
     </div>

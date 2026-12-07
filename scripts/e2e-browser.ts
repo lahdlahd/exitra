@@ -92,7 +92,7 @@ async function main() {
   await page.waitForTimeout(500); // let a stored wallet restore (saved profile)
   if (/Connect wallet/.test(await walletBtn.innerText())) {
     await walletBtn.click();
-    await page.getByRole("button", { name: "Devnet burner wallet" }).click();
+    await page.locator(".wallet-pop").getByRole("button", { name: "Devnet burner wallet" }).click(); // the page's own connect panels have the same button
   }
   await walletBtn.click(); // open the popover to read the public address
   const wallet = (await page.locator(".wallet-pop .mono").innerText()).trim();
@@ -145,11 +145,21 @@ async function main() {
     market = reportHref!.match(/\/m\/([1-9A-HJ-NP-Za-km-z]{32,44})/)![1];
     log("create signature:", createSig, "· market:", market);
     await shot(page, "2-created");
-
   }
 
-  // 2. Exit Clock page of the new market, trade panel
-  await page.goto(`${base}/m/${market}/position?network=devnet&usd=50&limit=${limitArg}`);
+  // 2. Exit Clock page of the new market, trade panel. After a create, follow the success message's "Trade on it →"
+  //    link (it must land on the panel, #trade); otherwise open the page directly.
+  const tradeLink = page.locator("p.met a", { hasText: "Trade on it" });
+  if (!existingMarket && (await tradeLink.count())) {
+    const href = (await tradeLink.getAttribute("href")) ?? "";
+    if (!href.includes(`/m/${market}/position`) || !href.endsWith("#trade")) throw new Error(`"Trade on it" link is wrong: ${href}`);
+    await tradeLink.click();
+    await page.waitForURL(/#trade$/);
+    log('"Trade on it →" link:', href);
+    if (!/limit=/.test(href) || limitArg !== "0.1") await page.goto(`${base}/m/${market}/position?network=devnet&usd=50&limit=${limitArg}#trade`);
+  } else {
+    await page.goto(`${base}/m/${market}/position?network=devnet&usd=50&limit=${limitArg}#trade`);
+  }
   await page.getByRole("heading", { name: /Exit Clock/ }).waitFor();
   await page.locator("button", { hasText: "Preview" }).waitFor({ timeout: 30_000 });
   const panel = page.locator(".card").filter({ has: page.locator("button", { hasText: "Preview" }) });

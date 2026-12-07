@@ -5,6 +5,8 @@ import { explorerAddress, networkConfig, parseNetwork } from "@/lib/network";
 import { dur, iso, pct, short, usd } from "@/lib/format";
 import ClockChart, { type ChartSeries } from "@/components/ClockChart";
 import { TradePanel } from "@/components/TradePanel";
+import { TitleWithHelp } from "@/components/Help";
+import { MarketHelp } from "@/components/MarketHelp";
 import type { ClockResult } from "@exitra/engine";
 
 export const dynamic = "force-dynamic";
@@ -81,7 +83,8 @@ export default async function PositionClock({ params, searchParams }: Props) {
         <span className="badge">{cfg.label}</span>
         <a className="stamp" href={explorerAddress(cfg, data.address)} target="_blank" rel="noreferrer">{short(data.address)} ↗</a>
       </div>
-      <h1>Exit Clock · {data.name}</h1>
+      <TitleWithHelp title={<>Exit Clock · {data.name}</>} label="Exit Clock"><MarketHelp /></TitleWithHelp>
+      {!cfg.readOnly && <p style={{ margin: "4px 0 10px" }}><a href="#trade" className="btn">Trade ↓</a></p>}
       <p className="stamp">
         {data.tokens.toLocaleString("en-US", { maximumFractionDigits: 6 })} {S} · slot {data.slot.toLocaleString("en-US")} · chain time {iso(data.chainTime)} · read {data.fetchedAt.replace(/\.\d+Z$/, "Z")}
       </p>
@@ -155,10 +158,10 @@ export default async function PositionClock({ params, searchParams }: Props) {
       </div>
 
       {!cfg.readOnly && (
-        <>
+        <section id="trade">
           <h2>Trade on devnet</h2>
           <TradePanel network={cfg.network} market={data.address} side={p.side} limit={L} />
-        </>
+        </section>
       )}
 
       <h2>Change the position or the what-ifs</h2>

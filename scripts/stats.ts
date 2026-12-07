@@ -15,6 +15,9 @@
  * Each wallet is marked "ours" if it is the dev wallet, its first SOL came from the dev wallet (our scripts' throwaway
  * keys), or it is listed in OUR_WALLETS below (ours, but first funded by the app's SOL sponsor, which funds any visitor,
  * so the funder rule cannot see it); everything else is "others". Ours and others are never added together.
+ * Wallets in INVITED_TESTERS are not ours but were asked by us to try the app: they are marked "invited" and counted
+ * apart from others (never in the headline numbers). Tier 4 counts only numbered "## N." entries in docs/USERS.md;
+ * invited testers' comments ("### " entries under "## Invited testers") are listed apart and counted nowhere.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -33,13 +36,21 @@ const SINCE = Date.UTC(2026, 11, 3) / 1000; // 3 Dec 2026 00:00 UTC
 const disc = (n: string) => createHash("sha256").update(`global:${n}`).digest().subarray(0, 8);
 const ASSERT = disc("assert_exit_safe");
 
-type Owner = { ours: boolean; funder: string | null };
+type Owner = { ours: boolean; funder: string | null; invited?: boolean };
 
 /** Our own wallets whose first SOL came from the app's sponsor (so the dev-funder rule misses them). Each has a LIVE_RUNS entry. */
 const OUR_WALLETS: Record<string, string> = {
   gpyX1Fdtuv6NaQt9Sn51Zx7e5fAaFgmEb8MKVVojxEF: "browser E2E burner (LIVE_RUNS #14, #15)",
   "7GwCBbZapgkcLvCQrhWznou22Y8ta6AEc8xpvVAVY1zG": "browser E2E burner, failed attempt (LIVE_RUNS #14)",
   HhC2d7tVP3mQLMM5XXv8Wod9UXveFoEYgBKJSgFSVVDE: "Lahd's Phantom, manual check (LIVE_RUNS #14b)",
+};
+/** Not ours (first SOL from the app's public sponsor, like any visitor), but invited by us to test. docs/USERS.md. */
+const INVITED_TESTERS: Record<string, string> = {
+  HRTto6qxGQh988jEi3qBuiyQ8GAeEMUuZFtHUV351jhh: "invited tester, 7 Dec 2026 (docs/USERS.md, Invited testers)",
+  CXSzo548etwqmPV9nf2THxbYYtPV3r7wmXBm4gLj8F9d: "invited tester, 7 Dec 2026 (confirmed by Lahd)",
+  "3ahzPGaxATmQYCPc6Krbsiv2NFgB4n3RJeJVxkCZh6N3": "invited tester, 7 Dec 2026 (confirmed by Lahd)",
+  GzqYn882JRZieuSGoVBZHFh6EzvqEbZurDcHn3v927z2: "invited tester, 7 Dec 2026 (confirmed by Lahd)",
+  "8RWfEzZv9N5cM36EWak6VxAGjrrhSWXK1wq1D9RoFbXj": "invited tester, 7 Dec 2026 (confirmed by Lahd)",
 };
 type Creator = { signature: string; time: number; creator: string; market: string; seedUsd: number; depositUsd: number; matched: boolean } & Owner;
 type Guarded = { signature: string; time: number; wallet: string; kind: "guarded swap" | "set_policy"; market: string | null; result: "accepted" | "refused" | "failed" | "ok"; haircutBps: number | null; limitBps: number | null } & Owner;
@@ -55,6 +66,7 @@ export type Snapshot = {
   appSwaps: AppSwap[];
   integrations: Entry[];
   feedback: Entry[];
+  invitedFeedback: Entry[];
   liveRuns: Entry[];
 };
 
@@ -132,7 +144,8 @@ async function main() {
       }
       if (funder) break;
     }
-    const o = { ours: funder === DEV, funder };
+    const o: Owner = { ours: funder === DEV, funder };
+    if (INVITED_TESTERS[w] && !o.ours) o.invited = true;
     owners.set(w, o);
     return o;
   }
@@ -207,6 +220,8 @@ async function main() {
   // entries carried over from the previous snapshot keep their old flags: apply OUR_WALLETS to every entry
   for (const x of creators) if (OUR_WALLETS[x.creator]) Object.assign(x, { ours: true, funder: null });
   for (const x of [...guarded, ...appSwaps]) if (OUR_WALLETS[x.wallet]) Object.assign(x, { ours: true, funder: null });
+  for (const x of creators) if (INVITED_TESTERS[x.creator] && !x.ours) x.invited = true;
+  for (const x of [...guarded, ...appSwaps]) if (INVITED_TESTERS[x.wallet] && !x.ours) x.invited = true;
 
   // ---------- tiers 3–5 from the docs ----------
   const doc = (f: string) => readFileSync(resolve(ROOT, "docs", f), "utf8");
@@ -228,22 +243,24 @@ async function main() {
     guarded,
     appSwaps,
     integrations: section(doc("INTEGRATE.md"), "Live integrations (evidence)"),
-    feedback: heads(doc("USERS.md")),
+    feedback: heads(doc("USERS.md")).filter((e) => e.n !== null),
+    invitedFeedback: [...(doc("USERS.md").split(/^## Invited testers/m)[1] ?? "").matchAll(/^### (.+)$/gm)].map((m) => ({ n: null, title: m[1].trim() })),
     liveRuns: heads(doc("LIVE_RUNS.md")),
   };
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify(snap, null, 2) + "\n");
 
   const tally = <T extends Owner>(xs: T[], key: (x: T) => string) => ({
-    others: new Set(xs.filter((x) => !x.ours).map(key)).size,
+    others: new Set(xs.filter((x) => !x.ours && !x.invited).map(key)).size,
+    invited: new Set(xs.filter((x) => !x.ours && x.invited).map(key)).size,
     ours: new Set(xs.filter((x) => x.ours).map(key)).size,
   });
   const t1 = tally(creators.filter((x) => x.matched), (x) => x.creator);
   const t2 = tally([...guarded, ...appSwaps], (x) => x.wallet);
   console.log(`snapshot ${snap.generatedAt} slot ${slot} → ${OUT.replace(ROOT + "/", "")}`);
-  console.log(`tier 1 creators (planner memo + matching deposit): others ${t1.others} · ours ${t1.ours}  [${creators.length} memo txs]`);
-  console.log(`tier 2 wallets on chain (guard invoked ∪ app swap): others ${t2.others} · ours ${t2.ours}  [guard txs ${guarded.length}: ${guarded.filter((g) => g.result === "accepted").length} accepted, ${guarded.filter((g) => g.result === "refused").length} refused, ${guarded.filter((g) => g.kind === "set_policy").length} set_policy, ${guarded.filter((g) => g.result === "failed").length} failed; app swaps ${appSwaps.length}]`);
-  console.log(`tier 3 integrations ${snap.integrations.length} · tier 4 feedback ${snap.feedback.length} · tier 5 live runs ${snap.liveRuns.length}`);
+  console.log(`tier 1 creators (planner memo + matching deposit): others ${t1.others} · invited testers ${t1.invited} · ours ${t1.ours}  [${creators.length} memo txs]`);
+  console.log(`tier 2 wallets on chain (guard invoked ∪ app swap): others ${t2.others} · invited testers ${t2.invited} · ours ${t2.ours}  [guard txs ${guarded.length}: ${guarded.filter((g) => g.result === "accepted").length} accepted, ${guarded.filter((g) => g.result === "refused").length} refused, ${guarded.filter((g) => g.kind === "set_policy").length} set_policy, ${guarded.filter((g) => g.result === "failed").length} failed; app swaps ${appSwaps.length}]`);
+  console.log(`tier 3 integrations ${snap.integrations.length} · tier 4 feedback ${snap.feedback.length} (+${snap.invitedFeedback.length} invited tester, not counted) · tier 5 live runs ${snap.liveRuns.length}`);
 }
 main().catch((e) => {
   console.error(String(e?.message ?? e).replace(/https?:\/\/\S+/g, "[url]"));

@@ -182,7 +182,7 @@ export function Planner({ network, readOnly }: { network: string; readOnly: bool
 
           {cmd && (
             <>
-              <h2>Create it on devnet</h2>
+              <h2 id="create">Create it on devnet</h2>
               {readOnly ? (
                 <p className="muted">Mainnet is read-only in this app: it plans and reports, and never builds a transaction.</p>
               ) : (

@@ -77,3 +77,27 @@ pre.code { padding: 12px; overflow-x: auto; white-space: pre-wrap; overflow-wrap
 .wallet { position: relative; }
 .wallet-pop { position: absolute; right: 0; top: 38px; width: 300px; display: grid; gap: 8px; z-index: 10; }
 button.small { padding: 5px 10px; font-size: 13px; }
+
+/* help "?" next to a page title; panel opens full width under the title */
+.title-row { position: relative; display: flex; align-items: flex-start; gap: 10px; }
+.title-row h1 { flex: 1; }
+.help > summary { list-style: none; cursor: pointer; width: 30px; height: 30px; border-radius: 999px; border: 1px solid var(--line); display: grid; place-items: center; font-weight: 700; color: var(--text); background: var(--panel-2); margin-top: 2px; }
+.help > summary::-webkit-details-marker { display: none; }
+.help[open] > summary { background: var(--text); color: var(--bg); }
+.help-pop { position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 6; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+.help-list { display: grid; gap: 8px; font-size: 14px; color: var(--text); }
+/* link styled as a button (Trade ↓) */
+a.btn { display: inline-block; text-decoration: none; background: var(--text); color: var(--bg); font-weight: 600; border-radius: 8px; padding: 8px 14px; font-size: 14px; }
+/* anchors land below the sticky header */
+[id] { scroll-margin-top: 80px; }
+/* home: numbered steps */
+ol.steps { list-style: none; padding: 0; margin: 22px 0 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+ol.steps a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 8px 14px; font-size: 15px; }
+ol.steps a b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--exact); color: var(--bg); font-size: 13px; }
+ol.steps .arrow { color: var(--muted); }
+@media (max-width: 560px) {
+  [id] { scroll-margin-top: 160px; } /* the header wraps to ~145 px on phones */
+  ol.steps { flex-direction: column; align-items: stretch; }
+  ol.steps .arrow { display: none; }
+  .wallet-pop { position: fixed; left: 12px; right: 12px; top: 64px; width: auto; }
+}

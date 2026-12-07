@@ -68,17 +68,20 @@ may be thin on purpose; the point is that nobody could see it.
 | Live runs on devnet, each with transaction links | `docs/LIVE_RUNS.md` (15 entries) |
 | Secrets | `scripts/secret-scan.mjs` runs before every commit |
 
-### Evidence tiers (honest counts, devnet snapshot 7 Dec 10:51 UTC)
+### Evidence tiers (honest counts, devnet snapshot 7 Dec 20:12 UTC)
 
-| Tier | Counts as | Others | Our own tests (not counted) |
-|---|---|---|---|
-| 1. Creator usage (main metric) | seeded a market with the planner's suggestion (memo + matching deposit, found on chain) | **0** | 4 wallets |
-| 2. Trader usage | wallets that invoked the guard or swapped through the app (memo `exitra:v1`) | **0** | 5 wallets |
-| 3. Integrations | another team's live app shows EXITRA (public link) | **0** | — |
-| 4. Feedback | quotes, with permission, named or anonymous (`docs/USERS.md`) | **2** | — |
-| 5. Simulations | predictions checked against real devnet transactions | — | 15 runs |
+| Tier | Counts as | Others | Invited testers (shown apart) | Our own tests (not counted) |
+|---|---|---|---|---|
+| 1. Creator usage (main metric) | seeded a market with the planner's suggestion (memo + matching deposit, found on chain) | **2** | 5 wallets | 5 wallets |
+| 2. Trader usage | wallets that invoked the guard or swapped through the app (memo `exitra:v1`) | **0** | 0 | 5 wallets |
+| 3. Integrations | another team's live app shows EXITRA (public link) | **0** | — | — |
+| 4. Feedback | quotes, with permission, named or anonymous (`docs/USERS.md`) | **2** | 1 comment (not counted) | — |
+| 5. Simulations | predictions checked against real devnet transactions | — | — | 15 runs |
 
-**0 outside users so far.** The two tier-4 entries are feedback from Polymarket traders, not usage.
+**2 outside creators so far, 0 outside traders.** On 7 Dec two wallets that are not ours and that Lahd did not invite each
+created a devnet market with the planner's exact seed (first SOL from the app's public sponsor, then the faucet, then one
+planner transaction). Five invited testers did the same; they are labelled "invited tester" and kept out of the headline.
+The two tier-4 entries are feedback from Polymarket traders, not usage.
 Outreach: we messaged PREDICT's maintainer and prediction-market traders privately; two traders replied with
 permissioned feedback (tier 4); no hackathon team has replied yet. Exit Clock views are not counted (the app stores
 nothing about visitors). Live counts: https://exitra-lahds-projects.vercel.app/stats (regenerate with `npx tsx scripts/stats.ts`).

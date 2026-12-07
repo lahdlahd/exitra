@@ -206,11 +206,7 @@ export function WalletButton() {
               <button className="ghost small" onClick={() => { w.disconnect(); setOpen(false); }}>Disconnect</button>
             </>
           ) : (
-            <>
-              <button onClick={() => w.connectPhantom().then(() => setOpen(false))}>Phantom</button>
-              <button className="ghost" onClick={() => { w.startBurner(network); setOpen(false); }}>Devnet burner wallet</button>
-              <BurnerWarning />
-            </>
+            <ConnectChoices network={network} onDone={() => setOpen(false)} />
           )}
           {w.error && <p className="unmet" style={{ fontSize: 13 }}>{w.error}</p>}
         </div>
@@ -222,8 +218,31 @@ export function WalletButton() {
 export function BurnerWarning() {
   return (
     <p className="muted" style={{ fontSize: 12, margin: 0 }}>
-      <span className="badge scenario">burner</span> Devnet only · stored in this browser · not secure. Never send real funds to it. Refused on mainnet.
+      <span className="badge scenario">burner</span> Burner = test wallet kept in this browser. Devnet only.
     </p>
+  );
+}
+
+/** Shown next to every Connect choice: Phantom flags sites it does not know. */
+export function PhantomNote() {
+  return (
+    <p className="muted" style={{ fontSize: 12, margin: 0 }}>
+      Phantom may warn that this site is unknown. It&apos;s a devnet hackathon app, and test tokens only.
+    </p>
+  );
+}
+
+/** The two ways to connect (Phantom or a devnet burner), with both notes. Used in the header pop-up and in-page panels. */
+export function ConnectChoices({ network, onDone }: { network: string; onDone?: () => void }) {
+  const w = useWallet();
+  return (
+    <div style={{ display: "grid", gap: 8 }}>
+      <button onClick={() => w.connectPhantom().then(() => onDone?.())}>Phantom</button>
+      <PhantomNote />
+      <button className="ghost" onClick={() => { w.startBurner(network); onDone?.(); }}>Devnet burner wallet</button>
+      <BurnerWarning />
+      {w.error && !onDone && <p className="unmet" style={{ fontSize: 13, margin: 0 }}>{w.error}</p>}
+    </div>
   );
 }
 
