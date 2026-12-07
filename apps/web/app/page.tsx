@@ -19,9 +19,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ n
       <ol className="steps" aria-label="How to use EXITRA">
         <li><Link href={`/plan?network=devnet`}><b>1</b> Plan</Link></li>
         <li aria-hidden="true" className="arrow">→</li>
-        <li><Link href={`/plan?network=devnet#create`}><b>2</b> Create on devnet</Link></li>
+        <li><a href="/plan?network=devnet#create"><b>2</b> Create on devnet</a></li>
         <li aria-hidden="true" className="arrow">→</li>
-        <li><Link href={`/m/${DEMO}/position?network=devnet&usd=25&limit=0.1&window=6#trade`}><b>3</b> Trade &amp; watch the clock</Link></li>
+        <li><a href={`/m/${DEMO}/position?network=devnet&usd=25&limit=0.1&window=6#trade`}><b>3</b> Trade &amp; watch the clock</a></li>
       </ol>
 
       <div className="grid g2" style={{ marginTop: 22 }}>

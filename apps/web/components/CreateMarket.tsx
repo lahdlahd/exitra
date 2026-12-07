@@ -53,7 +53,7 @@ export function CreateMarket(p: { network: string; hours: number; positionUsd: n
           {out.sig && <a href={`https://solscan.io/tx/${out.sig}?cluster=devnet`} target="_blank" rel="noreferrer">transaction ↗</a>}
           {out.market && (
             <>
-              {" "}· <Link href={`/m/${out.market}/position?network=devnet&usd=${p.positionUsd}&limit=${p.limit}&window=${p.windowHours}#trade`}><b>Trade on it →</b></Link>
+              {" "}· <a href={`/m/${out.market}/position?network=devnet&usd=${p.positionUsd}&limit=${p.limit}&window=${p.windowHours}#trade`}><b>Trade on it →</b></a>
               {" "}· <Link href={`/m/${out.market}?${q}`}>its risk report →</Link>
             </>
           )}

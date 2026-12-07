@@ -74,7 +74,8 @@ export default async function MarketReport({ params, searchParams }: Props) {
       <TitleWithHelp title={data.name} label="Market risk report"><MarketHelp /></TitleWithHelp>
       {!cfg.readOnly && (
         <p style={{ margin: "4px 0 10px" }}>
-          <Link href={`/m/${data.address}/position?network=${cfg.network}${sp.position ? `&usd=${encodeURIComponent(sp.position)}` : ""}${sp.limit ? `&limit=${encodeURIComponent(sp.limit)}` : ""}${sp.window ? `&window=${encodeURIComponent(sp.window)}` : ""}#trade`} className="btn">Trade →</Link>
+          {/* a plain <a>: a client-side <Link> drops the #trade hash on this navigation */}
+          <a href={`/m/${data.address}/position?network=${cfg.network}${sp.position ? `&usd=${encodeURIComponent(sp.position)}` : ""}${sp.limit ? `&limit=${encodeURIComponent(sp.limit)}` : ""}${sp.window ? `&window=${encodeURIComponent(sp.window)}` : ""}#trade`} className="btn">Trade →</a>
         </p>
       )}
       <p className="stamp">
