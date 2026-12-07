@@ -16,6 +16,14 @@ App: https://exitra-lahds-projects.vercel.app (devnet)
 | 2:05–2:20 | `docs/LIVE_RUNS.md` #6 table: plan **10.000%** vs chain-exact sell **9.99981%** at 6 h before close (computed after the fact from the unchanged market state); #11 table: simulated sells vs the clock's seed-time prediction, **0 raw units**. | "Does the clock hold up? We planned a market for ten percent at six hours before close; the chain's exact sell maths for that moment, computed afterwards from the unchanged market state, gave nine point nine nine nine eight. In a twenty-four-hour live run, all four simulated sells, from a day out to under seven hours before close, matched the clock's prediction to the last raw unit." |
 | 2:20–2:30 | `/stats`: tiers, "0" for outside creators and traders, our tests shown separately. | "Usage is counted from the chain, tier by tier, and our own tests never count. EXITRA: plan it, watch it, enforce it." |
 
+**Recorded cut (7 Dec):** the 1:35–2:05 scene is Lahd's Phantom recording of `LIVE_RUNS` #14c, not the #10 fallback.
+It shows $45 refused (13.40% vs the 10% limit, plain-language refusal, nothing moved) and $5 landed
+([`3qdvoQEs…`](https://solscan.io/tx/3qdvoQEstZfAiGEY53Q4VjVTyPG5GZzLE3r5MfeuMcCYY82NiseRKThXkNez8Zxoeka8gAgkWvuAm9kqUzks8uDj?cluster=devnet), 5.32%; guard log 533 bps).
+Voice-over for it: "Now an oversized trade, signed in Phantom on devnet. The guard program checks, in the same transaction,
+that the position could still exit at ten percent for the next hour. Forty-five dollars: thirteen point four percent. The
+guard refuses it before it lands, and nothing moves. Five dollars: five point three percent. It goes through, and the
+program's own check agrees with the preview."
+
 **Before recording**
 
 - Fallback market for the report and clock steps: our demo market `D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR` ($25 at ≤10% until 6 h before close, open until 17 Dec 22:59 UTC; `LIVE_RUNS` #12).

@@ -377,10 +377,13 @@ video. Guarded buys, 10% for the next 1 h, holding 9.190831 YES from #14b:
 
 | Guarded buy | Preview (scenario) | Result |
 |---|---|---|
-| $40 YES (70.443236 YES quoted) | fails: 79.63 YES would lose **13.40%** | "Refused by the guard: … would lose 13.40% … (limit 10.00%) … nothing moved", in plain language; no transaction |
+| $45 YES (70.443236 YES quoted) | fails: 79.63 YES would lose **13.40%** | "Refused by the guard: … would lose 13.40% … (limit 10.00%) … nothing moved", in plain language; no transaction |
 | $5 YES (8.703340 YES quoted) | passes: 17.89 YES would lose **5.32%** | **Landed** [`3qdvoQEs…`](https://solscan.io/tx/3qdvoQEstZfAiGEY53Q4VjVTyPG5GZzLE3r5MfeuMcCYY82NiseRKThXkNez8Zxoeka8gAgkWvuAm9kqUzks8uDj?cluster=devnet) (11:32:45Z): guard log `haircut_bps=533 limit_bps=1000`; mUSDC 45 → 40, YES 9.190831 → 17.894165 |
 
 The preview (5.32%) and the program (533 bps) differ by 1 bp; the program rounds against the user (+2 bps).
+
+Correction (7 Dec): this record first said $40 for the refused buy. The screen recording shows 45 in the amount field, the
+70.443236 YES quote is the quote for $45, and the wallet held 45 mUSDC before the $5 buy. The refused buy was $45. (#14b's refused buy was $40, at 12.09%.)
 
 ## 15. Slow signer and plain-language errors: fix after Lahd's Phantom test — 7 Dec 2026, ~11:30 Lagos
 
