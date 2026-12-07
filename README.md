@@ -67,12 +67,12 @@ may be thin on purpose; the point is that nobody could see it.
 | Live runs on devnet, each with transaction links | `docs/LIVE_RUNS.md` (15 entries) |
 | Secrets | `scripts/secret-scan.mjs` runs before every commit |
 
-### Evidence tiers (honest counts, devnet snapshot 6 Dec 20:41 UTC)
+### Evidence tiers (honest counts, devnet snapshot 7 Dec 10:51 UTC)
 
 | Tier | Counts as | Others | Our own tests (not counted) |
 |---|---|---|---|
-| 1. Creator usage (main metric) | seeded a market with the planner's suggestion (memo + matching deposit, found on chain) | **0** | 3 wallets |
-| 2. Trader usage | wallets that invoked the guard or swapped through the app (memo `exitra:v1`) | **0** | 2 wallets |
+| 1. Creator usage (main metric) | seeded a market with the planner's suggestion (memo + matching deposit, found on chain) | **0** | 4 wallets |
+| 2. Trader usage | wallets that invoked the guard or swapped through the app (memo `exitra:v1`) | **0** | 5 wallets |
 | 3. Integrations | another team's live app shows EXITRA (public link) | **0** | — |
 | 4. Feedback | quotes, with permission, named or anonymous (`docs/USERS.md`) | **2** | — |
 | 5. Simulations | predictions checked against real devnet transactions | — | 15 runs |

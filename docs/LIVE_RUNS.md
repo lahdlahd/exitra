@@ -404,4 +404,15 @@ Guarded buys, 10% for the next 1 h:
 - **Timing, measured on one more refused attempt** ($0.20, next 22.8 h, 100 s wait):
   - **App:** the refusal appeared 1.3 s after the click (refresh 0.8 s, send 0.2 s).
   - **Script:** the first run's refused step took ~7 min, all inside the E2E script. It waited for a transaction link, and a refusal has none. Fixed.
-- **Not yet on production:** these checks ran on a local build; production needs a deploy.
+- **On production** (deployed `574eed2`, `dpl_8B2JL6A7K3wpnuF5nBke1weTSrgL`): the same delayed-sign E2E, 100 s between
+  Preview and Sign, with #14's burner `gpyX1Fdt…` (it already held 9.610842 YES). Amounts were chosen from the engine;
+  10% for the next 1 h:
+
+| Guarded buy | Preview (scenario) | Result after 100 s | Balances |
+|---|---|---|---|
+| $40 | fails, 12.98% | **Refused by the guard** (12.99% vs 10.00%), plain text, no signature | 62.39 → 62.39 mUSDC, YES 9.610842 unchanged |
+| $3 | passes, 4.84% | **Landed** [`4r6ggK87…`](https://solscan.io/tx/4r6ggK876AGvhFn7FBEVhRsnkoEXDQy9VoQw6AptiyWomrj7g6JiULLhpQuM1Uj5nMGrL7bWHo3XYHTfz3HoMYHE?cluster=devnet) | 62.39 → 59.42 mUSDC, YES 9.610842 → 14.973137 |
+
+  The Exit Clock then showed "Stops being exitable at ≤10% in 20 h 11 m (2 h 45 m before close)" (scenario). The
+  burner held 62.39 mUSDC, not #14's 62.33: it created this market, so it received 0.05 in creator fees from Lahd's
+  $5 buy (#14b).

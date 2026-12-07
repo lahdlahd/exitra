@@ -1,14 +1,36 @@
 {
-  "generatedAt": "2026-12-06T20:41:42Z",
+  "generatedAt": "2026-12-07T10:51:56Z",
   "network": "devnet",
-  "slot": 530225932,
+  "slot": 530438172,
   "scan": {
-    "predictNewestSignature": "DxqJqszgnNTWvZRihKNkypNL3f4p2aocpiQ1igPcseaJmzcyKrV5aG6bxuvnaq2crJ1SJGArTpZSHZjDWBATyqd",
-    "predictScanned": 66044,
+    "predictNewestSignature": "61WLgi9sSL1efakpRjNv3hfBxVGvq27eqxzbyiJcHAXrHge7hTDJo6Ywwu6zCd3VXqFPyuy2NSJGYJGKcDu9kmae",
+    "predictScanned": 87363,
     "predictSince": "2026-12-03T00:00:00Z",
-    "guardTxs": 20
+    "guardTxs": 24
   },
   "creators": [
+    {
+      "signature": "4YxodQ5i5WShAKCQJWCEq4hibESSTY4BJMZyqsMxgP5LZC2sBe3rcCoBqeiFDKxMqwAWzsfJ9251dDpmv8XSVNU7",
+      "time": 1796636739,
+      "creator": "gpyX1Fdtuv6NaQt9Sn51Zx7e5fAaFgmEb8MKVVojxEF",
+      "market": "5PHyp7EyZb43do4QAVSKTVEMGA2ek2nB4qbVXHPSBam1",
+      "seedUsd": 77.72,
+      "depositUsd": 77.72,
+      "matched": true,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "4epm4XzoVCnxHXthaYcMkc8WYGAEZUNkDwgdgsXH8X55pzysZsX2TCpNdAXHbFDvA1KrxGpgPDEwKhhKM3hGdzXm",
+      "time": 1796635499,
+      "creator": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
+      "market": "CEfGWmq13jYfiJWcdWmYLGooG4st9scz5nTv3FTURkZH",
+      "seedUsd": 155.43,
+      "depositUsd": 155.43,
+      "matched": true,
+      "ours": true,
+      "funder": null
+    },
     {
       "signature": "5HScsPRCNiS2WviZa6ort1kPnG3puAyJNUtVW7BFFb3JN2doGB2XnDB6YViMVhbFxb7EaRr3fqMKiFRnJCxzirs",
       "time": 1796511548,
@@ -66,6 +88,54 @@
     }
   ],
   "guarded": [
+    {
+      "signature": "4r6ggK876AGvhFn7FBEVhRsnkoEXDQy9VoQw6AptiyWomrj7g6JiULLhpQuM1Uj5nMGrL7bWHo3XYHTfz3HoMYHE",
+      "time": 1796640598,
+      "wallet": "gpyX1Fdtuv6NaQt9Sn51Zx7e5fAaFgmEb8MKVVojxEF",
+      "kind": "guarded swap",
+      "market": "5PHyp7EyZb43do4QAVSKTVEMGA2ek2nB4qbVXHPSBam1",
+      "result": "accepted",
+      "haircutBps": 485,
+      "limitBps": 1000,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "3Kqh8b8kDdAEDbGrTWXhrh24rCZTxqpoLAydjBFFNJaPTafo5MXchpwNAPPzYkQnrPU3JFQNodZZuduzmjjdCkrr",
+      "time": 1796640012,
+      "wallet": "HhC2d7tVP3mQLMM5XXv8Wod9UXveFoEYgBKJSgFSVVDE",
+      "kind": "guarded swap",
+      "market": "5PHyp7EyZb43do4QAVSKTVEMGA2ek2nB4qbVXHPSBam1",
+      "result": "accepted",
+      "haircutBps": 379,
+      "limitBps": 1000,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "4kLkzxhDKhbKQyF59Bjhk4FWzHbUiDc3WqegN4GgsLfxNkw3dSXk6fqLpW9ERQ8qiNtJeo3bb5TwEYttuUyU5BVt",
+      "time": 1796639142,
+      "wallet": "BRG5SwzpvWAHowihV888gMxxFb6Gvp4mzNHGCciqm6LT",
+      "kind": "guarded swap",
+      "market": "5PHyp7EyZb43do4QAVSKTVEMGA2ek2nB4qbVXHPSBam1",
+      "result": "accepted",
+      "haircutBps": 240,
+      "limitBps": 300,
+      "ours": true,
+      "funder": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY"
+    },
+    {
+      "signature": "2wc5igB87adUtK2jnDBN7Ec9hxuUSGeNnxb5YE4r1wbbUAgrgDU7vsKZJQLpKXH82TbZbVBKSuHR645f3pwqd1Xb",
+      "time": 1796636779,
+      "wallet": "gpyX1Fdtuv6NaQt9Sn51Zx7e5fAaFgmEb8MKVVojxEF",
+      "kind": "guarded swap",
+      "market": "5PHyp7EyZb43do4QAVSKTVEMGA2ek2nB4qbVXHPSBam1",
+      "result": "accepted",
+      "haircutBps": 392,
+      "limitBps": 1000,
+      "ours": true,
+      "funder": null
+    },
     {
       "signature": "4srTwXvB4EaSAXJucDf977QEqKyp7SLToRRk48AB9UjZntfGpAQCbLjkXGCNbvwUh9kjRWo7YfyGXscvsokYt2Rq",
       "time": 1796460228,
@@ -273,6 +343,38 @@
   ],
   "appSwaps": [
     {
+      "signature": "4r6ggK876AGvhFn7FBEVhRsnkoEXDQy9VoQw6AptiyWomrj7g6JiULLhpQuM1Uj5nMGrL7bWHo3XYHTfz3HoMYHE",
+      "time": 1796640598,
+      "wallet": "gpyX1Fdtuv6NaQt9Sn51Zx7e5fAaFgmEb8MKVVojxEF",
+      "guarded": true,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "3Kqh8b8kDdAEDbGrTWXhrh24rCZTxqpoLAydjBFFNJaPTafo5MXchpwNAPPzYkQnrPU3JFQNodZZuduzmjjdCkrr",
+      "time": 1796640012,
+      "wallet": "HhC2d7tVP3mQLMM5XXv8Wod9UXveFoEYgBKJSgFSVVDE",
+      "guarded": true,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "4kLkzxhDKhbKQyF59Bjhk4FWzHbUiDc3WqegN4GgsLfxNkw3dSXk6fqLpW9ERQ8qiNtJeo3bb5TwEYttuUyU5BVt",
+      "time": 1796639142,
+      "wallet": "BRG5SwzpvWAHowihV888gMxxFb6Gvp4mzNHGCciqm6LT",
+      "guarded": true,
+      "ours": true,
+      "funder": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY"
+    },
+    {
+      "signature": "2wc5igB87adUtK2jnDBN7Ec9hxuUSGeNnxb5YE4r1wbbUAgrgDU7vsKZJQLpKXH82TbZbVBKSuHR645f3pwqd1Xb",
+      "time": 1796636779,
+      "wallet": "gpyX1Fdtuv6NaQt9Sn51Zx7e5fAaFgmEb8MKVVojxEF",
+      "guarded": true,
+      "ours": true,
+      "funder": null
+    },
+    {
       "signature": "4srTwXvB4EaSAXJucDf977QEqKyp7SLToRRk48AB9UjZntfGpAQCbLjkXGCNbvwUh9kjRWo7YfyGXscvsokYt2Rq",
       "time": 1796460228,
       "wallet": "5YjxftdoL62ZqK3DgdwNZizgDeGkY3WacQQxdtCJYZBY",
@@ -340,6 +442,18 @@
     {
       "n": 12,
       "title": "Judge-path demo market: planner seed, target met — 6 Dec 2026, ~00:05 Lagos"
+    },
+    {
+      "n": 13,
+      "title": "LP withdrawal vs the Exit Clock's withdrawal what-if — 7 Dec 2026, ~10:25 Lagos"
+    },
+    {
+      "n": 14,
+      "title": "Real-browser E2E on the deployed app: planner → create market → guarded buy refused → guarded buy lands → Exit Clock — 7 Dec 2026, ~10:45 Lagos"
+    },
+    {
+      "n": 15,
+      "title": "Slow signer and plain-language errors: fix after Lahd's Phantom test — 7 Dec 2026, ~11:30 Lagos"
     }
   ]
 }

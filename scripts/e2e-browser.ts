@@ -87,9 +87,14 @@ async function main() {
 
   // 1. planner + burner
   await page.goto(`${base}/plan?network=devnet`);
-  await page.getByRole("button", { name: "Connect wallet" }).click();
-  await page.getByRole("button", { name: "Devnet burner wallet" }).click();
-  await page.locator(".wallet button").first().click(); // open the popover to read the public address
+  const walletBtn = page.locator(".wallet button").first();
+  await page.waitForFunction(() => /burner|phantom|Connect wallet/.test(document.querySelector(".wallet button")?.textContent ?? ""));
+  await page.waitForTimeout(500); // let a stored wallet restore (saved profile)
+  if (/Connect wallet/.test(await walletBtn.innerText())) {
+    await walletBtn.click();
+    await page.getByRole("button", { name: "Devnet burner wallet" }).click();
+  }
+  await walletBtn.click(); // open the popover to read the public address
   const wallet = (await page.locator(".wallet-pop .mono").innerText()).trim();
   log("burner (public key):", wallet);
   await page.getByRole("button", { name: "Get devnet SOL + mUSDC" }).click();

@@ -12,8 +12,9 @@
  *       since 5 Dec carries it; earlier app swaps are not countable).
  *   Refusals caught at preflight never reach the chain. Clock views are not counted.
  * Tiers 3–5 come from docs/INTEGRATE.md, docs/USERS.md and docs/LIVE_RUNS.md (each entry there links its evidence).
- * Each wallet is marked "ours" if it is the dev wallet or its first SOL came from the dev wallet (our scripts' throwaway
- * keys); everything else is "others". Ours and others are never added together.
+ * Each wallet is marked "ours" if it is the dev wallet, its first SOL came from the dev wallet (our scripts' throwaway
+ * keys), or it is listed in OUR_WALLETS below (ours, but first funded by the app's SOL sponsor, which funds any visitor,
+ * so the funder rule cannot see it); everything else is "others". Ours and others are never added together.
  */
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -33,6 +34,13 @@ const disc = (n: string) => createHash("sha256").update(`global:${n}`).digest().
 const ASSERT = disc("assert_exit_safe");
 
 type Owner = { ours: boolean; funder: string | null };
+
+/** Our own wallets whose first SOL came from the app's sponsor (so the dev-funder rule misses them). Each has a LIVE_RUNS entry. */
+const OUR_WALLETS: Record<string, string> = {
+  gpyX1Fdtuv6NaQt9Sn51Zx7e5fAaFgmEb8MKVVojxEF: "browser E2E burner (LIVE_RUNS #14, #15)",
+  "7GwCBbZapgkcLvCQrhWznou22Y8ta6AEc8xpvVAVY1zG": "browser E2E burner, failed attempt (LIVE_RUNS #14)",
+  HhC2d7tVP3mQLMM5XXv8Wod9UXveFoEYgBKJSgFSVVDE: "Lahd's Phantom, manual check (LIVE_RUNS #14b)",
+};
 type Creator = { signature: string; time: number; creator: string; market: string; seedUsd: number; depositUsd: number; matched: boolean } & Owner;
 type Guarded = { signature: string; time: number; wallet: string; kind: "guarded swap" | "set_policy"; market: string | null; result: "accepted" | "refused" | "failed" | "ok"; haircutBps: number | null; limitBps: number | null } & Owner;
 type AppSwap = { signature: string; time: number; wallet: string; guarded: boolean } & Owner;
@@ -96,6 +104,11 @@ async function main() {
   async function ownerOf(w: string): Promise<Owner> {
     if (w === DEV) return { ours: true, funder: null };
     if (owners.has(w)) return owners.get(w)!;
+    if (OUR_WALLETS[w]) {
+      const o = { ours: true, funder: null };
+      owners.set(w, o);
+      return o;
+    }
     // first SOL in: walk the wallet's transactions oldest first (up to 20) to the first system transfer or account
     // creation that credits it, inner instructions included. (A burner's oldest transaction is often the mUSDC faucet.)
     const all: ConfirmedSignatureInfo[] = [];
@@ -190,6 +203,10 @@ async function main() {
     appSwaps.push({ signature: h.signature, time: h.blockTime ?? 0, wallet: keys[0], guarded: keys.includes(GUARD.toBase58()), ...(await ownerOf(keys[0])) });
   }
   appSwaps.sort((a, b) => b.time - a.time);
+
+  // entries carried over from the previous snapshot keep their old flags: apply OUR_WALLETS to every entry
+  for (const x of creators) if (OUR_WALLETS[x.creator]) Object.assign(x, { ours: true, funder: null });
+  for (const x of [...guarded, ...appSwaps]) if (OUR_WALLETS[x.wallet]) Object.assign(x, { ours: true, funder: null });
 
   // ---------- tiers 3–5 from the docs ----------
   const doc = (f: string) => readFileSync(resolve(ROOT, "docs", f), "utf8");
