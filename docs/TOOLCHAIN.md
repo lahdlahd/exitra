@@ -73,7 +73,7 @@ step and the LiteSVM tests) needs Rust 1.98.1:
 
 ```sh
 RUSTUP_TOOLCHAIN=1.98.1 anchor build      # .so (sBPF v3, e_flags 3) + IDL
-cargo +1.98.1 test -p exitra_guard        # 19 tests (also: anchor test → this command)
+cargo +1.98.1 test -p exitra_guard        # 23 tests; needs the .so above (also: anchor test → this command)
 ```
 
 Plain `anchor build` still produces the same `.so` (checked: identical sha256) but its IDL step fails on rustc 1.95.

@@ -58,6 +58,21 @@ already holds tokens:
 
 Run: `npm test` (52 tests).
 
+## 4. Fresh clone (M5), 7 Dec 2026
+
+The private GitHub repo was cloned at `310d99f` into an empty directory and the README's steps were followed, with
+no env file:
+- `npm ci` → `npm test`: engine 77, sdk 17, widget 7, web 8, all passed.
+- `npm run reference` (scipy in a fresh venv): 0 failure(s).
+- Web: `tsc --noEmit` clean; `next build` compiled.
+- `npm run dev`, no env: `/`, `/plan`, `/stats`, the risk report and Exit Clock of devnet market `5PHyp7Ey…`, and
+  `/api/report/<market>`: all HTTP 200, with live devnet data.
+- **Rust:** `RUSTUP_TOOLCHAIN=1.98.1 anchor build` → `cargo +1.98.1 test -p exitra_guard`: 18 + 5 = 23 passed.
+  The tests load the built `.so`, so they fail with "couldn't read … exitra_guard.so" if run before the build; the
+  README now says so.
+- **Same binary:** the clone's `.so` stripped hash is `7b9de3475121d5206999aef90947d1316fc5621017f454c23673e5452aa61315`
+  (506,353 bytes). That is equal to a `solana program dump` of the devnet guard taken the same hour.
+
 ## Why two maths modes
 
 On-chain accrual re-derives reserves through an approximate `erf` (Abramowitz–Stegun 7.1.26, error ≈ 1.5e-7). With reserves around 1e9–1e13 raw units, exact-Φ maths would be off by many raw units, so **live quotes use `chain.ts`**, a line-by-line port of the program's maths. The planner and clock use exact maths; the difference there is ~1e-7 relative and they are labelled scenarios anyway.

@@ -60,7 +60,7 @@ may be thin on purpose; the point is that nobody could see it.
 | Engine vs PREDICT's Rust maths, compiled | 2,880 cases: 2,376 exact (0 raw units), 504 refused by both (`packages/engine/test/chain-harness.test.ts`) |
 | Engine vs the reference oracle and PREDICT's test vectors | `npm run reference`; `packages/engine/test` |
 | JS tests | `npm test`: engine 77, sdk 17, widget 7, web 8 (all passing, 7 Dec) |
-| Guard program tests | `cargo +1.98.1 test -p exitra_guard`: 23 (one failing test per check; rounding against the user on 480 cases) |
+| Guard program tests | `RUSTUP_TOOLCHAIN=1.98.1 anchor build` then `cargo +1.98.1 test -p exitra_guard`: 23 (one failing test per check; rounding against the user on 480 cases) |
 | App preview vs guard program | 0 bp apart on 480 test cases and on every live guarded transaction compared (`LIVE_RUNS` #8–#10) |
 | "X% of liquidity withdraws" what-if vs a real LP withdrawal (50%) | resulting pool state matches; the sell afterwards 0 raw units apart (`LIVE_RUNS` #13) |
 | Real-browser E2E on the deployed app (Playwright, burner): plan → create → guarded buy refused → guarded buy lands → Exit Clock | pass (`LIVE_RUNS` #14; `scripts/e2e-browser.ts`) |
@@ -102,7 +102,7 @@ docs/                 VERIFY, LIVE_RUNS, INTEGRATE, USERS, TOOLCHAIN, GUARD_REVI
 
 ```sh
 npm ci
-npm test                                  # engine, sdk, widget
+npm test                                  # engine, sdk, widget, web
 npm run dev --prefix apps/web             # http://localhost:3000 (devnet by default)
 pip install scipy && npm run reference    # reference oracle: expect "0 failure(s)"
 ```
@@ -160,7 +160,7 @@ solana program dump -u devnet 5TipuxpNdbmferHszrntuunrHfrmCWR22j4m3TU6JviJ guard
 python3 -c "import hashlib,sys;print(hashlib.sha256(open(sys.argv[1],'rb').read().rstrip(b'\0')).hexdigest())" guard.so
 ```
 
-Tests: `cargo +1.98.1 test -p exitra_guard` (23: one failing test per check, policy bounds, accept/refuse,
+Tests: `RUSTUP_TOOLCHAIN=1.98.1 anchor build`, then `cargo +1.98.1 test -p exitra_guard` (the tests load the built `.so`; 23: one failing test per check, policy bounds, accept/refuse,
 compute budget, and rounding against the user on 480 cases from the chain-exact engine).
 
 ## Disclosed limits
