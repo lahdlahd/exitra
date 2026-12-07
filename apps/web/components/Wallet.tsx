@@ -5,6 +5,7 @@
  * - Signing is REFUSED IN CODE for any network other than devnet (amendment A1: mainnet is read-only),
  *   for both wallet kinds, and the server's /api/tx refuses non-devnet as well.
  */
+import { PlainTxError, classifyTxFailure, type TxFailure } from "@/lib/tx-errors";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { Keypair, VersionedTransaction } from "@solana/web3.js";
 import { useSearchParams } from "next/navigation";
@@ -29,7 +30,7 @@ interface WalletCtx {
   /** sign a base64 unsigned transaction; throws unless network === "devnet" */
   sign(txB64: string, network: string): Promise<string>;
   /** build → sign → send via /api/tx; returns the signature */
-  signAndSend(txB64: string, network: string): Promise<{ signature: string; ok: boolean; err: string | null }>;
+  signAndSend(txB64: string, network: string): Promise<{ signature: string; ok: boolean; err: string | null; failure?: TxFailure }>;
   error: string | null;
 }
 
@@ -151,11 +152,22 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
 
   const signAndSend = useCallback(
     async (txB64: string, network: string) => {
-      const signed = await sign(txB64, network);
-      const r = await fetch("/api/tx", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "send", network, tx: signed }) });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.message ?? "Send failed.");
-      return j;
+      const post = async (body: object) => {
+        const r = await fetch("/api/tx", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ network, ...body }) });
+        const j = await r.json().catch(() => ({}));
+        // the server already wrote a plain-language message (lib/tx-errors.ts); never show raw text
+        if (!r.ok) throw j.failure ? new PlainTxError(j.failure) : new Error(String(j.message ?? "Send failed."));
+        return j;
+      };
+      // fresh blockhash at the moment of signing, so a slow signer never hits "Blockhash not found"
+      const fresh = await post({ action: "refresh", tx: txB64 });
+      let signed: string;
+      try {
+        signed = await sign(fresh.tx, network);
+      } catch (e) {
+        throw new PlainTxError(classifyTxFailure((e as Error)?.message ?? String(e)));
+      }
+      return post({ action: "send", tx: signed });
     },
     [sign],
   );

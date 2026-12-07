@@ -351,3 +351,39 @@ generated and kept in the browser; the script never read its secret key.
      and redeemed 160.33 YES+NO pairs [`AwAAvFE8…`](https://solscan.io/tx/AwAAvFE8fvdSRmZrYB3T86yAbmKrnvK9uirD5csK1ABZnUREYg6b3ZhfmShLjNzy4hCuADXtx6gWwntSCwJHYhH?cluster=devnet).
 
 **Tier 5** (our own burner, market and trades). Phantom was not tested here; that is a manual check.
+
+## 15. Slow signer and plain-language errors: fix after Lahd's Phantom test — 7 Dec 2026, ~11:30 Lagos
+
+**What Lahd's Phantom test found** (production, `38a5fce`):
+1. The transaction was built at Preview. A user who waited about 60 s before signing got "Blockhash not found".
+2. The app showed the raw SDK text: "Simulation failed… Catch the `SendTransactionError` and call `getLogs()`".
+
+**Fix:**
+- At Sign, the app asks `/api/tx` (`action: "refresh"`) for a fresh blockhash, then the wallet signs. This covers the
+  trade panel and the planner's create-market step.
+- Only the blockhash changes: checked byte for byte, the rest of the message is identical. So the previewed
+  `min_output` still holds. Signed transactions are refused; the server signs nothing.
+- Every failure is mapped to plain language (`apps/web/lib/tx-errors.ts`, 8 tests). Examples: an expired blockhash
+  shows "This quote expired, please preview again"; a guard refusal shows "Refused by the guard … nothing moved".
+  Slippage, a closed market, a size the pool can't fill, a trade too small, insufficient balance and a cancelled
+  signature are covered too. Raw RPC/SDK text never reaches the page.
+
+**Checks** (local production build of the fix, devnet, market `5PHyp7Ey…` from #14):
+- **Real RPC error through the app's send path:** the dev key signed a memo transaction with an unknown blockhash
+  (it cannot land) → HTTP 422, "This quote expired, please preview again. Nothing was sent."
+- **Browser E2E, 100 s between Preview and Sign on both buys:**
+  - command: `scripts/e2e-browser.ts --market … --limit 0.03 --sign-delay 100`;
+  - burner `BRG5Swzp…`, funded by the dev wallet: 1.2 mUSDC [`2ysqHRQ2…`](https://solscan.io/tx/2ysqHRQ2ag5atCCPXvBWJPWDj9ZRFkCyPWpy7XZQdvAVURuebkbpWtCewdrg4wPDi9iCCgJPKW2kLsETjX32Lv4R?cluster=devnet), 0.03 SOL [`2rkhEmxL…`](https://solscan.io/tx/2rkhEmxLX15iBwkRxjkoeWgLrdfXe8pm5Fi8ySmJvkpWUYig7rQAgFjhuH62saBiC2hKD6UTJcZ7T6gyXRWRKeD?cluster=devnet).
+  - Amounts were chosen from the engine; the dev wallet had only 1.29 mUSDC left.
+
+| Guarded buy, limit 3% | Preview (scenario) | Result after 100 s | Balances |
+|---|---|---|---|
+| $1, next 22.5 h | fails, 3.80% | **Refused by the guard** (3.83% vs 3.00%), plain text, no signature | 1.2 → 1.2 mUSDC, 0 → 0 YES |
+| $1, next 1 h | passes, 2.40% | **Landed** [`4kLkzxhD…`](https://solscan.io/tx/4kLkzxhDKhbKQyF59Bjhk4FWzHbUiDc3WqegN4GgsLfxNkw3dSXk6fqLpW9ERQ8qiNtJeo3bb5TwEYttuUyU5BVt?cluster=devnet) | 1.2 → 0.2 mUSDC, 0 → 1.878742 YES |
+
+- **The figures differ slightly** between preview and refusal (3.80% vs 3.83%) because the blockhash refresh does not re-quote. The guard
+  checks the chain state when the transaction runs.
+- **Timing, measured on one more refused attempt** ($0.20, next 22.8 h, 100 s wait):
+  - **App:** the refusal appeared 1.3 s after the click (refresh 0.8 s, send 0.2 s).
+  - **Script:** the first run's refused step took ~7 min, all inside the E2E script. It waited for a transaction link, and a refusal has none. Fixed.
+- **Not yet on production:** these checks ran on a local build; production needs a deploy.

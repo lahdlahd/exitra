@@ -33,7 +33,7 @@ Owner: Lahd (call him Lahd). His research partner does interviews only and owns 
 - `apps/web` — Next.js 16: `/plan`, `/m/<market>`, `/stats` (evidence tiers, renders `apps/web/data/stats.json`), `/api/report/<market>`, network switch (mainnet read-only, RPC from env only).
 - `scripts/stats.ts` (read-only; rescans devnet into the `/stats` snapshot: commit + redeploy after running it), `scripts/verify-quotes.ts` (M1 gate), `scripts/seed-market.ts` (planner seed + Memo record). PREDICT SDK must be loaded with `require` (see `scripts/lib/devnet.ts`).
 - `reference/chain-harness` — compiles PREDICT's Rust maths to produce fixtures (`setup.sh <pm-amm path>`).
-- `npm test` (engine 77 + sdk 17 + widget 7) · `npm run dev --prefix apps/web` · `npx tsx scripts/verify-quotes.ts` · `npx tsx scripts/seed-market.ts --dry …`
+- `npm test` (engine 77 + sdk 17 + widget 7 + web 8) · `npm run dev --prefix apps/web` · `npx tsx scripts/verify-quotes.ts` · `npx tsx scripts/seed-market.ts --dry …`
 - npm: install into a workspace by PATH (`--workspace=apps/web`); `--workspace=<name>` silently does nothing. If `package-lock.json` shows modified after `npm install`, `git restore package-lock.json` before pulling.
 
 ## Facts to rely on (verified)

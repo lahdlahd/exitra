@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useWallet, BurnerWarning } from "./Wallet";
+import { PlainTxError, classifyTxFailure } from "@/lib/tx-errors";
 
 export function CreateMarket(p: { network: string; hours: number; positionUsd: number; limit: number; windowHours: number; seedPrice: number; band?: [number, number] }) {
   const w = useWallet();
@@ -20,6 +21,7 @@ export function CreateMarket(p: { network: string; hours: number; positionUsd: n
   async function go() {
     setBusy(true);
     setOut({ kind: "info", text: "Building…" });
+    let building = true; // build errors are our own plain messages; anything after is classified
     try {
       const r = await fetch("/api/tx", {
         method: "POST",
@@ -28,11 +30,12 @@ export function CreateMarket(p: { network: string; hours: number; positionUsd: n
       });
       const b = await r.json();
       if (!r.ok) throw new Error(b.message);
+      building = false;
       setOut({ kind: "info", text: `Sign to deposit $${b.depositUsd.toFixed(2)} mUSDC into a new market…` });
       const s = await w.signAndSend(b.tx, p.network);
-      setOut(s.ok ? { kind: "ok", text: `Created and seeded. Plan recorded on-chain: ${b.memo}`, sig: s.signature, market: b.market } : { kind: "err", text: `Failed on-chain: ${s.err}`, sig: s.signature });
+      setOut(s.ok ? { kind: "ok", text: `Created and seeded. Plan recorded on-chain: ${b.memo}`, sig: s.signature, market: b.market } : { kind: "err", text: s.err ?? "The transaction failed on-chain; nothing moved.", sig: s.signature });
     } catch (e) {
-      setOut({ kind: "err", text: (e as Error).message });
+      setOut({ kind: "err", text: e instanceof PlainTxError ? e.message : building ? (e as Error).message : classifyTxFailure((e as Error)?.message ?? String(e)).message });
     } finally {
       setBusy(false);
     }

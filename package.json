@@ -12,7 +12,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "npm -w @exitra/engine -w @exitra/sdk -w @exitra/widget test",
+    "test": "npm -w @exitra/engine -w @exitra/sdk -w @exitra/widget -w @exitra/web test",
     "typecheck": "npm -w @exitra/engine -w @exitra/sdk -w @exitra/widget run typecheck",
     "secret-scan": "node scripts/secret-scan.mjs",
     "reference": "python3 -I reference/exitra_reference.py reference/predict_test_vectors.json",

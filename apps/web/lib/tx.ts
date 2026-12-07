@@ -21,6 +21,7 @@ import {
 import { createAssociatedTokenAccountIdempotentInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { chain, clock, curveState, decodeClockUnixTimestamp, decodeMarket, decodeTokenAmount, product } from "@exitra/engine";
 import { networkConfig, type Network } from "./network";
+import { classifyTxFailure, type TxFailure } from "./tx-errors";
 import { scrub } from "./scrub";
 
 // @anchor-lang/core is CommonJS; load it and the SDK through require (as scripts/lib/devnet.ts does).
@@ -72,7 +73,7 @@ function guardInstructions(user: PublicKey, market: PublicKey, yesAta: PublicKey
 }
 
 export class TxError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public failure?: TxFailure) {
     super(scrub(message));
   }
 }
@@ -144,7 +145,8 @@ export async function buildSwap(p: { network: string; wallet: string; market: st
   try {
     quote = chain.quoteSwap(state, p.direction, amountIn, now);
   } catch (e) {
-    throw new TxError(422, `The program would refuse this swap: ${(e as Error).message}`);
+    const f = classifyTxFailure((e as Error).message);
+    throw new TxError(422, f.code === "rejected" ? "The program would refuse this swap, so nothing was built." : f.message, f);
   }
   const minOutput = (quote.userReceives * BigInt(Math.round((1 - SLIPPAGE) * 10_000))) / 10_000n; // floor: never above the tolerance
   if (minOutput <= 0n) throw new TxError(422, "Trade too small: the minimum output would round to 0.");
@@ -251,6 +253,26 @@ export async function buildCreateMarket(p: {
 
 // ---------------- relay a signed transaction ----------------
 
+/**
+ * Swap in a fresh blockhash right before the wallet signs. A transaction built at Preview carries the blockhash of that
+ * moment, which expires after ~60-90 s; a user who waits before signing would get "Blockhash not found". Only the
+ * blockhash changes: the instructions (and so the previewed min_output) stay exactly as the user saw them. The
+ * transaction must still be unsigned (a signature would no longer match the new message). The server signs nothing.
+ */
+export async function refreshBlockhash(p: { network: string; tx: string }) {
+  const connection = await devnetOnly(p.network);
+  let tx: VersionedTransaction;
+  try {
+    tx = VersionedTransaction.deserialize(Buffer.from(String(p.tx), "base64"));
+  } catch {
+    throw new TxError(400, "Not a serialized transaction.");
+  }
+  if (tx.signatures.some((sig) => sig.some((b) => b !== 0))) throw new TxError(400, "Only unsigned transactions can be refreshed.");
+  const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
+  tx.message.recentBlockhash = blockhash;
+  return { tx: Buffer.from(tx.serialize()).toString("base64"), lastValidBlockHeight };
+}
+
 export async function sendSigned(p: { network: string; tx: string }) {
   const connection = await devnetOnly(p.network);
   let tx: VersionedTransaction;
@@ -259,14 +281,25 @@ export async function sendSigned(p: { network: string; tx: string }) {
   } catch {
     throw new TxError(400, "Not a serialized transaction.");
   }
+  let sig: string;
   try {
-    const sig = await connection.sendRawTransaction(tx.serialize(), { skipPreflight: false, preflightCommitment: "confirmed" });
+    sig = await connection.sendRawTransaction(tx.serialize(), { skipPreflight: false, preflightCommitment: "confirmed" });
+  } catch (e) {
+    // never return raw RPC text: classify it into a plain-language message (lib/tx-errors.ts)
+    const f = classifyTxFailure((e as Error).message ?? String(e), (e as { logs?: string[] }).logs ?? []);
+    throw new TxError(422, f.message, f);
+  }
+  try {
     const bh = await connection.getLatestBlockhash("confirmed");
     const res = await connection.confirmTransaction({ signature: sig, ...bh }, "confirmed");
-    return { signature: sig, ok: !res.value.err, err: res.value.err ? JSON.stringify(res.value.err) : null };
+    if (res.value.err) {
+      const f = classifyTxFailure(JSON.stringify(res.value.err));
+      return { signature: sig, ok: false, err: f.message, failure: f };
+    }
+    return { signature: sig, ok: true, err: null };
   } catch (e) {
-    const logs = (e as { logs?: string[] }).logs;
-    throw new TxError(422, `${(e as Error).message}${logs ? `\n${logs.slice(-6).join("\n")}` : ""}`);
+    const f = classifyTxFailure("was not confirmed in time");
+    return { signature: sig, ok: false, err: f.message, failure: f };
   }
 }
 

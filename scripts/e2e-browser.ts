@@ -25,6 +25,16 @@ const acceptUsd = arg("--accept-usd", "50");
  *  instead (scripts/lib/devnet.ts loads that key itself; it is never printed). */
 const fundFromDev = argv.includes("--fund-from-dev") ? Number(arg("--fund-from-dev", "0")) : 0;
 const needUsdc = Number(arg("--need-usdc", fundFromDev ? String(fundFromDev) : "500"));
+/** --fund-sol-from-dev <sol>: SOL for fees from the dev wallet, when the app's sponsor is not available (local server). */
+const fundSolFromDev = Number(arg("--fund-sol-from-dev", "0"));
+/** --market <addr>: skip the planner and create steps, trade on an existing market. */
+const existingMarket = arg("--market", "");
+/** --limit: the page's loss limit (fraction); --refuse-hours / --accept-hours: the guard window per buy. */
+const limitArg = arg("--limit", "0.1");
+const refuseHours = arg("--refuse-hours", "1");
+const acceptHours = arg("--accept-hours", "1");
+/** --sign-delay <s>: wait this long between Preview and Sign, like a slow user (the blockhash from Preview expires ~60-90 s). */
+const signDelay = Number(arg("--sign-delay", "0"));
 mkdirSync(shots, { recursive: true });
 
 const t0 = Date.now();
@@ -50,6 +60,14 @@ async function sendUsdcFromDev(to: string, usd: number) {
     spl.createAssociatedTokenAccountIdempotentInstruction(payer.publicKey, dst, owner, COLLATERAL_MINT),
     spl.createTransferInstruction(src, dst, payer.publicKey, BigInt(Math.round(usd * 1e6))),
   );
+  return sendAndConfirmTransaction(connection, tx, [payer], { commitment: "confirmed" });
+}
+
+async function sendSolFromDev(to: string, sol: number) {
+  const { devnet } = await import("./lib/devnet.ts");
+  const { PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } = await import("@solana/web3.js");
+  const { connection, payer } = await devnet();
+  const tx = new Transaction().add(SystemProgram.transfer({ fromPubkey: payer.publicKey, toPubkey: new PublicKey(to), lamports: Math.round(sol * 1e9) }));
   return sendAndConfirmTransaction(connection, tx, [payer], { commitment: "confirmed" });
 }
 
@@ -83,6 +101,7 @@ async function main() {
     log(`dev wallet → burner: ${fundFromDev} mUSDC · signature: ${sig}`);
     fundSig = sig;
   }
+  if (fundSolFromDev > 0) log(`dev wallet → burner: ${fundSolFromDev} SOL · signature: ${await sendSolFromDev(wallet, fundSolFromDev)}`);
   let b: any;
   for (let i = 0; i < 40; i++) {
     b = await balances(wallet);
@@ -94,64 +113,73 @@ async function main() {
   await page.keyboard.press("Escape");
   await page.locator(".wallet button").first().click(); // close the popover
 
-  const fill = async (label: string, v: string) => page.getByLabel(label, { exact: false }).fill(v);
-  await fill("Target position (USD)", planPosition);
-  await fill("Max exit loss (%)", "10");
-  await fill("Stay exitable until (h before close)", "6");
-  await fill("Market length (h)", planHours);
-  await fill("Seed price (YES)", "0.5");
-  await sleep(500);
-  const seedLine = (await page.locator("text=Minimum seed").locator("xpath=..").innerText()).replace(/\s+/g, " ");
-  log("planner:", seedLine);
-  await shot(page, "1-planner");
+  let market = existingMarket;
+  let createdText = "(existing market, not created in this run)";
+  if (!market) {
+    const fill = async (label: string, v: string) => page.getByLabel(label, { exact: false }).fill(v);
+    await fill("Target position (USD)", planPosition);
+    await fill("Max exit loss (%)", "10");
+    await fill("Stay exitable until (h before close)", "6");
+    await fill("Market length (h)", planHours);
+    await fill("Seed price (YES)", "0.5");
+    await sleep(500);
+    const seedLine = (await page.locator("text=Minimum seed").locator("xpath=..").innerText()).replace(/\s+/g, " ");
+    log("planner:", seedLine);
+    await shot(page, "1-planner");
 
-  const name = `EXITRA browser E2E ${new Date().toISOString().slice(0, 16)}Z`;
-  await page.getByLabel("Market question").fill(name);
-  await page.locator("button", { hasText: "Create market with this seed" }).click();
-  const created = page.locator("p.met, p.unmet").filter({ hasText: /Created and seeded|Failed|rror/ });
-  await created.waitFor({ timeout: 120_000 });
-  const createdText = await created.innerText();
-  log("create:", createdText.replace(/\s+/g, " "));
-  if (!/Created and seeded/.test(createdText)) throw new Error("create-market failed");
-  const createSig = sigFrom(await created.locator("a", { hasText: "transaction" }).getAttribute("href"));
-  const reportHref = await created.locator("a", { hasText: "its risk report" }).getAttribute("href");
-  const market = reportHref!.match(/\/m\/([1-9A-HJ-NP-Za-km-z]{32,44})/)![1];
-  log("create signature:", createSig, "· market:", market);
-  await shot(page, "2-created");
+    const name = `EXITRA browser E2E ${new Date().toISOString().slice(0, 16)}Z`;
+    await page.getByLabel("Market question").fill(name);
+    await page.locator("button", { hasText: "Create market with this seed" }).click();
+    const created = page.locator("p.met, p.unmet").filter({ hasText: /Created and seeded|Failed|rror/ });
+    await created.waitFor({ timeout: 120_000 });
+    createdText = await created.innerText();
+    log("create:", createdText.replace(/\s+/g, " "));
+    if (!/Created and seeded/.test(createdText)) throw new Error("create-market failed");
+    const createSig = sigFrom(await created.locator("a", { hasText: "transaction" }).getAttribute("href"));
+    const reportHref = await created.locator("a", { hasText: "its risk report" }).getAttribute("href");
+    market = reportHref!.match(/\/m\/([1-9A-HJ-NP-Za-km-z]{32,44})/)![1];
+    log("create signature:", createSig, "· market:", market);
+    await shot(page, "2-created");
+
+  }
 
   // 2. Exit Clock page of the new market, trade panel
-  await page.goto(`${base}/m/${market}/position?network=devnet&usd=50&limit=0.1`);
+  await page.goto(`${base}/m/${market}/position?network=devnet&usd=50&limit=${limitArg}`);
   await page.getByRole("heading", { name: /Exit Clock/ }).waitFor();
   await page.locator("button", { hasText: "Preview" }).waitFor({ timeout: 30_000 });
   const panel = page.locator(".card").filter({ has: page.locator("button", { hasText: "Preview" }) });
-  await panel.getByLabel("Exitable for at least the next (h)").fill("1");
   await panel.getByRole("checkbox").check();
 
-  async function guardedBuy(usd: string) {
+  async function guardedBuy(usd: string, hours: string) {
+    await panel.getByLabel("Exitable for at least the next (h)").fill(hours);
     await panel.getByLabel("mUSDC to spend").fill(usd);
     await panel.locator("button", { hasText: "Preview" }).click();
     const check = panel.locator("p.met, p.unmet").filter({ hasText: "the same check the guard enforces" });
     await check.waitFor({ timeout: 60_000 });
     const checkText = (await check.innerText()).replace(/\s+/g, " ");
     const before = await balances(wallet, market);
+    if (signDelay > 0) {
+      log(`  waiting ${signDelay} s between Preview and Sign (slow signer)`);
+      await sleep(signDelay * 1000);
+    }
     await panel.locator("button", { hasText: /Sign anyway|Sign and send/ }).click();
-    const status = panel.locator("p.met, p.unmet").filter({ hasText: /Refused by the guard|Confirmed on devnet|Failed|rror|reject/ }).last();
+    const status = panel.locator("p.met, p.unmet").filter({ hasText: /Refused by the guard|Confirmed on devnet|Failed|rror|reject|expired|Nothing moved|nothing moved/ }).last();
     await status.waitFor({ timeout: 120_000 });
     await sleep(2500);
     const statusText = (await status.innerText()).replace(/\s+/g, " ");
-    const sig = sigFrom(await status.locator("a").first().getAttribute("href").catch(() => null));
+    const sig = (await status.locator("a").count()) ? sigFrom(await status.locator("a").first().getAttribute("href")) : null; // a refusal has no link
     const after = await balances(wallet, market);
     return { checkText, statusText, sig, before, after };
   }
 
-  const refused = await guardedBuy(refuseUsd);
-  log(`$${refuseUsd} preview:`, refused.checkText);
+  const refused = await guardedBuy(refuseUsd, refuseHours);
+  log(`$${refuseUsd}, next ${refuseHours} h, preview:`, refused.checkText);
   log(`$${refuseUsd} result:`, refused.statusText, "· signature:", refused.sig ?? "none (rejected before landing)");
   log(`$${refuseUsd} balances: mUSDC ${Number(refused.before.usdcRaw) / 1e6} → ${Number(refused.after.usdcRaw) / 1e6} · YES ${Number(refused.before.yesRaw ?? 0) / 1e6} → ${Number(refused.after.yesRaw ?? 0) / 1e6}`);
   await shot(page, "3-refused");
 
-  const accepted = await guardedBuy(acceptUsd);
-  log(`$${acceptUsd} preview:`, accepted.checkText);
+  const accepted = await guardedBuy(acceptUsd, acceptHours);
+  log(`$${acceptUsd}, next ${acceptHours} h, preview:`, accepted.checkText);
   log(`$${acceptUsd} result:`, accepted.statusText, "· signature:", accepted.sig);
   log(`$${acceptUsd} balances: mUSDC ${Number(accepted.before.usdcRaw) / 1e6} → ${Number(accepted.after.usdcRaw) / 1e6} · YES ${Number(accepted.before.yesRaw ?? 0) / 1e6} → ${Number(accepted.after.yesRaw ?? 0) / 1e6}`);
 
@@ -165,7 +193,9 @@ async function main() {
   await shot(page, "4-exit-clock");
   await browser.close();
 
-  const ok = /Created and seeded/.test(createdText) && /Refused by the guard/.test(refused.statusText) && refused.after.usdcRaw === refused.before.usdcRaw && /Confirmed on devnet/.test(accepted.statusText) && !!accepted.sig;
+  const raw = /Simulation failed|getLogs|SendTransactionError|custom program error|Blockhash not found/i;
+  if (raw.test(refused.statusText) || raw.test(accepted.statusText)) log("RAW SDK TEXT SHOWN TO THE USER");
+  const ok = (existingMarket ? true : /Created and seeded/.test(createdText)) && !raw.test(refused.statusText + accepted.statusText) && /Refused by the guard/.test(refused.statusText) && refused.after.usdcRaw === refused.before.usdcRaw && /Confirmed on devnet/.test(accepted.statusText) && !!accepted.sig;
   log(ok ? "E2E PASS" : "E2E FAIL");
   process.exit(ok ? 0 : 1);
 }

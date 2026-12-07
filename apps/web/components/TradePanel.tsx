@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWallet, BurnerWarning } from "./Wallet";
+import { PlainTxError, classifyTxFailure } from "@/lib/tx-errors";
 
 type Quote = { amountIn: string; userReceives: string; minOutput: string; slippage: number; priceNew: number; basis: "exact" };
 type Check = { ok: boolean; reason: string; haircutBps: number | null; side: string; tokensAfter: string; windowSecs: number } | null;
@@ -82,7 +83,7 @@ export function TradePanel({ network, market, side, limit }: { network: string; 
     setStatus({ kind: "info", text: "Waiting for signature…" });
     try {
       const r = await w.signAndSend(built.tx, network);
-      setStatus(r.ok ? { kind: "ok", text: "Confirmed on devnet.", sig: r.signature } : { kind: "err", text: `Failed on-chain: ${r.err}`, sig: r.signature });
+      setStatus(r.ok ? { kind: "ok", text: "Confirmed on devnet.", sig: r.signature } : { kind: "err", text: r.err ?? "The transaction failed on-chain; nothing moved.", sig: r.signature });
       setBuilt(null);
       await refresh();
       // show the clock for the position now held
@@ -96,16 +97,10 @@ export function TradePanel({ network, market, side, limit }: { network: string; 
       }
       router.refresh();
     } catch (e) {
-      const m = (e as Error).message;
-      const refused = /ExitUnsafe\{haircut_bps: (\d+), limit_bps: (\d+)\}/.exec(m);
-      const past = /WindowPastExpiry/.test(m);
-      setStatus(
-        refused
-          ? { kind: "err", text: `Refused by the guard: after this trade your position would lose ${(Number(refused[1]) / 100).toFixed(2)}% to exit within the window (limit ${(Number(refused[2]) / 100).toFixed(2)}%). The transaction was rejected before it landed; nothing moved.` }
-          : past
-            ? { kind: "err", text: "Refused by the guard: the window reaches past the market's close. Nothing moved." }
-            : { kind: "err", text: m },
-      );
+      // plain language only (lib/tx-errors.ts); an expired or moved quote needs a new preview
+      const f = e instanceof PlainTxError ? e.failure : classifyTxFailure((e as Error)?.message ?? String(e));
+      setStatus({ kind: "err", text: f.message });
+      if (f.code === "expired" || f.code === "slippage") setBuilt(null);
     } finally {
       setBusy(false);
     }
