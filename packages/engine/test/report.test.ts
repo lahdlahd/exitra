@@ -29,6 +29,18 @@ describe("planner", () => {
     const half = rp.plan({ ...base, existingLZeroUsd: need / 2 });
     expect(half.depositUsd).toBeCloseTo(rp.plan(base).depositUsd / 2, 6);
   });
+  it("top-up mode with an expected price range: at least the no-range top-up, binding at a range edge", () => {
+    const base = { positionUsd: 100, limit: 0.1, windowSecs: 6 * 3600, marketSecs: 3 * 86400, seedPrice: 0.5 };
+    const half = rp.plan(base).lZeroRequiredUsd / 2; // an existing market holding half the L0 the point target needs
+    const point = rp.plan({ ...base, existingLZeroUsd: half });
+    const banded = rp.plan({ ...base, existingLZeroUsd: half, priceBand: [0.3, 0.7] });
+    expect(banded.depositUsd).toBeGreaterThan(point.depositUsd);
+    expect([0.3, 0.7]).toContain(banded.bindingPrice);
+    expect(banded.sentence).toMatch(/^Add \$/);
+    // and the same range on a market that already has plenty is still "met"
+    const rich = rp.plan({ ...base, existingLZeroUsd: rp.plan({ ...base, priceBand: [0.3, 0.7] }).lZeroRequiredUsd * 1.01, priceBand: [0.3, 0.7] });
+    expect(rich.alreadyMet).toBe(true);
+  });
   it("refuses a window longer than the market", () => {
     expect(() => rp.plan({ positionUsd: 100, limit: 0.1, windowSecs: T, marketSecs: T, seedPrice: 0.5 })).toThrow(/window/);
   });

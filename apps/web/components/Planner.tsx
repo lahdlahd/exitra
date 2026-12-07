@@ -8,7 +8,7 @@ type Mode = "new" | "existing";
 
 interface ExistingMarket {
   name: string;
-  price: number;
+  price: number | null; // null: the pool is empty (no liquidity, so no price)
   lZeroUsd: number;
   secsLeft: number;
 }
@@ -55,15 +55,6 @@ export function Planner({ network, readOnly }: { network: string; readOnly: bool
       if (!(limit > 0.02)) throw new Error("The maximum exit loss must be above 2%: the swap fee alone is 2%.");
       if (limit >= 0.95) throw new Error("Choose a maximum exit loss below 95%.");
       if (!(windowSecs >= 0)) throw new Error("Enter a window of 0 hours or more.");
-      if (mode === "existing") {
-        if (!existing) return { error: null as string | null, res: null, note: "Load a market to see its top-up." };
-        const res = product.plan({ positionUsd, limit, windowSecs, marketSecs: existing.secsLeft, seedPrice: existing.price, existingLZeroUsd: existing.lZeroUsd });
-        return { error: null, res, note: null };
-      }
-      const P = num(price);
-      const marketSecs = num(lengthH) * 3600;
-      if (!(P >= 0.02 && P <= 0.98)) throw new Error("Seed price must be between 0.02 and 0.98.");
-      if (!(marketSecs > 0)) throw new Error("Enter a market length above 0 hours.");
       let priceBand: [number, number] | undefined;
       if (band) {
         const lo = num(bandLo);
@@ -71,6 +62,16 @@ export function Planner({ network, readOnly }: { network: string; readOnly: bool
         if (!(lo >= 0.02 && hi <= 0.98 && lo <= hi)) throw new Error("Price range must satisfy 0.02 ≤ low ≤ high ≤ 0.98.");
         priceBand = [lo, hi];
       }
+      if (mode === "existing") {
+        if (!existing) return { error: null as string | null, res: null, note: "Load a market to see its top-up." };
+        if (existing.price === null) throw new Error("No liquidity: nothing can be exited. This market's pool is empty, so it has no price to plan a top-up from.");
+        const res = product.plan({ positionUsd, limit, windowSecs, marketSecs: existing.secsLeft, seedPrice: existing.price, priceBand, existingLZeroUsd: existing.lZeroUsd });
+        return { error: null, res, note: null };
+      }
+      const P = num(price);
+      const marketSecs = num(lengthH) * 3600;
+      if (!(P >= 0.02 && P <= 0.98)) throw new Error("Seed price must be between 0.02 and 0.98.");
+      if (!(marketSecs > 0)) throw new Error("Enter a market length above 0 hours.");
       const res = product.plan({ positionUsd, limit, windowSecs, marketSecs, seedPrice: P, priceBand });
       return { error: null, res, note: null };
     } catch (e) {
@@ -100,18 +101,6 @@ export function Planner({ network, readOnly }: { network: string; readOnly: bool
             <>
               <label>Market length (h)<input inputMode="decimal" value={lengthH} onChange={(e) => setLengthH(e.target.value)} /></label>
               <label>Seed price (YES)<input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
-              <label>Expected price range
-                <select value={band ? "band" : "none"} onChange={(e) => setBand(e.target.value === "band")}>
-                  <option value="none">Stays at seed price</option>
-                  <option value="band">A range…</option>
-                </select>
-              </label>
-              {band && (
-                <>
-                  <label>Range low<input inputMode="decimal" value={bandLo} onChange={(e) => setBandLo(e.target.value)} /></label>
-                  <label>Range high<input inputMode="decimal" value={bandHi} onChange={(e) => setBandHi(e.target.value)} /></label>
-                </>
-              )}
             </>
           ) : (
             <label style={{ gridColumn: "1 / -1" }}>Market address ({network})
@@ -121,11 +110,23 @@ export function Planner({ network, readOnly }: { network: string; readOnly: bool
               </span>
             </label>
           )}
+          <label>Expected price range
+            <select value={band ? "band" : "none"} onChange={(e) => setBand(e.target.value === "band")}>
+              <option value="none">{mode === "new" ? "Stays at seed price" : "Stays at the current price"}</option>
+              <option value="band">A range…</option>
+            </select>
+          </label>
+          {band && (
+            <>
+              <label>Range low<input inputMode="decimal" value={bandLo} onChange={(e) => setBandLo(e.target.value)} /></label>
+              <label>Range high<input inputMode="decimal" value={bandHi} onChange={(e) => setBandHi(e.target.value)} /></label>
+            </>
+          )}
         </form>
         {mode === "existing" && loadErr && <p className="unmet" style={{ marginTop: 12 }}>{loadErr}</p>}
         {mode === "existing" && existing && (
           <p className="muted" style={{ marginTop: 12 }}>
-            {existing.name} · price {existing.price.toFixed(3)} · L₀ {usd(existing.lZeroUsd)} · {dur(existing.secsLeft)} left <span className="badge exact">exact</span>
+            {existing.name} · price {existing.price === null ? "none (empty pool)" : existing.price.toFixed(3)} · L₀ {usd(existing.lZeroUsd)} · {dur(existing.secsLeft)} left <span className="badge exact">exact</span>
           </p>
         )}
       </div>

@@ -86,6 +86,9 @@ function haircutAt(delta: number, z: number, lZeroUsd: number, s: number, side: 
   return Math.min(1, Math.max(h, 0));
 }
 
+/** Shown instead of a sell quote when a what-if leaves the pool with nothing in it (e.g. the only LP withdraws). */
+export const EMPTY_POOL_WHATIF = "pool would be empty: nothing can be exited";
+
 export function positionClock(i: ClockInput): ClockResult {
   const sc = i.scenario ?? { kind: "none" };
   const secsLeft = i.state.endTs - i.now;
@@ -98,12 +101,12 @@ export function positionClock(i: ClockInput): ClockResult {
   const markUsd = delta * priceOf(priceToday, i.side);
 
   const after = applyScenario(i.state, i.now, sc);
-  const emptied = !(after.lZero > 0);
+  const emptied = !(after.lZero > 0 && after.reserveYes > 0 && after.reserveNo > 0);
   const priceAfter = emptied ? priceToday : ch.spotPrice(after);
 
   let exitNowUsd: number | null = null;
   let exitNowError: string | null = null;
-  if (emptied) exitNowError = "InsufficientLiquidity";
+  if (emptied) exitNowError = EMPTY_POOL_WHATIF;
   else {
     try {
       exitNowUsd = Number(ch.quoteSwap(after, sellDir(i.side), i.tokensRaw, i.now).userReceives) / RAW;
@@ -117,13 +120,14 @@ export function positionClock(i: ClockInput): ClockResult {
   const z = ppf(Math.min(Math.max(priceAfter, ch.PRICE_LOWER_BOUND), ch.PRICE_UPPER_BOUND));
   const h = (s: number) => haircutAt(delta, z, lZeroUsd, s, i.side, markUsd);
   let crossing: number | null;
-  if (h(secsLeft) > i.limit) crossing = secsLeft;
+  if (emptied) crossing = null; // no pool, no curve: there is nothing to cross
+  else if (h(secsLeft) > i.limit) crossing = secsLeft;
   else if (h(1) <= i.limit) crossing = null;
   else crossing = brentq((s) => h(s) - i.limit, 1, secsLeft);
 
   const n = Math.max(8, i.curvePoints ?? 120);
   const curve: ClockResult["curve"] = [];
-  for (let k = 0; k <= n; k++) {
+  for (let k = 0; !emptied && k <= n; k++) {
     // denser near the close, where the haircut rises fastest: s = secsLeft·(1 − k/n)²
     const s = Math.max(secsLeft * (1 - k / n) ** 2, 0);
     curve.push({ secsBeforeClose: s, haircut: h(s) });

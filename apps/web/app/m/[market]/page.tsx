@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ReadError, buildReport, targetFromParams, type ReportPayload } from "@/lib/chain-read";
+import { headline, ogQuery } from "@/lib/headline";
 import { explorerAddress, networkConfig, parseNetwork } from "@/lib/network";
 import { dur, iso, pct, short, usd } from "@/lib/format";
 import { product } from "@exitra/engine";
@@ -24,19 +25,13 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const [{ market }, sp] = await Promise.all([params, searchParams]);
   const { data } = await load(market, sp);
   if (!data) return { title: "Market risk report" };
-  const t = data.report.targets[0];
-  const line = data.report.noLiquidity
-    ? `${product.NO_LIQUIDITY_MESSAGE} This market's pool is empty.`
-    : t.met
-    ? `A ${usd(t.positionUsd)} position can exit at ≤${pct(t.limit, 0)} loss until ${t.windowSecs / 3600} h before close.`
-    : t.windowPastClose
-      ? `The ${t.windowSecs / 3600} h window reaches past this market's close.`
-      : `Needs ${product.usdUp(t.topUpUsd ?? 0)} more for a ${usd(t.positionUsd)} position to exit at ≤${pct(t.limit, 0)} loss until ${t.windowSecs / 3600} h before close.`;
+  const line = headline(data);
+  const image = { url: `/api/og/${market}?${ogQuery(sp)}`, width: 1200, height: 630, alt: `${data.name}: ${line}` };
   return {
     title: `${data.name} — exit risk report`,
     description: `${line} Computed from ${data.network} chain state at slot ${data.slot}.`,
-    openGraph: { title: `${data.name} — exit risk report`, description: line, type: "website" },
-    twitter: { card: "summary_large_image", title: `${data.name} — exit risk report`, description: line },
+    openGraph: { title: `${data.name} — exit risk report`, description: line, type: "website", images: [image] },
+    twitter: { card: "summary_large_image", title: `${data.name} — exit risk report`, description: line, images: [image.url] },
   };
 }
 

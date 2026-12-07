@@ -62,8 +62,20 @@ describe("exit clock", () => {
   it("the whole pool withdrawing leaves no exit", () => {
     const r = ck.positionClock({ ...pos, state: market(), scenario: { kind: "withdraw", fraction: 1, label: "every LP withdraws" } });
     expect(r.exitNowUsd).toBeNull();
-    expect(r.exitNowError).toBe("InsufficientLiquidity");
-    expect(r.crossingSecsBeforeClose).toBe(T);
+    expect(r.exitNowError).toBe("pool would be empty: nothing can be exited");
+    expect(r.exitNowError).toBe(ck.EMPTY_POOL_WHATIF);
+    expect(r.haircutNow).toBeNull();
+    expect(r.crossingSecsBeforeClose).toBeNull(); // no curve, so nothing to cross ("—" in the app)
+    expect(r.curve).toEqual([]);
+    expect(JSON.stringify(r)).not.toMatch(/NaN|InsufficientLiquidity/);
+  });
+
+  it("a largest-LP what-if at 100% (the only LP leaves) says the pool would be empty", () => {
+    const r = ck.positionClock({ ...pos, state: market(), scenario: { kind: "withdraw", fraction: 1, label: "the largest LP (5Yjx…, 100.0% of the pool) withdraws now" } });
+    expect(r.exitNowError).toBe(ck.EMPTY_POOL_WHATIF);
+    const partial = ck.positionClock({ ...pos, state: market(), scenario: { kind: "withdraw", fraction: 0.6, label: "x" } });
+    expect(partial.exitNowError).toBeNull();
+    expect(partial.exitNowUsd!).toBeGreaterThan(0);
   });
 
   it("a same-side sell landing first lowers the exit value and moves the clock earlier", () => {
