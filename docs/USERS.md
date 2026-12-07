@@ -34,20 +34,25 @@ People we asked to try the app. Their wallets are not ours (first SOL from the a
 they did not find EXITRA on their own, so `/stats` labels them "invited tester" and keeps them out of every headline
 count. Their comments below are not tier 4 entries (tier 4 counts only the numbered entries above).
 
-All seven, confirmed by Lahd. Each wallet's first SOL came from the app's sponsor `7XsY6Z…` (not ours), then the faucet,
-then one planner transaction that created and seeded a devnet market with the planner's exact seed (7 Dec 2026, UTC):
+All eight, confirmed by Lahd. Each got 0.05 SOL from the app's sponsor `7XsY6Z…` (not ours) and 1,000 mUSDC from the faucet,
+then created and seeded a devnet market in one planner transaction with the planner's exact seed (memo + matching deposit).
+`GzqYn882…` also has one older, unrelated transaction (29 May 2026, signed by `bGoag8Px…`, not ours). Times are 7 Dec 2026, UTC.
+Trades are app swaps (memo `exitra:v1`) through the guard, read from each wallet's full devnet history.
 
-| Tester | Wallet | Market | Seed | Created (tx) |
-|---|---|---|---|---|
-| @_iamfaramade (X) | [`7zd8pyAq…`](https://solscan.io/account/7zd8pyAqLJWQbZHCvMAy5eXjLout1xk9AB79NL7AbyYL?cluster=devnet) | `78aCX5f7…` | $411.22 | 19:22:49 [`44XXnEQs…`](https://solscan.io/tx/44XXnEQsEQ19VyR89khoiMLHYiC3ZmKTf5Saa9wVXDzb1Hx8FxNCQXjv4gYGGzstaM5Y8hNGapFkhHiKdvEVGozf?cluster=devnet) |
-| invited tester | [`J5GbcVDc…`](https://solscan.io/account/J5GbcVDcxy2KjeynYoWmvmvNrwYiKKQFZEFWvEpWhfFy?cluster=devnet) | `DXau4QGf…` | $466.28 | 19:23:40 [`5i3tZS5v…`](https://solscan.io/tx/5i3tZS5vEyadRQjiGB6yq1MwazRih2rpWT5J9VXALLPadAV1NNAtgezxK6wuNupznQoTGvsUJVDFFQecbjoc6AGd?cluster=devnet) |
-| invited tester | [`8RWfEzZv…`](https://solscan.io/account/8RWfEzZv9N5cM36EWak6VxAGjrrhSWXK1wq1D9RoFbXj?cluster=devnet) | `BfFFLeYm…` | $388.57 | 19:27:02 [`4yPMQw7D…`](https://solscan.io/tx/4yPMQw7DayJaaWBPDetjH2VDzE91pctxywZNMAh1KEcyt6mjsUsZgGYTXPF9sLzuhECziSA4FgRYhCyjasZvHLj6?cluster=devnet) |
-| invited tester | [`GzqYn882…`](https://solscan.io/account/GzqYn882JRZieuSGoVBZHFh6EzvqEbZurDcHn3v927z2?cluster=devnet) | `GJ7cpjnv…` | $388.57 | 19:28:34 [`3k6ML9rV…`](https://solscan.io/tx/3k6ML9rVegQn1t33tt2M65Lh8gn5fUM87as31PQ6UUTkAofh4F8LhT3srGtRi3dF38kqDGonGF6ANg4wZbbH1Rq1?cluster=devnet) |
-| invited tester | [`3ahzPGax…`](https://solscan.io/account/3ahzPGaxATmQYCPc6Krbsiv2NFgB4n3RJeJVxkCZh6N3?cluster=devnet) | `9vt2HrWE…` | $388.57 | 19:29:28 [`45ZCzQJs…`](https://solscan.io/tx/45ZCzQJsDteRpw4U6bFHtoLKazwkq8VqGwubw1DD2z2yaXvSw8ERU8zj3haEe8HyH7LGS1p952TGwgH2mwz6Q4oe?cluster=devnet) |
-| invited tester | [`CXSzo548…`](https://solscan.io/account/CXSzo548etwqmPV9nf2THxbYYtPV3r7wmXBm4gLj8F9d?cluster=devnet) | `BnahFPTL…` | $388.57 | 19:31:27 [`3t87wdcX…`](https://solscan.io/tx/3t87wdcXtCTF2srv6f4gbXnq2wPorHoRvrFo59WpU2MNWPpn8YVpDCJy4wP6o14PwoUytJGyBMGeT9Z5hVeUReUc?cluster=devnet) |
-| anonymous (comment below) | [`HRTto6qx…`](https://solscan.io/account/HRTto6qxGQh988jEi3qBuiyQ8GAeEMUuZFtHUV351jhh?cluster=devnet) | `CviDX8Z5…` | $388.57 | 19:45:47 [`3L1XbrNM…`](https://solscan.io/tx/3L1XbrNMU2zZie2m4zYW4uVBHYKFNMKa8d9vmxrnKCiNRReMYCCnz4hmYDjXMhaDjES8gVGC9rNdh9MVWJTFAJV8?cluster=devnet) |
+| Tester | Wallet | Market | Seed | Created (tx) | Trades through the app |
+|---|---|---|---|---|---|
+| @_iamfaramade (X) | [`7zd8pyAq…`](https://solscan.io/account/7zd8pyAqLJWQbZHCvMAy5eXjLout1xk9AB79NL7AbyYL?cluster=devnet) | `78aCX5f7…` | $411.22 | 19:22:49 [`44XXnEQs…`](https://solscan.io/tx/44XXnEQsEQ19VyR89khoiMLHYiC3ZmKTf5Saa9wVXDzb1Hx8FxNCQXjv4gYGGzstaM5Y8hNGapFkhHiKdvEVGozf?cluster=devnet) | guarded **buy** 5 mUSDC → 9.726598 tokens, 20:51:05 [`2LFqjdei…`](https://solscan.io/tx/2LFqjdeinyaxwxU29obEpYBx247ZXXjvpP5Lyb1wtZ1wSsQ36bFCH5Zb5FDdTUAaH8kVZ4tB4z5iLXVpASPyQF33?cluster=devnet) (guard 2.27% vs 10%: accepted); guarded **sell** 5 tokens → 2.471475 mUSDC, 20:53:52 [`bZxsHdRE…`](https://solscan.io/tx/bZxsHdREhAq8XLmXR9GhJjEpLtTDVpvEufZiZ3VCi8z7jJVJFwSxisy1JhYj79nkFWRWcEdxvvXwPgtTEfemsu2?cluster=devnet) (2.14% vs 10%: accepted) |
+| invited tester | [`J5GbcVDc…`](https://solscan.io/account/J5GbcVDcxy2KjeynYoWmvmvNrwYiKKQFZEFWvEpWhfFy?cluster=devnet) | `DXau4QGf…` | $466.28 | 19:23:40 [`5i3tZS5v…`](https://solscan.io/tx/5i3tZS5vEyadRQjiGB6yq1MwazRih2rpWT5J9VXALLPadAV1NNAtgezxK6wuNupznQoTGvsUJVDFFQecbjoc6AGd?cluster=devnet) | none |
+| invited tester | [`8RWfEzZv…`](https://solscan.io/account/8RWfEzZv9N5cM36EWak6VxAGjrrhSWXK1wq1D9RoFbXj?cluster=devnet) | `BfFFLeYm…` | $388.57 | 19:27:02 [`4yPMQw7D…`](https://solscan.io/tx/4yPMQw7DayJaaWBPDetjH2VDzE91pctxywZNMAh1KEcyt6mjsUsZgGYTXPF9sLzuhECziSA4FgRYhCyjasZvHLj6?cluster=devnet) | none |
+| invited tester | [`GzqYn882…`](https://solscan.io/account/GzqYn882JRZieuSGoVBZHFh6EzvqEbZurDcHn3v927z2?cluster=devnet) | `GJ7cpjnv…` | $388.57 | 19:28:34 [`3k6ML9rV…`](https://solscan.io/tx/3k6ML9rVegQn1t33tt2M65Lh8gn5fUM87as31PQ6UUTkAofh4F8LhT3srGtRi3dF38kqDGonGF6ANg4wZbbH1Rq1?cluster=devnet) | none |
+| invited tester | [`3ahzPGax…`](https://solscan.io/account/3ahzPGaxATmQYCPc6Krbsiv2NFgB4n3RJeJVxkCZh6N3?cluster=devnet) | `9vt2HrWE…` | $388.57 | 19:29:28 [`45ZCzQJs…`](https://solscan.io/tx/45ZCzQJsDteRpw4U6bFHtoLKazwkq8VqGwubw1DD2z2yaXvSw8ERU8zj3haEe8HyH7LGS1p952TGwgH2mwz6Q4oe?cluster=devnet) | none |
+| invited tester | [`CXSzo548…`](https://solscan.io/account/CXSzo548etwqmPV9nf2THxbYYtPV3r7wmXBm4gLj8F9d?cluster=devnet) | `BnahFPTL…` | $388.57 | 19:31:27 [`3t87wdcX…`](https://solscan.io/tx/3t87wdcXtCTF2srv6f4gbXnq2wPorHoRvrFo59WpU2MNWPpn8YVpDCJy4wP6o14PwoUytJGyBMGeT9Z5hVeUReUc?cluster=devnet) | none |
+| anonymous (comment below) | [`HRTto6qx…`](https://solscan.io/account/HRTto6qxGQh988jEi3qBuiyQ8GAeEMUuZFtHUV351jhh?cluster=devnet) | `CviDX8Z5…` | $388.57 | 19:45:47 [`3L1XbrNM…`](https://solscan.io/tx/3L1XbrNMU2zZie2m4zYW4uVBHYKFNMKa8d9vmxrnKCiNRReMYCCnz4hmYDjXMhaDjES8gVGC9rNdh9MVWJTFAJV8?cluster=devnet) | none |
+| invited tester | [`HapzmAq3…`](https://solscan.io/account/HapzmAq3vi1jJdH9KxgHEcQLzofxG1wKb4yf7jepigA8?cluster=devnet) | `E5rdt8yr…` | $155.43 | 22:08:59 [`cAPGmdPJ…`](https://solscan.io/tx/cAPGmdPJ8Q4LsknfVeVRTJ333VV4QHf9iJ8FjcC6mVn8vD93WfVxWjUCZgLuzL82sqp9fdwms7FqKVGWZzfHhie?cluster=devnet) | guarded **buy** 4.95 mUSDC → 9.703545 tokens, 22:10:17 [`5gMiHKsf…`](https://solscan.io/tx/5gMiHKsf2GAEbPrXKqsSnLazEcwr5K6yzbdwwmxqEgZ6Q7E4rgnsy8Mzh49KMgB4QL5RGhs82USvcmhBXTvHkb4t?cluster=devnet) (guard 3.00% vs 10%: accepted) |
 
-None of them has swapped through the app or invoked the guard yet (tier 2: 0 invited).
+**Tier 1:** 8 invited wallets created a market. **Tier 2:** 2 invited wallets traded (`7zd8pyAq…`: 1 buy + 1 sell;
+`HapzmAq3…`: 1 buy). **Guard refusals:** none on chain from any invited wallet (no failed transactions in their histories).
+A refusal the app catches in its pre-send check never reaches the chain, so it can't be counted or shown here.
 
 ### Anonymous · invited tester · 7 Dec 2026
 
@@ -69,8 +74,20 @@ None of them has swapped through the app or invoked the guard yet (tier 2: 0 inv
 - **On chain (devnet):** wallet [`7zd8pyAq…`](https://solscan.io/account/7zd8pyAqLJWQbZHCvMAy5eXjLout1xk9AB79NL7AbyYL?cluster=devnet),
   first SOL from the app's sponsor; created market `78aCX5f7…` through the planner (seed $411.22,
   [`44XXnEQs…`](https://solscan.io/tx/44XXnEQsEQ19VyR89khoiMLHYiC3ZmKTf5Saa9wVXDzb1Hx8FxNCQXjv4gYGGzstaM5Y8hNGapFkhHiKdvEVGozf?cluster=devnet)),
-  7 Dec 2026 19:22:49 UTC. No swaps yet.
+  7 Dec 2026 19:22:49 UTC. Later a guarded buy and a guarded sell through the Trade panel (table above).
 - **Feedback (qualitative):** "I tested EXITRA on devnet, and everything went pretty smoothly. The Liquidity Planner was easy
   to use, and creating a market with the suggested seed worked well. I also checked out the Exit Clock and Market Risk
   Report. Nothing really confused me. Overall, I had a good experience, and I like the idea behind the project."
 - **Note:** an invited tester, not an organic user, and this comment raises no count.
+
+## Unattributed wallets (shown apart, not counted)
+
+Not ours (first SOL from the app's sponsor) and not invited: Lahd can't confirm who they are. They may have been shared the
+link by a tester, or come from Lahd's X post; origin unknown. `/stats` labels them "unattributed" and keeps them out of
+"Others" and every headline count.
+
+| Wallet | What it did on devnet (7 Dec 2026, UTC) |
+|---|---|
+| [`ASFrKvSj…`](https://solscan.io/account/ASFrKvSjY3hBLGPV23fWE1raSe9g5gEugTSiL8cnHPnE?cluster=devnet) | created market `6wLnTbYe…` with the planner's exact seed $388.57, 21:49:42 [`37Vm5XoD…`](https://solscan.io/tx/37Vm5XoDWE9s3znwR3YC93y1V4guMiqM6bMuD6a8bk2RoSecy5cnLPegVyFtN8L4XS2xmfq25ZdNsV88L456eTj6?cluster=devnet) |
+| [`AFEVcVM7…`](https://solscan.io/account/AFEVcVM7SKRV8tXKymbbjGhyrFGoqnvLgGGyTvXvCyxm?cluster=devnet) | created market `H2yBCpQg…` with the planner's exact seed $77.72, 21:58:55 [`pwT5t4bD…`](https://solscan.io/tx/pwT5t4bDeWWcKJwCB1u16vUQkxCrnznfy2h4K3gE5G7GjhATEify3mvzWAcgzw21Qg44ZKykEuZe6FJeBJGtyez?cluster=devnet) |
+| [`51zKYMp1…`](https://solscan.io/account/51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS?cluster=devnet) | guarded swap through the app, accepted (guard 2.27% vs 10%), 20:27:03 [`oWsZV4nC…`](https://solscan.io/tx/oWsZV4nCAhTWJ5U54ssKDuEoQxB6aSiwb99Fgh9UyV2JewoVnsFZUkLfTSQWBezKmod2vcrHx1VePEqhsgamnNT?cluster=devnet) |

@@ -68,19 +68,20 @@ may be thin on purpose; the point is that nobody could see it.
 | Live runs on devnet, each with transaction links | `docs/LIVE_RUNS.md` (16 entries) |
 | Secrets | `scripts/secret-scan.mjs` runs before every commit |
 
-### Evidence tiers (honest counts, devnet snapshot 7 Dec 20:25 UTC)
+### Evidence tiers (honest counts, devnet snapshot 7 Dec 22:33 UTC)
 
-| Tier | Counts as | Others | Invited testers (shown apart) | Our own tests (not counted) |
-|---|---|---|---|---|
-| 1. Creator usage (main metric) | seeded a market with the planner's suggestion (memo + matching deposit, found on chain) | **0** | 7 wallets | 6 wallets |
-| 2. Trader usage | wallets that invoked the guard or swapped through the app (memo `exitra:v1`) | **0** | 0 | 6 wallets |
-| 3. Integrations | another team's live app shows EXITRA (public link) | **0** | — | — |
-| 4. Feedback | quotes, with permission, named or anonymous (`docs/USERS.md`) | **2** | 2 comments (not counted) | — |
-| 5. Simulations | predictions checked against real devnet transactions | — | — | 16 runs |
+| Tier | Counts as | Others | Invited testers (shown apart) | Unattributed (shown apart) | Our own tests (not counted) |
+|---|---|---|---|---|---|
+| 1. Creator usage (main metric) | seeded a market with the planner's suggestion (memo + matching deposit, found on chain) | **0** | 8 wallets | 2 wallets | 6 wallets |
+| 2. Trader usage | wallets that invoked the guard or swapped through the app (memo `exitra:v1`) | **0** | 2 wallets | 1 wallet | 6 wallets |
+| 3. Integrations | another team's live app shows EXITRA (public link) | **0** | — | — | — |
+| 4. Feedback | quotes, with permission, named or anonymous (`docs/USERS.md`) | **2** | 2 comments (not counted) | — | — |
+| 5. Simulations | predictions checked against real devnet transactions | — | — | — | 16 runs |
 
-**0 outside creators, 0 outside traders.** Seven invited testers each created a devnet market with the planner's exact
-seed (first SOL from the app's public sponsor, then the faucet, then one planner transaction); they are labelled
-"invited tester", listed in `docs/USERS.md`, and kept out of the headline.
+**0 outside creators, 0 outside traders.** Eight invited testers each created a devnet market with the planner's exact
+seed, and two of them also traded through the guarded Trade panel; they are labelled "invited tester", listed in
+`docs/USERS.md`, and kept out of the headline. Three more wallets (2 creators, 1 trader) are not ours and not invited,
+but their origin is unknown (perhaps shared by a tester, or from Lahd's X post); they are shown apart as "unattributed".
 The two tier-4 entries are feedback from Polymarket traders, not usage.
 Outreach: we messaged PREDICT's maintainer and prediction-market traders privately; two traders replied with
 permissioned feedback (tier 4); no hackathon team has replied yet. Exit Clock views are not counted (the app stores

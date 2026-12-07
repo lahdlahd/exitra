@@ -17,6 +17,8 @@
  * so the funder rule cannot see it); everything else is "others". Ours and others are never added together.
  * Wallets in INVITED_TESTERS are not ours but were asked by us to try the app: they are marked "invited" and counted
  * apart from others (never in the headline numbers). Tier 4 counts only numbered "## N." entries in docs/USERS.md;
+ * Wallets in UNATTRIBUTED are not ours and not invited, but their origin is unknown (shared by a tester? Lahd's X post?):
+ * they are marked "unattributed" and shown apart too, never in "others" (Lahd, 7 Dec 2026). A wallet in neither list is "other".
  * invited testers' comments ("### " entries under "## Invited testers") are listed apart and counted nowhere.
  */
 import { createHash } from "node:crypto";
@@ -36,7 +38,7 @@ const SINCE = Date.UTC(2026, 11, 3) / 1000; // 3 Dec 2026 00:00 UTC
 const disc = (n: string) => createHash("sha256").update(`global:${n}`).digest().subarray(0, 8);
 const ASSERT = disc("assert_exit_safe");
 
-type Owner = { ours: boolean; funder: string | null; invited?: boolean };
+type Owner = { ours: boolean; funder: string | null; invited?: boolean; unattributed?: boolean };
 
 /** Our own wallets whose first SOL came from the app's sponsor (so the dev-funder rule misses them). Each has a LIVE_RUNS entry. */
 const OUR_WALLETS: Record<string, string> = {
@@ -54,6 +56,13 @@ const INVITED_TESTERS: Record<string, string> = {
   "8RWfEzZv9N5cM36EWak6VxAGjrrhSWXK1wq1D9RoFbXj": "invited tester, 7 Dec 2026 (confirmed by Lahd)",
   J5GbcVDcxy2KjeynYoWmvmvNrwYiKKQFZEFWvEpWhfFy: "invited tester, 7 Dec 2026 (confirmed by Lahd)",
   "7zd8pyAqLJWQbZHCvMAy5eXjLout1xk9AB79NL7AbyYL": "invited tester @_iamfaramade, 7 Dec 2026 (docs/USERS.md, Invited testers)",
+  HapzmAq3vi1jJdH9KxgHEcQLzofxG1wKb4yf7jepigA8: "invited tester, 7 Dec 2026 (confirmed by Lahd)",
+};
+/** Not ours, not invited, origin unknown (Lahd can't confirm who they are, 7 Dec 2026). Shown apart, never in "others". */
+const UNATTRIBUTED: Record<string, string> = {
+  AFEVcVM7SKRV8tXKymbbjGhyrFGoqnvLgGGyTvXvCyxm: "creator, 7 Dec 2026, origin unknown",
+  ASFrKvSjY3hBLGPV23fWE1raSe9g5gEugTSiL8cnHPnE: "creator, 7 Dec 2026, origin unknown",
+  "51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS": "trader, 7 Dec 2026, origin unknown",
 };
 type Creator = { signature: string; time: number; creator: string; market: string; seedUsd: number; depositUsd: number; matched: boolean } & Owner;
 type Guarded = { signature: string; time: number; wallet: string; kind: "guarded swap" | "set_policy"; market: string | null; result: "accepted" | "refused" | "failed" | "ok"; haircutBps: number | null; limitBps: number | null } & Owner;
@@ -149,6 +158,7 @@ async function main() {
     }
     const o: Owner = { ours: funder === DEV, funder };
     if (INVITED_TESTERS[w] && !o.ours) o.invited = true;
+    else if (UNATTRIBUTED[w] && !o.ours) o.unattributed = true;
     owners.set(w, o);
     return o;
   }
@@ -225,6 +235,8 @@ async function main() {
   for (const x of [...guarded, ...appSwaps]) if (OUR_WALLETS[x.wallet]) Object.assign(x, { ours: true, funder: null });
   for (const x of creators) if (INVITED_TESTERS[x.creator] && !x.ours) x.invited = true;
   for (const x of [...guarded, ...appSwaps]) if (INVITED_TESTERS[x.wallet] && !x.ours) x.invited = true;
+  for (const x of creators) if (UNATTRIBUTED[x.creator] && !x.ours && !x.invited) x.unattributed = true;
+  for (const x of [...guarded, ...appSwaps]) if (UNATTRIBUTED[x.wallet] && !x.ours && !x.invited) x.unattributed = true;
 
   // ---------- tiers 3–5 from the docs ----------
   const doc = (f: string) => readFileSync(resolve(ROOT, "docs", f), "utf8");
@@ -254,15 +266,16 @@ async function main() {
   writeFileSync(OUT, JSON.stringify(snap, null, 2) + "\n");
 
   const tally = <T extends Owner>(xs: T[], key: (x: T) => string) => ({
-    others: new Set(xs.filter((x) => !x.ours && !x.invited).map(key)).size,
+    others: new Set(xs.filter((x) => !x.ours && !x.invited && !x.unattributed).map(key)).size,
+    unattributed: new Set(xs.filter((x) => !x.ours && !x.invited && x.unattributed).map(key)).size,
     invited: new Set(xs.filter((x) => !x.ours && x.invited).map(key)).size,
     ours: new Set(xs.filter((x) => x.ours).map(key)).size,
   });
   const t1 = tally(creators.filter((x) => x.matched), (x) => x.creator);
   const t2 = tally([...guarded, ...appSwaps], (x) => x.wallet);
   console.log(`snapshot ${snap.generatedAt} slot ${slot} → ${OUT.replace(ROOT + "/", "")}`);
-  console.log(`tier 1 creators (planner memo + matching deposit): others ${t1.others} · invited testers ${t1.invited} · ours ${t1.ours}  [${creators.length} memo txs]`);
-  console.log(`tier 2 wallets on chain (guard invoked ∪ app swap): others ${t2.others} · invited testers ${t2.invited} · ours ${t2.ours}  [guard txs ${guarded.length}: ${guarded.filter((g) => g.result === "accepted").length} accepted, ${guarded.filter((g) => g.result === "refused").length} refused, ${guarded.filter((g) => g.kind === "set_policy").length} set_policy, ${guarded.filter((g) => g.result === "failed").length} failed; app swaps ${appSwaps.length}]`);
+  console.log(`tier 1 creators (planner memo + matching deposit): others ${t1.others} · invited testers ${t1.invited} · unattributed ${t1.unattributed} · ours ${t1.ours}  [${creators.length} memo txs]`);
+  console.log(`tier 2 wallets on chain (guard invoked ∪ app swap): others ${t2.others} · invited testers ${t2.invited} · unattributed ${t2.unattributed} · ours ${t2.ours}  [guard txs ${guarded.length}: ${guarded.filter((g) => g.result === "accepted").length} accepted, ${guarded.filter((g) => g.result === "refused").length} refused, ${guarded.filter((g) => g.kind === "set_policy").length} set_policy, ${guarded.filter((g) => g.result === "failed").length} failed; app swaps ${appSwaps.length}]`);
   console.log(`tier 3 integrations ${snap.integrations.length} · tier 4 feedback ${snap.feedback.length} (+${snap.invitedFeedback.length} invited tester, not counted) · tier 5 live runs ${snap.liveRuns.length}`);
 }
 main().catch((e) => {

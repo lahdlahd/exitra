@@ -1,14 +1,50 @@
 {
-  "generatedAt": "2026-12-07T20:25:57Z",
+  "generatedAt": "2026-12-07T22:33:16Z",
   "network": "devnet",
-  "slot": 530581841,
+  "slot": 530613705,
   "scan": {
-    "predictNewestSignature": "fk1gCAUxxsTsbEgCJazwjVmkRau7DZU89uLv26R6WQnq6pRZpYkCPHTDYk6MBr8fYZfxoNVHhx8xa3BNoD7nUwS",
-    "predictScanned": 105448,
+    "predictNewestSignature": "3GffCUgmk1jBuiN1YvFNj1WS39CKk6RccKQS8g3QcC7rFFRvAdjfpf9Dz2vamReFfMGCscuqk6v8zcv4YfCgSg2P",
+    "predictScanned": 109196,
     "predictSince": "2026-12-03T00:00:00Z",
-    "guardTxs": 26
+    "guardTxs": 30
   },
   "creators": [
+    {
+      "signature": "cAPGmdPJ8Q4LsknfVeVRTJ333VV4QHf9iJ8FjcC6mVn8vD93WfVxWjUCZgLuzL82sqp9fdwms7FqKVGWZzfHhie",
+      "time": 1796681339,
+      "creator": "HapzmAq3vi1jJdH9KxgHEcQLzofxG1wKb4yf7jepigA8",
+      "market": "E5rdt8yrCgyp2eH7UdRtYsu8Hp6TDSkExNkJV3JtkRe3",
+      "seedUsd": 155.43,
+      "depositUsd": 155.43,
+      "matched": true,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "invited": true
+    },
+    {
+      "signature": "pwT5t4bDeWWcKJwCB1u16vUQkxCrnznfy2h4K3gE5G7GjhATEify3mvzWAcgzw21Qg44ZKykEuZe6FJeBJGtyez",
+      "time": 1796680735,
+      "creator": "AFEVcVM7SKRV8tXKymbbjGhyrFGoqnvLgGGyTvXvCyxm",
+      "market": "H2yBCpQgKtd8J4REYYVgYWQaUELchVp17PqiBmTdN1yk",
+      "seedUsd": 77.72,
+      "depositUsd": 77.72,
+      "matched": true,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "unattributed": true
+    },
+    {
+      "signature": "37Vm5XoDWE9s3znwR3YC93y1V4guMiqM6bMuD6a8bk2RoSecy5cnLPegVyFtN8L4XS2xmfq25ZdNsV88L456eTj6",
+      "time": 1796680182,
+      "creator": "ASFrKvSjY3hBLGPV23fWE1raSe9g5gEugTSiL8cnHPnE",
+      "market": "6wLnTbYeMevdEoaqHPkVA1v4YnWKwRw68vUo9mu2FL4p",
+      "seedUsd": 388.57,
+      "depositUsd": 388.57,
+      "matched": true,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "unattributed": true
+    },
     {
       "signature": "2zDJ4oW3iCMpfViUgNfv5S9ZjLXHjWwBjNSff7n8iUiUfr69Lopce1gn34D5xCKCgeB8MXWUqe69b52BgZXTAsHL",
       "time": 1796674872,
@@ -205,6 +241,58 @@
     }
   ],
   "guarded": [
+    {
+      "signature": "5gMiHKsf2GAEbPrXKqsSnLazEcwr5K6yzbdwwmxqEgZ6Q7E4rgnsy8Mzh49KMgB4QL5RGhs82USvcmhBXTvHkb4t",
+      "time": 1796681417,
+      "wallet": "HapzmAq3vi1jJdH9KxgHEcQLzofxG1wKb4yf7jepigA8",
+      "kind": "guarded swap",
+      "market": "E5rdt8yrCgyp2eH7UdRtYsu8Hp6TDSkExNkJV3JtkRe3",
+      "result": "accepted",
+      "haircutBps": 300,
+      "limitBps": 1000,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "invited": true
+    },
+    {
+      "signature": "bZxsHdREhAq8XLmXR9GhJjEpLtTDVpvEufZiZ3VCi8z7jJVJFwSxisy1JhYj79nkFWRWcEdxvvXwPgtTEfemsu2",
+      "time": 1796676832,
+      "wallet": "7zd8pyAqLJWQbZHCvMAy5eXjLout1xk9AB79NL7AbyYL",
+      "kind": "guarded swap",
+      "market": "D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR",
+      "result": "accepted",
+      "haircutBps": 214,
+      "limitBps": 1000,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "invited": true
+    },
+    {
+      "signature": "2LFqjdeinyaxwxU29obEpYBx247ZXXjvpP5Lyb1wtZ1wSsQ36bFCH5Zb5FDdTUAaH8kVZ4tB4z5iLXVpASPyQF33",
+      "time": 1796676665,
+      "wallet": "7zd8pyAqLJWQbZHCvMAy5eXjLout1xk9AB79NL7AbyYL",
+      "kind": "guarded swap",
+      "market": "D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR",
+      "result": "accepted",
+      "haircutBps": 227,
+      "limitBps": 1000,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "invited": true
+    },
+    {
+      "signature": "oWsZV4nCAhTWJ5U54ssKDuEoQxB6aSiwb99Fgh9UyV2JewoVnsFZUkLfTSQWBezKmod2vcrHx1VePEqhsgamnNT",
+      "time": 1796675223,
+      "wallet": "51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS",
+      "kind": "guarded swap",
+      "market": "D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR",
+      "result": "accepted",
+      "haircutBps": 227,
+      "limitBps": 1000,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "unattributed": true
+    },
     {
       "signature": "2NriAoexfh1f8ADTeirRXxUtXUmhKHaANyuAn7stnGyeG7YNDfJZbY1WptcgzPHEJX1WN5u4vU9SEhtTziCKoSaV",
       "time": 1796674881,
@@ -483,6 +571,42 @@
     }
   ],
   "appSwaps": [
+    {
+      "signature": "5gMiHKsf2GAEbPrXKqsSnLazEcwr5K6yzbdwwmxqEgZ6Q7E4rgnsy8Mzh49KMgB4QL5RGhs82USvcmhBXTvHkb4t",
+      "time": 1796681417,
+      "wallet": "HapzmAq3vi1jJdH9KxgHEcQLzofxG1wKb4yf7jepigA8",
+      "guarded": true,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "invited": true
+    },
+    {
+      "signature": "bZxsHdREhAq8XLmXR9GhJjEpLtTDVpvEufZiZ3VCi8z7jJVJFwSxisy1JhYj79nkFWRWcEdxvvXwPgtTEfemsu2",
+      "time": 1796676832,
+      "wallet": "7zd8pyAqLJWQbZHCvMAy5eXjLout1xk9AB79NL7AbyYL",
+      "guarded": true,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "invited": true
+    },
+    {
+      "signature": "2LFqjdeinyaxwxU29obEpYBx247ZXXjvpP5Lyb1wtZ1wSsQ36bFCH5Zb5FDdTUAaH8kVZ4tB4z5iLXVpASPyQF33",
+      "time": 1796676665,
+      "wallet": "7zd8pyAqLJWQbZHCvMAy5eXjLout1xk9AB79NL7AbyYL",
+      "guarded": true,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "invited": true
+    },
+    {
+      "signature": "oWsZV4nCAhTWJ5U54ssKDuEoQxB6aSiwb99Fgh9UyV2JewoVnsFZUkLfTSQWBezKmod2vcrHx1VePEqhsgamnNT",
+      "time": 1796675223,
+      "wallet": "51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS",
+      "guarded": true,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "unattributed": true
+    },
     {
       "signature": "2NriAoexfh1f8ADTeirRXxUtXUmhKHaANyuAn7stnGyeG7YNDfJZbY1WptcgzPHEJX1WN5u4vU9SEhtTziCKoSaV",
       "time": 1796674881,
