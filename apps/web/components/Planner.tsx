@@ -17,10 +17,10 @@ const num = (s: string) => (s.trim() === "" ? NaN : Number(s));
 
 export function Planner({ network, readOnly }: { network: string; readOnly: boolean }) {
   const [mode, setMode] = useState<Mode>("new");
-  const [position, setPosition] = useState("100");
+  const [position, setPosition] = useState("50");
   const [limitPct, setLimitPct] = useState("10");
   const [windowH, setWindowH] = useState("6");
-  const [lengthH, setLengthH] = useState("168");
+  const [lengthH, setLengthH] = useState("24");
   const [price, setPrice] = useState("0.5");
   const [band, setBand] = useState(false);
   const [bandLo, setBandLo] = useState("0.3");
