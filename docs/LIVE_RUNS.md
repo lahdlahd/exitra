@@ -484,3 +484,24 @@ The script reported FAIL because the first buy was not a guard refusal.
 | $2, next 1 h | passes, 6.23% | **Landed** [`54vMv6F1…`](https://solscan.io/tx/54vMv6F1iiyM8abRDmvDNz4dsTSaEx1wJPD53S6XkpYg9WndRf3g8eLXxq6EZhcmtTeUaPgPyS58UjS6j8b7xBou?cluster=devnet) | 12.38 → 10.40 mUSDC, 18.87126 → 22.485707 YES |
 
 Exit Clock afterwards: "Stops being exitable at ≤10% in 17 h 37 m (6 h 23 m before close)" (scenario).
+
+## 18. Demo video v4 recording on PRODUCTION — 8 Dec 2026, ~13:38 Lagos
+
+Production `https://exitra-lahds-projects.vercel.app` (commit `6e54018`), recorded in one browser take at 1920×1080
+(`docs/DEMO_SCRIPT.md`). Burner `89pjAGTo…` (ours: 0.08 SOL and its mUSDC account from the dev wallet
+[`5vyPT6Rd…`](https://solscan.io/tx/5vyPT6RdfK121BQPxSUm76LESoyNxwFZUKT33M1KAk5V2o7AAS51m6RJ3tjsTMCCsyvp5Wg7XCgt7PAB7cWGgPXz?cluster=devnet);
+430 mUSDC from Lahd's Phantom `51zKYMp1…` [`4E57dqKZ…`](https://solscan.io/tx/4E57dqKZD91TpotFHxZ9FyDcm7fZYiQGQoqvCTKbHmUkC3MNCmgH2Jk3s7gq7oKPnf7Tmtauw5YnjXLcmXXM2CJ2?cluster=devnet),
+sent from a one-off local page because Phantom's Send screen failed).
+
+Planner defaults $50 / 10% / 6 h before close / 24 h / 0.5 → seed **$388.57** (scenario). "Create market with this seed" created
+market `bEyhb6tj…` ([`4vV12vFL…`](https://solscan.io/tx/4vV12vFLwvLi7g4TPDW9qmYHV3x3PWud1tgLzLvMAgsRX2iz4b8gKrmts9kbmarmry41U13WHyzkXvp92KMeYMRe?cluster=devnet),
+memo `exitra:plan:v1 … seed=388.57`; burner mUSDC 430 → 41.43). "Trade on it →" opened the Trade panel; guard on, limit 10%.
+
+| Guarded buy | Preview (scenario) | Result | Burner balances (exact) |
+|---|---|---|---|
+| $40, exitable for the next 23 h | fails: 76.03 YES would lose 16.06% | **Refused by the guard** (16.07% vs 10.00%), rejected before landing, no signature | 41.43 mUSDC, 0 YES (unchanged) |
+| $40, exitable for the next 1 h | passes: 4.96% | **Landed** [`5sBFrVj1…`](https://solscan.io/tx/5sBFrVj1MtYwJ18MpyCyAoNdcLwzEeWAnh2zvQVePWBctxbWDUwDQWopdKQGyYc5Eb3QX2Cg9LXywaidVEEXBrnW?cluster=devnet); guard log `haircut_bps=496 limit_bps=1000` | 41.43 → 1.83 mUSDC, 0 → 76.032823 YES |
+
+The preview and the program agree to the basis point (4.96% = 496 bps). The Exit Clock then read the position from the chain:
+value $40.38, sell now $38.42, exit loss now 4.87% (exact); stops being exitable at ≤10% in 20 h 54 m, 3 h 5 m before close
+(scenario). The same $40 is refused over 23 h and accepted over 1 h: the window, not the size, decides. PASS.

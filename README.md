@@ -65,7 +65,7 @@ may be thin on purpose; the point is that nobody could see it.
 | App preview vs guard program | 0 bp apart on 480 test cases and on every live guarded transaction compared (`LIVE_RUNS` #8–#10) |
 | "X% of liquidity withdraws" what-if vs a real LP withdrawal (50%) | resulting pool state matches; the sell afterwards 0 raw units apart (`LIVE_RUNS` #13) |
 | Real-browser E2E on the deployed app (Playwright, burner): plan → create → guarded buy refused → guarded buy lands → Exit Clock | pass (`LIVE_RUNS` #14; `scripts/e2e-browser.ts`) |
-| Live runs on devnet, each with transaction links | `docs/LIVE_RUNS.md` (17 entries) |
+| Live runs on devnet, each with transaction links | `docs/LIVE_RUNS.md` (18 entries) |
 | Secrets | `scripts/secret-scan.mjs` runs before every commit |
 
 ### Evidence tiers (honest counts, devnet snapshot 8 Dec 12:31 UTC)
