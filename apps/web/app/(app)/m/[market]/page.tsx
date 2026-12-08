@@ -67,6 +67,7 @@ export default async function MarketReport({ params, searchParams }: Props) {
 
   return (
     <>
+      <p className="eyebrow"><Link href={`/reports?network=${cfg.network}`}>Risk Reports</Link> / market · <Link href={`/reports?network=${cfg.network}`}>choose another</Link></p>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 6 }}>
         <span className="badge">{cfg.label}</span>
         <a className="stamp" href={explorerAddress(cfg, data.address)} target="_blank" rel="noreferrer">{short(data.address)} ↗</a>

@@ -79,6 +79,7 @@ export default async function PositionClock({ params, searchParams }: Props) {
 
   return (
     <>
+      <p className="eyebrow"><Link href={`/clock?${net}`}>Exit Clock</Link> / market · <Link href={`/clock?${net}`}>choose another</Link></p>
       <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 6 }}>
         <span className="badge">{cfg.label}</span>
         <a className="stamp" href={explorerAddress(cfg, data.address)} target="_blank" rel="noreferrer">{short(data.address)} ↗</a>

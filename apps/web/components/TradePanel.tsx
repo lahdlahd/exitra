@@ -113,7 +113,7 @@ export function TradePanel({ network, market, side, limit }: { network: string; 
         {held && held !== "0" && (
           <>
             {" · "}
-            <a href="#" onClick={(e) => { e.preventDefault(); const u = new URL(window.location.href); u.searchParams.set("tokens", String(ui(held))); u.searchParams.delete("usd"); router.push(u.pathname + u.search); }}>
+            <a href="#" onClick={(e) => { e.preventDefault(); const u = new URL(window.location.href); if (!/^\/m\/[^/]+\/position/.test(u.pathname)) { u.pathname = `/m/${market}/position`; u.searchParams.delete("market"); } u.searchParams.set("network", network); u.searchParams.set("side", side); u.searchParams.set("tokens", String(ui(held))); u.searchParams.delete("usd"); router.push(u.pathname + u.search); }}>
               show the clock for my {S}
             </a>
           </>
