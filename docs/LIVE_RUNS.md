@@ -461,3 +461,26 @@ The Exit Clock then showed "Stops being exitable at ≤10% in 19 h 23 m (4 h 37 
 **390 px check (production, iPhone 13 profile):** home, `/plan`, risk report, Exit Clock and `/stats` have no horizontal
 overflow and no page errors; each "?" opens its panel; "Trade ↓" scrolls `#trade` into view below the header; a `#trade`
 link with no wallet shows "Connect a wallet to trade"; `/stats` shows 5 "invited tester" badges.
+
+## 17. Browser E2E on the redesign PREVIEW (branch `redesign`) — 8 Dec 2026, ~12:20 Lagos
+
+Preview `https://exitra-git-redesign-lahds-projects.vercel.app` (commit `e596dae`, not production). Burner `14Nhgmf7…` (ours:
+first SOL 0.05 from the dev wallet [`5sBnoTm3…`](https://solscan.io/tx/5sBnoTm3vqwy3miRVJDZuKW3qKt4cnunR7wpuaRrRzyfdtSGT3UsNxZXwysUgwQbzqqWpzKCrrTasCYQMb5wkNP7?cluster=devnet);
+its mUSDC account created by the dev wallet [`2BRvoski…`](https://solscan.io/tx/2BRvoskiTNAB6b5iFu3Dt698jQJKYKtDVkFh7mQDZuoguGJapA6tFiPhV7v8y4XDGirEoJSngKjLMRVztcddr6xq?cluster=devnet);
+100 mUSDC sent by Lahd from his Phantom, because the PREDICT faucet hit its daily cap and preview deployments have no SOL sponsor).
+
+**Run 1** (`--plan-position 10 --plan-hours 24 --refuse-usd 40 --accept-usd 10`): planner $10 / 10% / 6 h / 24 h → seed $77.72;
+created market `JCU3hd8D…` ([`3TZsYeSt…`](https://solscan.io/tx/3TZsYeStfykdyHo6BXNBx5Z8x45baSmknBMjhEWwroTAqMMpaeLbMm6pjsHFiA633EiFTYkCXivY2vPh6DFLmQR7?cluster=devnet));
+"Trade on it →" opened `/m/JCU3hd8D…/position?network=devnet&usd=10&limit=0.1&window=6#trade`. The $40 buy was **rejected for
+insufficient balance** (22.28 mUSDC left after the seed: our sizing error, not the guard), nothing moved; the $10 guarded buy (next 1 h,
+5.61% vs 10%) **landed** [`3Z91xv5j…`](https://solscan.io/tx/3Z91xv5j4cFufhcPaz33WNXcao73KgEcigiu7KUjcnzVzo64UsCnym2mpepKvHQPevvKSg1ioQqxiSd5yZLJD3zC?cluster=devnet).
+The script reported FAIL because the first buy was not a guard refusal.
+
+**Run 2** (same market and burner, `--market JCU3hd8D… --refuse-usd 2 --refuse-hours 22 --accept-usd 2 --accept-hours 1`), E2E PASS:
+
+| Guarded buy, limit 10% | Preview (scenario) | Result | Balances (exact) |
+|---|---|---|---|
+| $2, next 22 h | fails, 16.31% | **Refused by the guard** (16.31% vs 10.00%), nothing moved | 12.38 → 12.38 mUSDC, 18.87126 → 18.87126 YES |
+| $2, next 1 h | passes, 6.23% | **Landed** [`54vMv6F1…`](https://solscan.io/tx/54vMv6F1iiyM8abRDmvDNz4dsTSaEx1wJPD53S6XkpYg9WndRf3g8eLXxq6EZhcmtTeUaPgPyS58UjS6j8b7xBou?cluster=devnet) | 12.38 → 10.40 mUSDC, 18.87126 → 22.485707 YES |
+
+Exit Clock afterwards: "Stops being exitable at ≤10% in 17 h 37 m (6 h 23 m before close)" (scenario).
