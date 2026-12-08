@@ -35,6 +35,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const active = net ?? (process.env.NEXT_PUBLIC_DEFAULT_NETWORK === "mainnet" ? "mainnet" : "devnet");
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path, sp]);
+  // Deep links such as /m/<market>/position#trade: the page is streamed, so the browser's own jump to the # target can
+  // run before that element exists. Scroll to it once it is in the page (up to 4 s).
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    let n = 0;
+    const t = setInterval(() => {
+      const el = document.getElementById(id);
+      if (el) {
+        clearInterval(t);
+        if (Math.abs(el.getBoundingClientRect().top) > 120) el.scrollIntoView();
+      } else if (++n > 40) clearInterval(t);
+    }, 100);
+    return () => clearInterval(t);
+  }, [path]);
   const withNet = (n: string) => {
     const p = new URLSearchParams(sp.toString());
     p.set("network", n);
