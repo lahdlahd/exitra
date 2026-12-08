@@ -45,6 +45,7 @@ const OUR_WALLETS: Record<string, string> = {
   gpyX1Fdtuv6NaQt9Sn51Zx7e5fAaFgmEb8MKVVojxEF: "browser E2E burner (LIVE_RUNS #14, #15)",
   "7GwCBbZapgkcLvCQrhWznou22Y8ta6AEc8xpvVAVY1zG": "browser E2E burner, failed attempt (LIVE_RUNS #14)",
   HhC2d7tVP3mQLMM5XXv8Wod9UXveFoEYgBKJSgFSVVDE: "Lahd's Phantom, manual check (LIVE_RUNS #14b)",
+  "51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS": "team: Lahd's second Phantom account (confirmed by Lahd 8 Dec 2026; listed as unattributed 7–8 Dec until then)",
   CMZGLoefYQyubyKtjDzrXrJPAB38DQSqcYgqPQvHS8Bg: "team: Lahd's research partner (8 Dec 2026); never a tester or outside user",
   "14Nhgmf7tUeHDsSZYQ4PeoBuzRodqpsjq9dyQ1JUHuJv": "browser E2E burner on the redesign preview (LIVE_RUNS #17)",
   "89pjAGTonVcTvH8TkVssmwpLv6GzpKJjCVkAt8eT5f6a": "demo video v4 recording burner (8 Dec 2026)",
@@ -65,7 +66,6 @@ const INVITED_TESTERS: Record<string, string> = {
 const UNATTRIBUTED: Record<string, string> = {
   AFEVcVM7SKRV8tXKymbbjGhyrFGoqnvLgGGyTvXvCyxm: "creator, 7 Dec 2026, origin unknown",
   ASFrKvSjY3hBLGPV23fWE1raSe9g5gEugTSiL8cnHPnE: "creator, 7 Dec 2026, origin unknown",
-  "51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS": "trader, 7 Dec 2026, origin unknown",
 };
 type Creator = { signature: string; time: number; creator: string; market: string; seedUsd: number; depositUsd: number; matched: boolean } & Owner;
 type Guarded = { signature: string; time: number; wallet: string; kind: "guarded swap" | "set_policy"; market: string | null; result: "accepted" | "refused" | "failed" | "ok"; haircutBps: number | null; limitBps: number | null } & Owner;

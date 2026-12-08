@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-08T12:05:11Z",
+  "generatedAt": "2026-12-08T12:31:50Z",
   "network": "devnet",
-  "slot": 530816503,
+  "slot": 530823363,
   "scan": {
-    "predictNewestSignature": "7tRLeiBfy6sAzQ2G7k6VYhVy1CNv6V8Wz78s3jux2BmC97ad3hyGb8A2SMvUMiKYcyo7PwDxxtaxtqA3KxkzCgg",
-    "predictScanned": 134229,
+    "predictNewestSignature": "3DGp1zoLhLpPxjLYrqQXMLe7EKo9ipsKicEXkkue9fCdL6vBmh6HDrf6vKKvY4mzNFkhEaz5pzLCARqoiehHGw6v",
+    "predictScanned": 134871,
     "predictSince": "2026-12-03T00:00:00Z",
     "guardTxs": 35
   },
@@ -17,8 +17,8 @@
       "seedUsd": 250.82,
       "depositUsd": 250.82,
       "matched": true,
-      "ours": false,
-      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "ours": true,
+      "funder": null,
       "unattributed": true
     },
     {
@@ -285,8 +285,8 @@
       "result": "accepted",
       "haircutBps": 277,
       "limitBps": 1000,
-      "ours": false,
-      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "ours": true,
+      "funder": null,
       "unattributed": true
     },
     {
@@ -298,8 +298,8 @@
       "result": "accepted",
       "haircutBps": 743,
       "limitBps": 1000,
-      "ours": false,
-      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "ours": true,
+      "funder": null,
       "unattributed": true
     },
     {
@@ -374,8 +374,8 @@
       "result": "accepted",
       "haircutBps": 227,
       "limitBps": 1000,
-      "ours": false,
-      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "ours": true,
+      "funder": null,
       "unattributed": true
     },
     {
@@ -669,8 +669,8 @@
       "time": 1796730230,
       "wallet": "51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS",
       "guarded": true,
-      "ours": false,
-      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "ours": true,
+      "funder": null,
       "unattributed": true
     },
     {
@@ -678,8 +678,8 @@
       "time": 1796730047,
       "wallet": "51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS",
       "guarded": true,
-      "ours": false,
-      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "ours": true,
+      "funder": null,
       "unattributed": true
     },
     {
@@ -730,8 +730,8 @@
       "time": 1796675223,
       "wallet": "51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS",
       "guarded": true,
-      "ours": false,
-      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "ours": true,
+      "funder": null,
       "unattributed": true
     },
     {

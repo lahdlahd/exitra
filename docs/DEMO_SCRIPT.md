@@ -20,8 +20,8 @@ the `/stats` snapshot at recording time) and written into the voice-over after r
 | 2:25–2:42 | Risk report of the new market: price, pool, time to close (exact); targets met or not; largest exitable position table | "The risk report shows whether common targets hold, and the largest position that can exit at five, ten or twenty percent loss, now and as the close approaches. Any app can fetch the same report from our API." |
 | 2:42–2:58 | Evidence `/stats`: the five tiles | "Usage is counted from the chain, tier by tier. {Evidence line, from /stats at recording time.} Our own tests never count. EXITRA: plan it, watch it, enforce it." |
 
-Evidence line as of the 8 Dec 12:05 UTC snapshot (replace with the live figures at recording time): "Zero outside
-creators and traders so far. Eight invited testers created markets, and two of them traded. Three wallets of unknown
+Evidence line as of the 8 Dec 12:31 UTC snapshot (re-checked against `/stats` at recording time): "Zero outside
+creators and traders so far. Eight invited testers created markets, and two of them traded. Two wallets of unknown
 origin are shown apart, and not counted."
 
 **Before recording**
