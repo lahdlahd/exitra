@@ -9,10 +9,10 @@ export const metadata: Metadata = { title: "Home" };
 export const dynamic = "force-dynamic";
 
 const FEATURES = [
-  { title: "Liquidity Planner", text: "Calculate the liquidity needed to support target trade sizes within a chosen exit-loss limit.", href: "/plan", cta: "Open the planner", Icon: IconPlanner },
+  { title: "Liquidity Planner", text: "Calculate the liquidity needed to support target trade sizes within a chosen exit-loss limit.", href: "/plan", cta: "Open Planner", Icon: IconPlanner },
   { title: "Trade", text: "Access available markets and buy or sell positions.", href: "/trade", cta: "Open Trade", Icon: IconTrade },
-  { title: "Exit Clock", text: "Monitor your position's exit costs and understand how they change over time.", href: "/clock", cta: "Open the Exit Clock", Icon: IconClock },
-  { title: "Check a Market", text: "Enter a market address to examine its exit safety.", href: "/check", cta: "Check a market", Icon: IconCheck },
+  { title: "Exit Clock", text: "Monitor your position's exit costs and understand how they change over time.", href: "/clock", cta: "Open Exit Clock", Icon: IconClock },
+  { title: "Check a Market", text: "Enter a market address to examine its exit safety.", href: "/check", cta: "Check a Market", Icon: IconCheck },
   { title: "Risk Reports", text: "View detailed market risk information.", href: "/reports", cta: "Open Risk Reports", Icon: IconReport },
 ];
 
@@ -28,7 +28,7 @@ export default async function AppHome({ searchParams }: { searchParams: Promise<
         refuse a trade that would leave a position unable to exit.
       </p>
 
-      <div className="grid g3" style={{ marginTop: 22, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))" }}>
+      <div className="grid g2" style={{ marginTop: 22 }}>
         <WalletSummary network={net} />
         <div className="card">
           <h3>Start here</h3>
