@@ -1,14 +1,37 @@
 {
-  "generatedAt": "2026-12-07T22:33:16Z",
+  "generatedAt": "2026-12-08T12:05:11Z",
   "network": "devnet",
-  "slot": 530613705,
+  "slot": 530816503,
   "scan": {
-    "predictNewestSignature": "3GffCUgmk1jBuiN1YvFNj1WS39CKk6RccKQS8g3QcC7rFFRvAdjfpf9Dz2vamReFfMGCscuqk6v8zcv4YfCgSg2P",
-    "predictScanned": 109196,
+    "predictNewestSignature": "7tRLeiBfy6sAzQ2G7k6VYhVy1CNv6V8Wz78s3jux2BmC97ad3hyGb8A2SMvUMiKYcyo7PwDxxtaxtqA3KxkzCgg",
+    "predictScanned": 134229,
     "predictSince": "2026-12-03T00:00:00Z",
-    "guardTxs": 30
+    "guardTxs": 35
   },
   "creators": [
+    {
+      "signature": "2w8P8ctC5qxVmBHvMwLHHcUTPHyWy7Rr6qPBnQWxMHfE3NA5WHkkc3EazLVC5iqCz8biY2uGLFiPFMNuxD2hKgmW",
+      "time": 1796729997,
+      "creator": "51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS",
+      "market": "9FRQDDvJqkcubjz8JCuP3BoBA3RHRFFP2rzQa6PpkcE6",
+      "seedUsd": 250.82,
+      "depositUsd": 250.82,
+      "matched": true,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "unattributed": true
+    },
+    {
+      "signature": "3TZsYeStfykdyHo6BXNBx5Z8x45baSmknBMjhEWwroTAqMMpaeLbMm6pjsHFiA633EiFTYkCXivY2vPh6DFLmQR7",
+      "time": 1796728760,
+      "creator": "14Nhgmf7tUeHDsSZYQ4PeoBuzRodqpsjq9dyQ1JUHuJv",
+      "market": "JCU3hd8DCCXAHFmKAhGihRdHpec6MzD9sHKywUq5jvFz",
+      "seedUsd": 77.72,
+      "depositUsd": 77.72,
+      "matched": true,
+      "ours": true,
+      "funder": null
+    },
     {
       "signature": "cAPGmdPJ8Q4LsknfVeVRTJ333VV4QHf9iJ8FjcC6mVn8vD93WfVxWjUCZgLuzL82sqp9fdwms7FqKVGWZzfHhie",
       "time": 1796681339,
@@ -241,6 +264,68 @@
     }
   ],
   "guarded": [
+    {
+      "signature": "2Qm7YpEeHJ78DiXqyXtZYVnTuamWLrwzRbnKbVSa5himxJJ33SYgsiYVVMBJUYWohLHWFNAF2cN9Rqy5k9Hy29tm",
+      "time": 1796730979,
+      "wallet": "CMZGLoefYQyubyKtjDzrXrJPAB38DQSqcYgqPQvHS8Bg",
+      "kind": "guarded swap",
+      "market": "D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR",
+      "result": "accepted",
+      "haircutBps": 212,
+      "limitBps": 1000,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "5rpYBFCyFNvsU3cAhtvdSCbVbC2hUTHf6yncx9W45o6eeZtX13gnRxsdYZEiPRzwvEhkKofd5vCQmhnVsjAvdFNx",
+      "time": 1796730230,
+      "wallet": "51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS",
+      "kind": "guarded swap",
+      "market": "D4wNwC7QXvEgzNnJgmcwYqBRkTGBphqxGRh9e9aiq5bR",
+      "result": "accepted",
+      "haircutBps": 277,
+      "limitBps": 1000,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "unattributed": true
+    },
+    {
+      "signature": "3KMXh6JCjuKcqhSB8Vkhm8dCnxyBsEvYkxBKHU1bV8ojWhPTTC7wsR7yGty2zz4J1xvsEahmfuuCFDXmQYxb8Diy",
+      "time": 1796730047,
+      "wallet": "51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS",
+      "kind": "guarded swap",
+      "market": "9FRQDDvJqkcubjz8JCuP3BoBA3RHRFFP2rzQa6PpkcE6",
+      "result": "accepted",
+      "haircutBps": 743,
+      "limitBps": 1000,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "unattributed": true
+    },
+    {
+      "signature": "54vMv6F1iiyM8abRDmvDNz4dsTSaEx1wJPD53S6XkpYg9WndRf3g8eLXxq6EZhcmtTeUaPgPyS58UjS6j8b7xBou",
+      "time": 1796728811,
+      "wallet": "14Nhgmf7tUeHDsSZYQ4PeoBuzRodqpsjq9dyQ1JUHuJv",
+      "kind": "guarded swap",
+      "market": "JCU3hd8DCCXAHFmKAhGihRdHpec6MzD9sHKywUq5jvFz",
+      "result": "accepted",
+      "haircutBps": 623,
+      "limitBps": 1000,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "3Z91xv5j4cFufhcPaz33WNXcao73KgEcigiu7KUjcnzVzo64UsCnym2mpepKvHQPevvKSg1ioQqxiSd5yZLJD3zC",
+      "time": 1796728770,
+      "wallet": "14Nhgmf7tUeHDsSZYQ4PeoBuzRodqpsjq9dyQ1JUHuJv",
+      "kind": "guarded swap",
+      "market": "JCU3hd8DCCXAHFmKAhGihRdHpec6MzD9sHKywUq5jvFz",
+      "result": "accepted",
+      "haircutBps": 561,
+      "limitBps": 1000,
+      "ours": true,
+      "funder": null
+    },
     {
       "signature": "5gMiHKsf2GAEbPrXKqsSnLazEcwr5K6yzbdwwmxqEgZ6Q7E4rgnsy8Mzh49KMgB4QL5RGhs82USvcmhBXTvHkb4t",
       "time": 1796681417,
@@ -572,6 +657,48 @@
   ],
   "appSwaps": [
     {
+      "signature": "2Qm7YpEeHJ78DiXqyXtZYVnTuamWLrwzRbnKbVSa5himxJJ33SYgsiYVVMBJUYWohLHWFNAF2cN9Rqy5k9Hy29tm",
+      "time": 1796730979,
+      "wallet": "CMZGLoefYQyubyKtjDzrXrJPAB38DQSqcYgqPQvHS8Bg",
+      "guarded": true,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "5rpYBFCyFNvsU3cAhtvdSCbVbC2hUTHf6yncx9W45o6eeZtX13gnRxsdYZEiPRzwvEhkKofd5vCQmhnVsjAvdFNx",
+      "time": 1796730230,
+      "wallet": "51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS",
+      "guarded": true,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "unattributed": true
+    },
+    {
+      "signature": "3KMXh6JCjuKcqhSB8Vkhm8dCnxyBsEvYkxBKHU1bV8ojWhPTTC7wsR7yGty2zz4J1xvsEahmfuuCFDXmQYxb8Diy",
+      "time": 1796730047,
+      "wallet": "51zKYMp1UTtZNio2qpsvFAVZ7gHXXzU5JayA8tVKo2ZS",
+      "guarded": true,
+      "ours": false,
+      "funder": "7XsY6ZZUfDeR2BD8UUHHWJvEph7mCFpXzXA6cYwzSTzE",
+      "unattributed": true
+    },
+    {
+      "signature": "54vMv6F1iiyM8abRDmvDNz4dsTSaEx1wJPD53S6XkpYg9WndRf3g8eLXxq6EZhcmtTeUaPgPyS58UjS6j8b7xBou",
+      "time": 1796728811,
+      "wallet": "14Nhgmf7tUeHDsSZYQ4PeoBuzRodqpsjq9dyQ1JUHuJv",
+      "guarded": true,
+      "ours": true,
+      "funder": null
+    },
+    {
+      "signature": "3Z91xv5j4cFufhcPaz33WNXcao73KgEcigiu7KUjcnzVzo64UsCnym2mpepKvHQPevvKSg1ioQqxiSd5yZLJD3zC",
+      "time": 1796728770,
+      "wallet": "14Nhgmf7tUeHDsSZYQ4PeoBuzRodqpsjq9dyQ1JUHuJv",
+      "guarded": true,
+      "ours": true,
+      "funder": null
+    },
+    {
       "signature": "5gMiHKsf2GAEbPrXKqsSnLazEcwr5K6yzbdwwmxqEgZ6Q7E4rgnsy8Mzh49KMgB4QL5RGhs82USvcmhBXTvHkb4t",
       "time": 1796681417,
       "wallet": "HapzmAq3vi1jJdH9KxgHEcQLzofxG1wKb4yf7jepigA8",
@@ -749,6 +876,10 @@
     {
       "n": 16,
       "title": "Browser E2E after the navigation and help release — 7 Dec 2026, ~21:20 Lagos"
+    },
+    {
+      "n": 17,
+      "title": "Browser E2E on the redesign PREVIEW (branch `redesign`) — 8 Dec 2026, ~12:20 Lagos"
     }
   ]
 }
