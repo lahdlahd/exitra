@@ -45,6 +45,7 @@ const OUR_WALLETS: Record<string, string> = {
   gpyX1Fdtuv6NaQt9Sn51Zx7e5fAaFgmEb8MKVVojxEF: "browser E2E burner (LIVE_RUNS #14, #15)",
   "7GwCBbZapgkcLvCQrhWznou22Y8ta6AEc8xpvVAVY1zG": "browser E2E burner, failed attempt (LIVE_RUNS #14)",
   HhC2d7tVP3mQLMM5XXv8Wod9UXveFoEYgBKJSgFSVVDE: "Lahd's Phantom, manual check (LIVE_RUNS #14b)",
+  CMZGLoefYQyubyKtjDzrXrJPAB38DQSqcYgqPQvHS8Bg: "team: Lahd's research partner (8 Dec 2026); never a tester or outside user",
   "5vsg6PFakVhnJRZVp7EbQcmX5kPsF8aacPT8MdspNN61": "browser E2E burner, navigation release (LIVE_RUNS #16)",
 };
 /** Not ours (first SOL from the app's public sponsor, like any visitor), but invited by us to test. docs/USERS.md. */
