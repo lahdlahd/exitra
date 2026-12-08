@@ -184,6 +184,12 @@ export function WalletButton() {
   // localStorage; render the server's "Connect wallet" until mounted so hydration matches (React error #418).
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  // close the pop-up when a wallet connects (Phantom approval arrives asynchronously)
+  const [seen, setSeen] = useState<string | null>(w.address);
+  useEffect(() => {
+    if (w.address && w.address !== seen) setOpen(false);
+    setSeen(w.address);
+  }, [w.address, seen]);
   if (network !== "devnet") return null; // mainnet is read-only: no wallet UI at all
   const address = mounted ? w.address : null;
   return (
@@ -237,7 +243,9 @@ export function ConnectChoices({ network, onDone }: { network: string; onDone?: 
   const w = useWallet();
   return (
     <div style={{ display: "grid", gap: 8 }}>
-      <button onClick={() => w.connectPhantom().then(() => onDone?.())}>Phantom</button>
+      {/* no onDone here: connectPhantom also resolves when Phantom is missing (it sets w.error), and closing the pop-up
+          would hide that message. The header pop-up closes itself once a wallet is connected. */}
+      <button onClick={() => w.connectPhantom()}>Phantom</button>
       <PhantomNote />
       <button className="ghost" onClick={() => { w.startBurner(network); onDone?.(); }}>Devnet burner wallet</button>
       <BurnerWarning />
