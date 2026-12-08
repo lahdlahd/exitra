@@ -97,6 +97,14 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
         </div>
       )}
 
+      <ul className="jump" aria-label="Sections">
+        <li><a href="#tier1">Tier 1 · Creators</a></li>
+        <li><a href="#tier2">Tier 2 · Traders</a></li>
+        <li><a href="#guard">Guard transactions</a></li>
+        <li><a href="#tier3">Tier 3 · Integrations</a></li>
+        <li><a href="#tier4">Tier 4 · Feedback</a></li>
+        <li><a href="#tier5">Tier 5 · Live runs</a></li>
+      </ul>
       <div className="grid g4" style={{ marginTop: 18 }}>
         <Tile tier={1} name="Creators" value={t1.others} invited={t1.invited} unattributed={t1.unattributed} ours={t1.ours} unit="seeded a market with the planner's suggestion" />
         <Tile tier={2} name="Traders" value={t2.others} invited={t2.invited} unattributed={t2.unattributed} ours={t2.ours} unit="wallets on chain: invoked the guard or traded through the app" />
@@ -105,7 +113,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
         <Tile tier={5} name="Live runs" value={snap.liveRuns.length} unit="devnet runs, each with transaction links" />
       </div>
 
-      <h2>Tier 1 · Creator usage (main metric)</h2>
+      <h2 id="tier1">Tier 1 · Creator usage (main metric)</h2>
       <p className="muted">
         Counts a creator when one successful transaction carries the planner&apos;s <code>exitra:plan:v1</code> record and deposits exactly the
         suggested seed (±$0.01) into the market it names. Found by scanning PREDICT&apos;s devnet transactions since {snap.scan.predictSince.slice(0, 10)}{" "}
@@ -130,7 +138,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
         </table>
       </div>
 
-      <h2>Tier 2 · Trader usage (on chain only)</h2>
+      <h2 id="tier2">Tier 2 · Trader usage (on chain only)</h2>
       <p className="muted">
         Counts each wallet once if either is true, from transactions that landed on devnet:
       </p>
@@ -148,7 +156,12 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
         Not counted: Exit Clock views (the app stores nothing about visitors) and guard refusals caught before sending (they never reach the
         chain).
       </p>
-      <h3 className="stamp" style={{ margin: "14px 0 6px" }}>Guard program transactions</h3>
+      <h3 className="stamp" id="guard" style={{ margin: "14px 0 6px" }}>Guard program transactions</h3>
+      <p className="muted" style={{ fontSize: 14 }}>
+        On chain: {snap.guarded.filter((g) => g.kind === "guarded swap" && g.result === "accepted").length} guarded swaps accepted,{" "}
+        {snap.guarded.filter((g) => g.result === "refused").length} refused by the guard (ExitUnsafe), {snap.guarded.filter((g) => g.kind === "set_policy").length} policy updates. Each row says
+        whose wallet it was: ours, invited tester, unattributed or other.
+      </p>
       <div className="scroll">
         <table>
           <thead><tr><th>Wallet</th><th>Instruction</th><th>Market</th><th>Result</th><th>Exit loss</th><th>Limit</th><th>When (UTC)</th><th>Tx</th></tr></thead>
@@ -193,14 +206,14 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
         window); results and balances are exact.
       </p>
 
-      <h2>Tier 3 · Integrations</h2>
+      <h2 id="tier3">Tier 3 · Integrations</h2>
       {snap.integrations.length ? (
         <ul className="plain">{snap.integrations.map((e) => <li key={e.title}>{e.title}</li>)}</ul>
       ) : (
         <p className="muted">None yet. An integration counts only with a public link to another team&apos;s live app (docs/INTEGRATE.md).</p>
       )}
 
-      <h2>Tier 4 · Feedback</h2>
+      <h2 id="tier4">Tier 4 · Feedback</h2>
       {snap.feedback.length ? (
         <ul className="plain">{snap.feedback.map((e) => <li key={e.title}>{e.title}</li>)}</ul>
       ) : (
@@ -213,7 +226,7 @@ export default async function Stats({ searchParams }: { searchParams: Promise<{ 
         </p>
       )}
 
-      <h2>Tier 5 · Live runs</h2>
+      <h2 id="tier5">Tier 5 · Live runs</h2>
       <p className="muted">Our own devnet runs in docs/LIVE_RUNS.md, each with transaction links: predictions checked against real sells, deploys and guarded trades.</p>
       <ul className="plain">{snap.liveRuns.map((e) => <li key={e.title}>{e.n !== null ? `#${e.n} ` : ""}{e.title}</li>)}</ul>
     </>

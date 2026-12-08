@@ -103,7 +103,7 @@ export default async function MarketReport({ params, searchParams }: Props) {
       <h2>Do common targets hold?</h2>
       <div className="grid g2">
         {r.targets.map((t) => (
-          <div className="card" key={`${t.positionUsd}-${t.limit}-${t.windowSecs}`}>
+          <div className={`card alert ${t.met ? "good" : "bad"}`} key={`${t.positionUsd}-${t.limit}-${t.windowSecs}`}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <b>${t.positionUsd.toLocaleString("en-US")} at ≤{pct(t.limit, 0)} loss, until {t.windowSecs / 3600} h before close</b>
               <Basis b="scenario" />

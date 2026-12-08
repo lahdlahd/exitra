@@ -86,6 +86,10 @@ pre.code { padding: 12px; overflow-x: auto; white-space: pre-wrap; overflow-wrap
 .stamp { font-family: var(--mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 .alert { border-left: 3px solid var(--scenario); }
 .alert.bad { border-left-color: var(--bad); }
+.alert.good { border-left-color: var(--good); }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.jump a { display: inline-block; text-decoration: none; font-size: 13px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+.jump a:hover { color: var(--text); border-color: var(--accent-ink); }
 .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-ink); margin: 0 0 10px; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin: 34px 0 12px; }
 .section-head h2 { margin: 0; }
