@@ -59,7 +59,7 @@ export default async function PositionClock({ params, searchParams }: Props) {
       <>
         <h1>Exit Clock</h1>
         <div className="card err"><p style={{ margin: 0 }}>{error!.message}</p></div>
-        <p className="muted" style={{ marginTop: 14 }}><Link href={`/?${net}#check`}>Check another market</Link></p>
+        <p className="muted" style={{ marginTop: 14 }}><Link href={`/clock?${net}`}>Choose another market</Link></p>
       </>
     );
   }

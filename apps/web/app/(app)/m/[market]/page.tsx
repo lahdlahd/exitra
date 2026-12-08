@@ -54,7 +54,7 @@ export default async function MarketReport({ params, searchParams }: Props) {
           )}
         </div>
         <p className="muted" style={{ marginTop: 14 }}>
-          <Link href={`/?network=${cfg.network}#check`}>Check another market</Link>
+          <Link href={`/check?network=${cfg.network}`}>Check another market</Link>
         </p>
       </>
     );
