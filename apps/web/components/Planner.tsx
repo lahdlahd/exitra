@@ -86,57 +86,70 @@ export function Planner({ network, readOnly }: { network: string; readOnly: bool
     return parts.join(" ");
   }, [mode, out.res, lengthH, position, limitPct, windowH, price, band, bandLo, bandHi]);
 
+  const bandSelect = (
+    <label>Expected price range
+      <select value={band ? "band" : "none"} onChange={(e) => setBand(e.target.value === "band")}>
+        <option value="none">{mode === "new" ? "Stays at seed price" : "Stays at the current price"}</option>
+        <option value="band">A range…</option>
+      </select>
+    </label>
+  );
+
   return (
     <>
-      <div className="card">
-        <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-          <button className={mode === "new" ? "" : "ghost"} onClick={() => setMode("new")} type="button">New market</button>
-          <button className={mode === "existing" ? "" : "ghost"} onClick={() => setMode("existing")} type="button">Existing market</button>
-        </div>
-        <form className="row" onSubmit={(e) => e.preventDefault()}>
-          <label>Target position (USD)<input inputMode="decimal" value={position} onChange={(e) => setPosition(e.target.value)} /></label>
-          <label>Max exit loss (%)<input inputMode="decimal" value={limitPct} onChange={(e) => setLimitPct(e.target.value)} /></label>
-          <label>Stay exitable until (h before close)<input inputMode="decimal" value={windowH} onChange={(e) => setWindowH(e.target.value)} /></label>
-          {mode === "new" ? (
-            <>
-              <label>Market length (h)<input inputMode="decimal" value={lengthH} onChange={(e) => setLengthH(e.target.value)} /></label>
-              <label>Seed price (YES)<input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
-            </>
-          ) : (
-            <label style={{ gridColumn: "1 / -1" }}>Market address ({network})
-              <span style={{ display: "flex", gap: 8 }}>
-                <input style={{ flex: 1 }} value={addr} onChange={(e) => setAddr(e.target.value)} spellCheck={false} placeholder="Paste a market address" />
-                <button type="button" onClick={load} disabled={loading || !addr.trim()}>{loading ? "Reading…" : "Load"}</button>
-              </span>
-            </label>
+      <form className="grid g2" onSubmit={(e) => e.preventDefault()}>
+        <section className="card" aria-labelledby="setup">
+          <h3 className="group-title" id="setup">Market Setup</h3>
+          <div className="seg" role="tablist" aria-label="New or existing market" style={{ marginBottom: 14 }}>
+            <button className={mode === "new" ? "on" : ""} onClick={() => setMode("new")} type="button" role="tab" aria-selected={mode === "new"}>New market</button>
+            <button className={mode === "existing" ? "on" : ""} onClick={() => setMode("existing")} type="button" role="tab" aria-selected={mode === "existing"}>Existing market</button>
+          </div>
+          <div className="row" style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" }}>
+            {mode === "new" ? (
+              <>
+                <label>Market length (h)<input inputMode="decimal" value={lengthH} onChange={(e) => setLengthH(e.target.value)} /></label>
+                <label>Seed price (YES)<input inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
+              </>
+            ) : (
+              <label style={{ gridColumn: "1 / -1" }}>Market address ({network})
+                <span style={{ display: "flex", gap: 8 }}>
+                  <input style={{ flex: 1, minWidth: 0 }} value={addr} onChange={(e) => setAddr(e.target.value)} spellCheck={false} placeholder="Paste a market address" />
+                  <button type="button" onClick={load} disabled={loading || !addr.trim()}>{loading ? "Reading…" : "Load"}</button>
+                </span>
+              </label>
+            )}
+            <div style={{ gridColumn: "1 / -1" }}>{bandSelect}</div>
+            {band && (
+              <>
+                <label>Range low<input inputMode="decimal" value={bandLo} onChange={(e) => setBandLo(e.target.value)} /></label>
+                <label>Range high<input inputMode="decimal" value={bandHi} onChange={(e) => setBandHi(e.target.value)} /></label>
+              </>
+            )}
+          </div>
+          {mode === "existing" && loadErr && <p className="unmet" style={{ marginTop: 12 }}>{loadErr}</p>}
+          {mode === "existing" && existing && (
+            <p className="muted" style={{ marginTop: 12 }}>
+              {existing.name} · price {existing.price === null ? "none (empty pool)" : existing.price.toFixed(3)} · L₀ {usd(existing.lZeroUsd)} · {dur(existing.secsLeft)} left <span className="badge exact">exact</span>
+            </p>
           )}
-          <label>Expected price range
-            <select value={band ? "band" : "none"} onChange={(e) => setBand(e.target.value === "band")}>
-              <option value="none">{mode === "new" ? "Stays at seed price" : "Stays at the current price"}</option>
-              <option value="band">A range…</option>
-            </select>
-          </label>
-          {band && (
-            <>
-              <label>Range low<input inputMode="decimal" value={bandLo} onChange={(e) => setBandLo(e.target.value)} /></label>
-              <label>Range high<input inputMode="decimal" value={bandHi} onChange={(e) => setBandHi(e.target.value)} /></label>
-            </>
-          )}
-        </form>
-        {mode === "existing" && loadErr && <p className="unmet" style={{ marginTop: 12 }}>{loadErr}</p>}
-        {mode === "existing" && existing && (
-          <p className="muted" style={{ marginTop: 12 }}>
-            {existing.name} · price {existing.price === null ? "none (empty pool)" : existing.price.toFixed(3)} · L₀ {usd(existing.lZeroUsd)} · {dur(existing.secsLeft)} left <span className="badge exact">exact</span>
-          </p>
-        )}
-      </div>
+        </section>
+        <section className="card" aria-labelledby="safety">
+          <h3 className="group-title" id="safety">Exit Safety Requirements</h3>
+          <div style={{ display: "grid", gap: 12 }}>
+            <label>Target position (USD)<input inputMode="decimal" value={position} onChange={(e) => setPosition(e.target.value)} /></label>
+            <label>Max exit loss (%)<input inputMode="decimal" value={limitPct} onChange={(e) => setLimitPct(e.target.value)} /></label>
+            <label>Stay exitable until (h before close)<input inputMode="decimal" value={windowH} onChange={(e) => setWindowH(e.target.value)} /></label>
+          </div>
+        </section>
+      </form>
 
       {out.error && <div className="card err" style={{ marginTop: 14 }}>{out.error}</div>}
       {out.note && !out.error && <div className="card muted" style={{ marginTop: 14 }}>{out.note}</div>}
 
       {out.res && (
         <>
-          <div className="card" style={{ marginTop: 14 }}>
+          <div className="card result-card" style={{ marginTop: 14 }} aria-live="polite">
+            <h3 className="group-title">Recommendation</h3>
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
               <span className="badge scenario">scenario</span>
               <span className="muted">{mode === "existing" ? (out.res.alreadyMet ? "Already enough liquidity" : "Top-up needed") : "Minimum seed"}</span>
@@ -150,6 +163,18 @@ export function Planner({ network, readOnly }: { network: string; readOnly: bool
                 <>Binding case: <b style={{ color: "var(--text)" }}>{out.res.bindingSide.toUpperCase()}</b> at price {out.res.bindingPrice.toFixed(3)}. The cheap side of a lopsided market is the one that traps.</>
               )}
             </p>
+            <div className="facts" style={{ marginBottom: 0 }}>
+              <div><div className="k">Target position</div><div className="v">{usd(num(position))}</div></div>
+              <div><div className="k">Max exit loss</div><div className="v">{num(limitPct)}%</div></div>
+              <div><div className="k">Exit window</div><div className="v">until {num(windowH)} h before close</div></div>
+              <div><div className="k">Binding case</div><div className="v">{out.res.bindingSide === "both" ? "YES = NO" : out.res.bindingSide.toUpperCase()}</div></div>
+              {mode === "existing" && existing && (
+                <>
+                  <div><div className="k">Current liquidity L₀ <span className="badge exact">exact</span></div><div className="v">{usd(existing.lZeroUsd)}</div></div>
+                  <div><div className="k">Additional liquidity required</div><div className="v">{out.res.alreadyMet ? "$0" : product.usdUp(out.res.depositUsd)}</div></div>
+                </>
+              )}
+            </div>
           </div>
 
           {mode === "new" && (

@@ -181,7 +181,7 @@ pre.code { padding: 12px; overflow-x: auto; white-space: pre-wrap; overflow-wrap
 .group-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent-ink); margin: 0 0 12px; font-weight: 600; }
 .result-card { border-color: color-mix(in srgb, var(--accent-ink) 40%, var(--line)); background: linear-gradient(180deg, var(--accent-soft), transparent 140px), var(--panel); }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
-.facts div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.facts > div { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .facts .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .facts .v { font-family: var(--mono); font-size: 16px; margin-top: 2px; }
 
